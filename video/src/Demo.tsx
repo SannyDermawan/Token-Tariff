@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import summary from "../../results/summary.json";
+import film from "../../site/src/film.json";
 
 const RED = "#FF0005", BONE = "#F4ECE0", INK = "#0B0B0B";
 const serif = '"Instrument Serif"', sans = '"Inter Variable"', mono = '"JetBrains Mono Variable"';
@@ -52,15 +53,22 @@ function Ask() {
 }
 
 const TITLES: [string, string][] = [["The Language", "Tax"], ["The", "Question"], ["The", "Watcher"], ["The", "Sixty"], ["The", "Receipt"], ["The", "Tariff"]];
+const SOFT = "linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent)"; // no hard rim where the nearer picture ends
 function FilmPart() {
   const f = useCurrentFrame(), total = PARTS.film * 30;
   const x = interpolate(f, [60, total - 60], [0, 120], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const i = Math.min(119, Math.floor(x)), u = x - i, pic = (n: number) => staticFile(`film/${String(n).padStart(4, "0")}.webp`);
+  // Both neighbours are scaled to the same camera distance before they blend, so the walk does not pulse.
+  const at = (a: number[]) => a[i] + (a[i + 1] - a[i]) * u, D = at(film.dist);
+  const place = (n: number): CSSProperties => {
+    const k = film.dist[n] / D, hz = 1080 * at(film.horizon) + (1920 * 35 / 36) * (at(film.height) - film.height[n]) / D;
+    return { position: "absolute", width: 1920 * k, height: 1080 * k, left: 960 - 960 * k, top: hz - 1080 * k * film.horizon[n] };
+  };
   const ch = Math.min(5, Math.floor(x / 24 + 0.5));
   const start = ch === 0 ? 0 : 60 + ((ch - 0.5) * 24 / 120) * (total - 120);
   return <AbsoluteFill style={{ background: RED }}>
-    <Img src={pic(i + 1)} style={{ position: "absolute", width: "100%", height: "100%" }} />
-    <Img src={pic(i)} style={{ position: "absolute", width: "100%", height: "100%", opacity: 1 - u }} />
+    <Img src={pic(i + 1)} style={place(i + 1)} />
+    <Img src={pic(i)} style={{ ...place(i), opacity: 1 - u, maskImage: SOFT, maskComposite: "intersect" }} />
     <Sequence key={ch} from={Math.round(start)} layout="none"><Giant size={ch ? 320 : 330}>{TITLES[ch][0]} <em>{TITLES[ch][1]}</em></Giant></Sequence>
   </AbsoluteFill>;
 }
