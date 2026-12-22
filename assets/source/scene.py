@@ -393,13 +393,14 @@ def build_materials():
         "brass": principled("brass", (0.62, 0.34, 0.09), 0.26, 1.0, var=0.25, scale=6),
         "gold": principled("gold", (0.55, 0.29, 0.075), 0.36, 1.0, bump=0.6, scale=16, var=0.45),
         "paper": principled("paper", (0.72, 0.62, 0.46), 0.85, bump=0.2, scale=10, var=0.16),
-        "alu": principled("alu", (0.40, 0.42, 0.46), 0.34, 0.55, var=0.04, scale=2),
+        "alu": principled("alu", (0.30, 0.29, 0.29), 0.30, 0.85, bump=0.04, scale=3, stretch=(1, 40, 40), var=0.12),
         "black": principled("black", (0.012, 0.012, 0.013), 0.3, var=0),
         "wall": principled("wall", (0.062, 0.017, 0.019), 0.8, bump=0.6, scale=2.6, stretch=(5, 5, 0.5), var=0.55),
         "marble": principled("marble", (0.33, 0.235, 0.165), 0.3, bump=0.12, scale=2.4, var=0.42, detail=12),
         "marble2": principled("marble2", (0.085, 0.022, 0.022), 0.22, bump=0.05, scale=3.4, var=0.75, detail=12),
         "coat": principled("coat", (0.050, 0.020, 0.018), 0.75, bump=0.35, scale=9, stretch=(3, 3, 0.7), var=0.35, sheen=0.08),
         "hair": principled("hair", (0.03, 0.016, 0.01), 0.6, bump=0.9, scale=30, var=0.5),
+        "velvet": principled("velvet", (0.075, 0.003, 0.007), 0.9, bump=0.1, scale=40, var=0.2, sheen=0.04),
         "skin": principled("skin", (0.42, 0.21, 0.125), 0.55, var=0.12, scale=6),
         "wax": principled("wax", (0.7, 0.55, 0.36), 0.5, var=0.1),
         "red_paint": principled("red_paint", (0.75, 0.0, 0.003), 0.35, var=0),
@@ -463,13 +464,52 @@ def table(M, w, d, h, loc, leg=0.09):
         box("rail", (leg * 0.6, d * 0.8, 0.06), (x + sx * (w / 2 - leg), y, z + 0.13), M["wood"], bevel=0.006)
 
 
+def velvet(M, top):
+    """A dark cloth thrown over the desk: a real cloth simulation, settled and then frozen."""
+    n, w, d = 64, 0.66, 1.05
+
+    def ripple(u, v):  # gathered before it falls, so it hangs in folds
+        k = 0.30 + 0.70 * max(0, min(1, (0.62 - v) / 0.25))
+        return k * (0.022 * math.sin(u * 25 + 2.2 * v) + 0.012 * math.sin(u * 11 - 5 * v + 1) + 0.005 * math.sin(v * 19 + u * 6))
+    verts = [((i / n - 0.5) * w, (j / n - 0.5) * d, ripple(i / n, j / n)) for j in range(n + 1) for i in range(n + 1)]
+    faces = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)]
+    o = mesh("velvet", verts, faces, M["velvet"], smooth=True)
+    o.location, o.rotation_euler = (-0.20, -1.44, top + 0.030), (0, 0, math.radians(13))
+    slab = box("collider", (2.75, 1.0, 0.3), (0, -1.12, top - 0.15), M["wood"], bevel=0.02)
+    slab.modifiers.new("hit", "COLLISION")
+    slab.collision.thickness_outer, slab.collision.cloth_friction = 0.004, 40
+    held = o.vertex_groups.new(name="held")
+    held.add([j * (n + 1) + i for j in range(int(n * 0.72), n + 1) for i in range(n + 1)], 1, "REPLACE")
+    c = o.modifiers.new("cloth", "CLOTH")
+    c.settings.vertex_group_mass = "held"
+    c.settings.quality, c.settings.mass = 5, 0.35
+    c.settings.tension_stiffness = c.settings.compression_stiffness = 12
+    c.settings.bending_stiffness = 0.12
+    c.collision_settings.use_self_collision = True
+    c.collision_settings.distance_min = c.collision_settings.self_distance_min = 0.004
+    s = bpy.context.scene
+    c.point_cache.frame_start, c.point_cache.frame_end = 1, 45
+    for f in range(1, 46):
+        s.frame_set(f)
+    dg = bpy.context.evaluated_depsgraph_get()
+    settled = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    o.modifiers.clear()
+    o.data = settled
+    sub = o.modifiers.new("smooth", "SUBSURF")
+    sub.levels = sub.render_levels = 1
+    bpy.data.objects.remove(slab)
+    s.frame_set(0)
+
+
 def hero_desk(M):
     top, front = 0.78, -1.62
     table(M, 2.75, 1.0, top, (0, -1.12, 0), 0.11)
 
-    # laptop, seen from behind, its screen lighting everything in front of it
-    rz = math.radians(-9)
-    piv = Vector((0.0, -1.10, top + 0.012))
+    velvet(M, top)
+
+    # laptop, seen from behind at an angle, its screen lighting everything in front of it
+    rz = math.radians(-27)
+    piv = Vector((0.0, -1.16, top + 0.026))
     R = Matrix.Rotation(rz, 4, "Z")
 
     def at(v):
@@ -481,6 +521,10 @@ def hero_desk(M):
     sc = at((0, 0.0085 - math.sin(-tilt) * 0.22, 0.217))
     o = quad("display", 0.64, 0.40, sc, M["screen"], (-tilt, 0, rz))
     o.rotation_euler = (tilt, 0, rz + math.pi)
+    for rad, dep, mat in ((0.036, 0.003, "brass"),):  # a coin-sized seal on the lid
+        o = lathe("seal", [(0.0005, 0), (rad, 0), (rad, dep), (0.0005, dep)], at((0, -0.0062 - math.sin(-tilt) * 0.232, 0.232)), M[mat], 40,
+                  (math.radians(90) - tilt, 0, rz))
+        o.data.shade_flat()
     area(at((0, 0.10, 0.24)), (math.radians(90), 0, rz + math.pi), (0.55, 0.36), 26, (1, 0.95, 0.88))
     quad("glow", 1.6, 1.15, (0.0, -0.70, top + 0.24), M["glow"])
 
@@ -505,9 +549,9 @@ def hero_desk(M):
 
     # rubber stamp and ink pad
     lathe("stamp handle", [(0.034, 0), (0.036, 0.018), (0.016, 0.034), (0.013, 0.07), (0.026, 0.098), (0.024, 0.118), (0.006, 0.126)],
-          (-0.33, -1.46, top + 0.002), M["wood"])
-    box("ink pad", (0.13, 0.09, 0.02), (-0.55, -1.49, top + 0.01), M["black"], (0, 0, 0.25), 0.004)
-    box("ink", (0.11, 0.07, 0.004), (-0.55, -1.49, top + 0.021), M["red_paint"], (0, 0, 0.25))
+          (-0.60, -1.50, top + 0.002), M["wood"])
+    box("ink pad", (0.13, 0.09, 0.02), (-0.74, -1.51, top + 0.01), M["black"], (0, 0, 0.25), 0.004)
+    box("ink", (0.11, 0.07, 0.004), (-0.74, -1.51, top + 0.021), M["red_paint"], (0, 0, 0.25))
 
     # the phone on a wooden stand
     ph = Vector((0.66, -1.42, top + 0.285))
@@ -526,14 +570,14 @@ def hero_desk(M):
     book(M, (0.38, 0.27, 0.075), (1.06, -0.86, top + 0.127), (0, 0, math.radians(6)), M["leather2"])
     candle(M, (1.02, -0.86, top + 0.166), 0.17, 5)
     quad("halo", 0.9, 0.9, (1.02, -0.9, top + 0.40), M["halo"])
-    for f, x, y, r in (("stamp_id.png", 0.47, -1.50, 0.35), ("stamp_en.png", -0.08, -1.50, -0.3), ("stamp_id.png", -0.32, -1.52, -0.5),
+    for f, x, y, r in (("stamp_id.png", 0.50, -1.56, 0.35), ("stamp_en.png", 0.86, -1.55, -0.3), ("stamp_id.png", -0.93, -1.55, -0.5),
                        ("stamp_en.png", 0.98, -1.50, 0.9)):
         quad("stamp", 0.088, 0.107, (x, y, top + 0.0022 + abs(r) * 0.001), image_mat(f, 0, 0.8), (math.radians(-90), 0, r))
 
     # two receipts: the English one ends on the desk, the Indonesian one runs over the edge and across the floor
     en = [(-1.18 - 0.03 * i, top + 0.004 + 0.012 * math.sin(i * 0.9) ** 2) for i in range(12)]
     o = ribbon("receipt en", en, 0.17, image_mat("receipt_en.png", 0, 0.85, (0.62, 0.53, 0.42)))
-    o.location.x, o.rotation_euler = -0.20, (0, 0, 0)
+    o.location.x, o.rotation_euler = 0.475, (0, 0, 0)
     path = [(-1.14 - 0.04 * i, top + 0.005 + 0.015 * math.sin(i * 0.8) ** 2) for i in range(12)]
     path += [(front - 0.022 * math.sin(a), top - 0.022 + 0.026 * math.cos(a)) for a in (0.2, 0.6, 1.0, 1.4)]
     path += [(front - 0.028 - 0.03 * math.sin(i * 0.5), top - 0.05 - i * 0.052) for i in range(1, 14)]
@@ -797,9 +841,9 @@ def build():
     doorway(M)
     gallery(M)
     # key light for the desk: a warm lamp high on the left, a dim one on the right
-    area((-2.3, -2.9, 2.7), (math.radians(48), 0, math.radians(-42)), (0.8, 0.8), 62, (1, 0.72, 0.46))
-    area((2.4, -2.6, 2.2), (math.radians(55), 0, math.radians(48)), (0.6, 0.6), 26, (1, 0.62, 0.38))
-    area((0.1, -3.1, 1.9), (math.radians(70), 0, 0), (1.6, 0.3), 9, (0.80, 0.90, 1.0))  # a little cool light on the lid
+    area((-2.3, -2.9, 2.7), (math.radians(48), 0, math.radians(-42)), (0.8, 0.8), 88, (1, 0.70, 0.42))
+    area((2.4, -2.6, 2.2), (math.radians(55), 0, math.radians(48)), (0.6, 0.6), 14, (1, 0.62, 0.38))
+    area((0.1, -3.1, 1.9), (math.radians(70), 0, 0), (1.6, 0.3), 3, (0.90, 0.93, 1.0))  # a little cool light on the lid
     w = bpy.data.worlds.new("w")
     bpy.context.scene.world = w
     w.use_nodes = True
