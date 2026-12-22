@@ -398,7 +398,7 @@ def build_materials():
         "wall": principled("wall", (0.062, 0.017, 0.019), 0.8, bump=0.6, scale=2.6, stretch=(5, 5, 0.5), var=0.55),
         "marble": principled("marble", (0.33, 0.235, 0.165), 0.3, bump=0.12, scale=2.4, var=0.42, detail=12),
         "marble2": principled("marble2", (0.085, 0.022, 0.022), 0.22, bump=0.05, scale=3.4, var=0.75, detail=12),
-        "coat": principled("coat", (0.050, 0.020, 0.018), 0.75, bump=0.35, scale=9, stretch=(3, 3, 0.7), var=0.35, sheen=0.08),
+        "coat": principled("coat", (0.050, 0.020, 0.018), 0.75, bump=0.35, scale=9, stretch=(3, 3, 0.7), var=0.35, sheen=0.02),
         "hair": principled("hair", (0.03, 0.016, 0.01), 0.6, bump=0.9, scale=30, var=0.5),
         "velvet": principled("velvet", (0.075, 0.003, 0.007), 0.9, bump=0.1, scale=40, var=0.2, sheen=0.04),
         "skin": principled("skin", (0.42, 0.21, 0.125), 0.55, var=0.12, scale=6),
@@ -407,7 +407,7 @@ def build_materials():
         "bulb": emit("bulb", (1, 0.55, 0.2), 26),
         "flame": emit("flame", (1, 0.50, 0.13), 34),
         "screen": emit("screen", (1, 0.97, 0.93), 6),
-        "sky": emit("sky", (0.10, 0.16, 0.30), 0.55),
+        "sky": emit("sky", (0.045, 0.075, 0.17), 0.42),
         "red": cloth_mat(),
         "checker": checker_mat(),
         "tile": principled("coffer", (0.10, 0.045, 0.02), 0.5, bump=0.5, scale=8, var=0.5),
@@ -682,6 +682,19 @@ def hall(M):
     for i in range(-8, 9):
         box("joint", (0.022, L, 0.004), (i * 1.1 + 0.55, yc, 0.0005), M["black"])
     box("back wall", (2 * hw, 0.3, 9), (0, y0, 4.5), M["stone_x"])
+    for s in (-1, 1):  # two tall round-headed windows beside the cloth, evening outside
+        x, r, z0, sp = s * 5.75, 0.72, 1.75, 3.55
+        head = [(math.pi * i / 24) for i in range(25)]
+        glass = prism("glass", [(-r, z0), (r, z0)] + [(r * math.cos(t), sp + r * math.sin(t)) for t in head], 0.02, y0 - 0.16, M["sky"])
+        trim = prism("window frame", [(-r - 0.16, z0 - 0.12), (-r, z0 - 0.12)] + [(-r * math.cos(t), sp + r * math.sin(t)) for t in head]
+                     + [(r, z0 - 0.12), (r + 0.16, z0 - 0.12)] + [((r + 0.16) * math.cos(t), sp + (r + 0.16) * math.sin(t)) for t in head],
+                     0.16, y0 - 0.20, M["stone"])
+        glass.location.x = trim.location.x = x
+        box("sill", (2 * r + 0.5, 0.30, 0.12), (x, y0 - 0.24, z0 - 0.08), M["stone"], bevel=0.02)
+        for dx in (-0.36, 0, 0.36):
+            box("bar", (0.030, 0.03, 2.5 if dx == 0 else 2.38), (x + dx, y0 - 0.19, z0 + (1.25 if dx == 0 else 1.19)), M["black"])
+        for dz in (0.45, 0.9, 1.35, 1.8):
+            box("bar", (2 * r, 0.03, 0.028), (x, y0 - 0.19, z0 + dz), M["black"])
     for s in (-1, 1):
         box("side wall", (0.3, L, hh), (s * hw, yc, hh / 2), M["stone_y"])
         for k in range(7):
@@ -699,12 +712,16 @@ def hall(M):
     for k in range(8):  # trusses
         y = -0.2 - k * 3.35
         a = math.atan2(3.6, hw)
-        box("tie", (2 * hw, 0.30, 0.34), (0, y, hh), M["beam"], bevel=0.03)
-        box("king", (0.28, 0.26, 3.4), (0, y, hh + 1.75), M["beam"], bevel=0.03)
-        box("collar", (hw * 1.0, 0.22, 0.24), (0, y, hh + 1.75), M["beam"], bevel=0.02)
+        # scissor trusses: two long timbers crossing under the ridge, open in the middle
         for s in (-1, 1):
             box("rafter", (math.hypot(hw, 3.6), 0.24, 0.26), (s * hw / 2, y, hh + 1.66), M["beam"], (0, s * a, 0), 0.02)
-            box("strut", (3.5, 0.2, 0.2), (s * 1.62, y, hh + 1.0), M["beam"], (0, s * -0.52 + (math.pi if s > 0 else 0), 0), 0.02)
+            x0, z0, x1, z1 = -s * (hw - 0.2), hh - 0.25, s * hw * 0.42, hh + 2.02
+            box("scissor", (math.hypot(x1 - x0, z1 - z0), 0.24, 0.30), ((x0 + x1) / 2, y + s * 0.13, (z0 + z1) / 2), M["beam"],
+                (0, -math.atan2(z1 - z0, x1 - x0), 0), 0.03)
+            box("queen", (0.18, 0.20, 1.15), (s * hw * 0.42, y, hh + 1.45), M["beam"], bevel=0.02)
+        box("king", (0.26, 0.24, 1.9), (0, y, hh + 2.45), M["beam"], bevel=0.03)
+        box("collar", (hw * 0.62, 0.20, 0.22), (0, y, hh + 2.35), M["beam"], bevel=0.02)
+        for s in (-1, 1):
             tube("bracket", [(s * (hw - 0.3), y, 3.4), (s * (hw - 0.8), y, 4.3), (s * (hw - 1.9), y, 4.86)], 0.12, M["beam"], 8)
     for x in (-6.2, -3.1, 3.1, 6.2):
         box("purlin", (0.2, L, 0.2), (x, yc, hh + 3.6 * (1 - abs(x) / hw) - 0.18), M["beam"])
@@ -722,8 +739,8 @@ def hall(M):
     assert n == 60
     # warm fill high in the roof, so the timber reads
     for y in (-4, -11, -18):
-        area((0, y, 4.7), (math.pi, 0, 0), (7, 3), 70, (1, 0.55, 0.25))
-        area((0, y, 4.6), (0, 0, 0), (9, 3), 55, (1, 0.62, 0.34))
+        area((0, y, 4.7), (math.pi, 0, 0), (7, 3), 150, (1, 0.55, 0.25))
+        area((0, y, 4.6), (0, 0, 0), (9, 3), 75, (1, 0.62, 0.34))
 
 
 def frame(M, w, h, loc, mat, rz):

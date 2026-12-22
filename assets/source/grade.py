@@ -15,7 +15,7 @@ def grade(im):
     a = np.asarray(im.convert("RGB"), np.float32) / 255
     lum = a @ np.array([0.30, 0.59, 0.11], np.float32)
     s = np.clip(lum, 1e-4, 1)
-    curve = s ** 1.34 * (1 + 0.62 * (1 - s) * np.sqrt(s))          # darker shadows, same whites
+    curve = s ** 1.26 * (1 + 0.50 * (1 - s) * np.sqrt(s))          # darker shadows, same whites
     out = a * (curve / s)[..., None]
     grey = out.mean(-1, keepdims=True)
     out = grey + (out - grey) * 1.12
