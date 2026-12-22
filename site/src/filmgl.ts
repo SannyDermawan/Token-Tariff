@@ -63,6 +63,15 @@ type Slot = { pic: WebGLTexture; dep: WebGLTexture; used: number };
 export type Rect = { x: number; y: number; w: number; h: number };
 
 export function makeFilm(canvas: HTMLCanvasElement) {
+  // Without a graphics chip this drawing is too slow, so the caller falls back to flat pictures. "?gl" forces it, for tests.
+  // Asked on a spare canvas, because a canvas that has handed out WebGL cannot draw flat pictures any more.
+  if (!new URLSearchParams(location.search).has("gl")) {
+    const spare = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    const info = spare?.getExtension("WEBGL_debug_renderer_info");
+    const chip = spare && info ? String(spare.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    spare?.getExtension("WEBGL_lose_context")?.loseContext();
+    if (!spare || /swiftshader|llvmpipe|software|basic render/i.test(chip)) return null;
+  }
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
   if (!gl) return null;
   const prog = gl.createProgram()!;

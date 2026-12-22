@@ -59,11 +59,12 @@ jobs:
       - name: Summarize and verify
         if: always() && steps.gate.outputs.ok == 'true' && env.WHAT != 'keys'
         run: |
-          python -m harness.summarize && python -m harness.readme
+          python -m harness.summarize
           if [ -n "$SENTRY_AUTH_TOKEN" ] && [ -f results/raw_usage.jsonl ]; then
             sleep 60  # give Sentry time to index the spans that were just sent
             python -m harness.verify || echo "::warning::verification failed, results are kept"
           fi
+          python -m harness.readme
       - name: Save results
         if: always() && steps.gate.outputs.ok == 'true' && env.WHAT != 'keys'
         run: |

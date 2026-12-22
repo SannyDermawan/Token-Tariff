@@ -1,76 +1,258 @@
-# Token Tariff
+<div align="center">
+  <img src="docs/readme/icon.svg" alt="Token Tariff" width="84">
+  <h1>Token Tariff</h1>
+  <p><strong>Same question. Two languages. Two bills.</strong></p>
+  <p>One AI agent answers the same 30 questions in English and in Indonesian. Sentry traces every model call and tool call, code checks every answer, and the difference is the tariff.</p>
+  <p>
+    <a href="https://token-tariff.vercel.app"><strong>Live demo</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#results"><strong>Results</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#can-you-trust-the-numbers"><strong>Verification</strong></a>
+    &nbsp;|&nbsp;
+    <a href="docs/METHOD.md"><strong>Method</strong></a>
+    &nbsp;|&nbsp;
+    <a href="tasks/tasks.jsonl"><strong>Tasks</strong></a>
+    &nbsp;|&nbsp;
+    <a href="#try-it-in-two-minutes"><strong>Try it</strong></a>
+  </p>
+  <p>
+    <img alt="Sentry Agent Tracing" src="https://img.shields.io/badge/Sentry-Agent_Tracing-362D59?style=for-the-badge&logo=sentry&logoColor=white">
+    <img alt="Python 3.11+" src="https://img.shields.io/badge/Python_3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white">
+    <img alt="Groq, 3 open models" src="https://img.shields.io/badge/Groq-3_open_models-1E1E1E?style=for-the-badge">
+    <img alt="92 Python tests" src="https://img.shields.io/badge/pytest_92_tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white">
+    <img alt="React 19" src="https://img.shields.io/badge/React_19-1E1E1E?style=for-the-badge&logo=react&logoColor=61DAFB">
+    <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white">
+    <img alt="Blender" src="https://img.shields.io/badge/Blender-E87D0D?style=for-the-badge&logo=blender&logoColor=white">
+    <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge"></a>
+  </p>
+</div>
 
-If someone asks an AI agent a question in Bahasa Indonesia, what extra "tariff" do they pay compared with someone who asks the same thing in English? Here the tariff means tokens, waiting time, failed tool calls and wrong answers. And a second question: are the numbers Sentry records the numbers the model provider sent?
+<img src="docs/readme/landing.jpg" alt="Token Tariff landing page: a desk in front of a red cloth, with the measured numbers pinned on it" width="100%">
 
-Built for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02) on DEV.
+<img src="docs/readme/demo.gif" alt="Walkthrough of the demo site: scratch the ticket, walk back through the hall, read the bill, scratch the second receipt, follow the trace" width="100%">
+
+<!-- glance:start -->
+| Wrong answers | No clear difference in tokens | Sentry against the provider |
+|---|---|---|
+| **5 of 65** in English, **11 of 65** in Indonesian. 9 of those 11 raised no error at all. Preliminary, 65 pairs. | -1.4% for the Indonesian side (95% interval -7.7% to +5.1%) | 274 of 274 model calls match the provider on every field |
+<!-- glance:end -->
+
+| At a glance | |
+|---|---|
+| Live demo | https://token-tariff.vercel.app |
+| Agent | "Loket", a paperwork assistant with three tools over **fictional** office data |
+| Models | `gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b` on Groq's free plan, temperature 0 |
+| Tracing | `sentry-sdk` 3.1, one Sentry conversation per run, tagged with language, model, prompt version and task |
+| Raw data | [`runs.jsonl`](results/runs.jsonl) · [`raw_usage.jsonl`](results/raw_usage.jsonl) · [`sentry_spans.jsonl`](results/sentry_spans.jsonl) · [`summary.json`](results/summary.json) · [`verify.json`](results/verify.json) |
+| Built for | [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02) on DEV |
+
+## The story
+
+Two people walk up to the same counter and ask for the same thing.
+
+1. In English: *I need 3 copies of the police clearance certificate. I'm bringing Rp150,000. What's the total and my change?* The agent calls the fee tool with `copies: 3` and answers **Rp120,000, change Rp30,000**. Correct.
+2. In Indonesian, the same sentence. The agent calls the same tool and leaves `copies` out. The tool charges for one copy and says `ok`.
+3. The agent answers **Rp40,000, change Rp110,000**. The person expects Rp110,000 back and will get Rp30,000.
+4. Nothing failed. Sentry shows 0 errors, because there was no error. The mistake is only visible inside the trace, in the arguments of one tool call.
+
+| Asked in English | Asked in Indonesian |
+|---|---|
+| <img src="results/screens/02-conversation-english.png" alt="Sentry transcript of the English conversation: calc_fee receives cash and copies 3" width="100%"> | <img src="results/screens/03-conversation-indonesian.png" alt="Sentry transcript of the Indonesian conversation: calc_fee receives cash only, copies is missing" width="100%"> |
+| `calc_fee` gets `"copies": 3`. | `calc_fee` gets no copies. Errors: 0. |
+
+---
+
+## The problem
+
+- **Agents are tested in English.** Many of the people who use them write in something else.
+- **An average hides it.** One accuracy number for all users does not say which users get the wrong answers.
+- **The worst mistakes are quiet.** A tool that gets a wrong but valid value returns `ok`, so an error dashboard stays green.
+- **Nobody checks the meter.** Teams read tokens and cost from their tracing tool and assume that they match what the provider counted.
+
+## The solution
+
+| Question | How Token Tariff answers it |
+|---|---|
+| Does the language cost more? | The same task runs in both languages, back to back, on the same agent and model. Only complete pairs are compared |
+| Is the comparison fair? | Both sides use the same form: digits against digits, words against words, each in its own convention. A test enforces it |
+| Is an answer right? | Answer keys are computed by code and answers are checked by code. No model grades anything |
+| Where did it go wrong? | Every conversation is one Sentry trace, so a wrong answer leads to the tool call that caused it |
+| Can I trust the numbers? | A probe below the SDK saves the provider's own usage, and each call is compared with the span Sentry stored |
+| Can it be fixed? | The fix comes from the traces, then the same tasks run again as v2 |
+
+## Results
 
 <!-- results:start -->
-**Results** (partial, 131 conversations, 2026-12-22 to 2026-12-22)
+**Preliminary:** 131 of 360 conversations, 2026-12-22 to 2026-12-22.
 
-| Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers |
-|---|---|---|---|---|---|---|
-| v1 | English | 65 | 1,424 | 2 of 73 | 1 | 5 of 65 |
-| v1 | Indonesian | 65 | 1,403 | 0 of 72 | 3 | 11 of 65 |
+| Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers | Wrong with no error |
+|---|---|---|---|---|---|---|---|
+| v1 | English | 65 | 1,424 | 2 of 73 | 1 | **5 of 65** | 4 |
+| v1 | Indonesian | 65 | 1,403 | 0 of 72 | 3 | **11 of 65** | 9 |
 <!-- results:end -->
 
-## What is in here
+Tokens per run come from the provider's own usage. A misread is a tool call that succeeded on a wrong value. The full numbers per model are in [`summary.md`](results/summary.md) and on the [site](https://token-tariff.vercel.app/?skip#results).
 
-| Path | What it does |
+| The dashboard | A mistake that is loud |
 |---|---|
-| `agent/` | "Loket", a paperwork assistant: a plain tool loop on the OpenAI SDK, pointed at Groq. Three tools over **fictional** data |
-| `tasks/` | 30 task pairs in English and Indonesian, with answer keys computed by code |
-| `harness/` | Runs the matrix, probes raw usage, compares it with Sentry, writes the summary |
-| `results/` | `runs.jsonl`, `raw_usage.jsonl`, `summary.json`, `verify.json` |
-| `site/` | The demo site (Vite, React). It reads its numbers from `results/` at build time |
-| `assets/source/` | The 3D scene, written in Python for Blender |
-| `tests/` | Parsers, answer checker, tracing, quota handling, summary. They run against a local fake provider |
+| <img src="results/screens/01-overview.png" alt="Sentry agents dashboard with runs, cost, duration, model calls by model, tokens and tool calls" width="100%"> | <img src="results/screens/04-failed-tool.png" alt="Sentry transcript where calc_fee failed and is marked red" width="100%"> |
+| Three models and three tools on one page. | This tool call failed, so Sentry marks it red. Quiet mistakes need the arguments. |
 
-## Run it yourself
+## Can you trust the numbers?
 
-You need Python 3.11 or newer, a free [Groq](https://console.groq.com) key and a free [Sentry](https://sentry.io) project.
+`agent/tracing.py` reads the HTTP body below both the OpenAI SDK and Sentry and stores the provider's `usage` untouched. `harness/verify.py` then reads the spans back from Sentry and compares them one by one.
+
+<!-- verify:start -->
+| How the model was called | Calls | Found in Sentry | Input | Output | Total | Model | All fields match |
+|---|---|---|---|---|---|---|---|
+| Benchmark runs | 274 | 274 | 274 | 274 | 274 | 274 | **274 of 274** |
+
+Tool calls: Sentry and our own log agree in 131 of 131 conversations.
+<!-- verify:end -->
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant H as Harness
+    participant L as Loket (agent)
+    participant G as Groq
+    participant T as Tools (fictional data)
+    participant S as Sentry
+
+    H->>L: task f07, English, then the same task in Indonesian
+    L->>G: chat completion
+    G-->>L: tool call: calc_fee(...)
+    Note over L,G: a probe saves the raw usage from the HTTP body
+    L->>T: calc_fee
+    T-->>L: ok, or an error
+    L->>G: tool result
+    G-->>L: answer + RESULT line
+    L-->>S: one trace: agent, model and tool spans
+    H->>H: check the RESULT line against the key, in code
+    H->>S: read the spans back
+    H->>H: compare them with the raw usage
+```
+
+1. **Run.** `harness/run_matrix.py` goes through tasks × languages × models and stops when the free quota is used up. The next start continues from the same place.
+2. **Trace.** Sentry's OpenAI integration records the model calls, because Groq speaks the same protocol. The agent and tool spans come from [`agent/loket.py`](agent/loket.py), and a tool that fails sets its span to `error`.
+3. **Check.** The last line of every answer is `RESULT {...}`. Code compares each requested field with the key.
+4. **Verify.** Provider usage against Sentry spans, field by field.
+5. **Publish.** The summary, this page's tables and the site all read the same result files. No number is typed by hand.
+
+## The fix: v1 to v2
+
+The traces showed tool calls that came back `ok` with something missing. So the second version changes the tools, not the model.
+
+| What | v1 | v2 |
+|---|---|---|
+| `copies`, `express` | Optional, inside an `options` object | Required and flat, so the model has to state them |
+| Tool reply | The total | The total, and what it charged for |
+| "The day after tomorrow" | The model works out the date | The model passes the user's words and the tool works it out |
+| Prompt ([v1](agent/prompts/v1.md), [v2](agent/prompts/v2.md)) | Answer in the user's language | Also: compare what the tool used with what the user asked |
+
+v2 was written after reading 131 of the 180 v1 conversations and runs on the same 30 tasks. It shows whether the fix works on mistakes that were already seen, not on new ones.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Actions[GitHub Actions, every two hours]
+    M[run_matrix] --> A[Loket agent]
+    A --> P[Raw usage probe]
+    V[verify] --> R[(results/*.json)]
+    M --> R
+    P --> R
+  end
+  A -- chat completions --> G[(Groq)]
+  A -- spans --> S[(Sentry)]
+  S -- spans read back --> V
+  R -- build time --> W[Site on Vercel]
+  B[Blender scene in Python] -- 121 frames + depth maps --> W
+```
+
+- **Results are files in this repo.** Each benchmark run commits them, and Vercel rebuilds the site from them.
+- **The film is made for this project.** [`scene.py`](assets/source/scene.py) builds and renders the scene. The site moves between frames with depth maps in WebGL, so the camera walks smoothly.
+- **Keys stay out.** They live in the repository's Actions secrets and are never written to results or logs.
+
+## Try it in two minutes
+
+You need Python 3.11 or newer. The tests need no key, because they run against a local fake provider.
+
+```bash
+git clone https://github.com/SannyDermawan/Token-Tariff && cd Token-Tariff
+make setup && make test
+```
+
+To measure for real, add a free [Groq](https://console.groq.com) key and a free [Sentry](https://sentry.io) project:
 
 ```bash
 cp .env.example .env     # fill in GROQ_API_KEY and SENTRY_DSN
 make run-all             # tests, benchmark, probe, summary, verification
 ```
 
-On Windows, run `run-all.ps1` with PowerShell.
+On Windows, run `run-all.ps1` with PowerShell. The free plan allows 100 requests a day per model, so a full matrix takes a few days.
 
-Groq's free plan allows 100 requests a day per model, so a full matrix takes a few days. The harness stops when the quota runs out and continues from the same place next time. `.github/workflows/benchmark.yml` does this every two hours, using the repository's Actions secrets.
+The site:
 
-`SENTRY_AUTH_TOKEN` (scope `org:read`) is only needed for `make verify`, which reads the spans back from Sentry.
-
-## How the tracing works
-
-- Model calls are captured by Sentry's OpenAI integration. Groq speaks the same protocol, so nothing else is needed.
-- The agent span and the tool spans are created in `agent/loket.py`. A tool that fails sets its span status to `error`.
-- Every conversation has its own `gen_ai.conversation.id`, a user (`en-speaker` or `id-speaker`), and `lang`, `model`, `prompt_version` and `task_id` on every span.
-- `agent/tracing.py` reads the HTTP body below the SDK and saves the provider's own `usage`. `harness/verify.py` compares it with what Sentry stored, span by span.
+```bash
+cd site && npm install && npm run dev
+```
 
 ## Tests
 
-```bash
-make test
-```
+| Suite | Command | Result |
+|---|---|---|
+| Parsers, answer keys, fair pairs, tracing, quota, summary | `make test` | 92 passed |
+| The site shows exactly what the result files say, and only English | `cd site && npm test` | 4 passed |
 
-## Method and limitations
+## Environment
 
-See [docs/METHOD.md](docs/METHOD.md). In short: fictional service data, 30 tasks, English-first tools in the first version by design, one run per cell because of the free quota, and cost figures that are estimates.
+| Variable | Purpose |
+|---|---|
+| `GROQ_API_KEY` | Model calls |
+| `SENTRY_DSN` | Where the traces go |
+| `SENTRY_AUTH_TOKEN` | Only for `make verify`, to read spans back. Scope `org:read` |
 
-## Who it is for
+## Repository structure
 
-Teams whose agents serve people who do not write in English. The plan, with prices that are hypotheses:
+| Path | What it is |
+|---|---|
+| [`agent/`](agent/) | Loket: the tool loop, the three tools, the fictional data, the prompts |
+| [`tasks/`](tasks/) | 30 task pairs in English and Indonesian, with answer keys computed by code |
+| [`harness/`](harness/) | Matrix runner, answer check, probe, verification, summary |
+| [`results/`](results/) | Every run, the raw usage, the spans read back, the summary, the Sentry screenshots |
+| [`site/`](site/) | The demo site: React, Vite, WebGL |
+| [`video/`](video/) | The demo video in Remotion |
+| [`assets/source/`](assets/source/) | The 3D scene, written in Python for Blender |
+| [`tests/`](tests/) | 92 tests and the fake provider |
 
-- **Open source, free:** the harness, run on your own tasks and languages.
-- **Audit, about $300 to $1,000:** a report per language for startups in Southeast Asia, with the steps that went wrong and the fixes.
-- **Team, about $49 a month:** the same measurement in CI on every prompt or model change.
+## Limitations and roadmap
 
-Going to market starts with the DEV article, then Indonesian developer communities, then Thai, Vietnamese and Tagalog as a public benchmark.
+**Known limitations** (all of them in [METHOD.md](docs/METHOD.md))
 
-## Built with
+- 30 tasks, one run per cell, three open models. This is a small set, and the intervals are wide.
+- The office, its fees and its documents are fictional.
+- One language pair so far. The author wrote both the tasks and the tools.
+- Cost figures are estimates from public prices. The runs were free.
 
-Python, [openai-python](https://github.com/openai/openai-python), [sentry-sdk](https://github.com/getsentry/sentry-python), Groq, React, Vite, [Lenis](https://github.com/darkroomengineering/lenis), Blender (scene and renders), Remotion (video) and Claude Code. Fonts: Instrument Serif, Inter, TASA Orbiter, Archivo and JetBrains Mono, all under the SIL Open Font License. All images and 3D models are made for this project.
+**Roadmap**
+
+- Your own tasks and languages through one command.
+- Thai, Vietnamese and Tagalog as a public benchmark that is refreshed on a schedule.
+- The tariff in CI, with an alert when one language falls behind.
+
+## Business model
+
+Planned, not active. The prices are hypotheses and nobody has paid them yet.
+
+| Plan | Price | For |
+|---|---|---|
+| Open source | Free | Anyone who wants to run the harness on their own agent |
+| Audit | $300 to $1,000 | Startups in Southeast Asia: mistakes by language, the step that failed, the fix |
+| Team | $49 a month | The same measurement in CI on every prompt or model change |
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Built with [openai-python](https://github.com/openai/openai-python), [sentry-sdk](https://github.com/getsentry/sentry-python), Groq, React, Vite, [Lenis](https://github.com/darkroomengineering/lenis), Blender, Remotion and Claude Code. Fonts: Instrument Serif, Inter, TASA Orbiter, Archivo and JetBrains Mono, all under the SIL Open Font License. All images and 3D models are made for this project.

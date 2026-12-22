@@ -113,7 +113,7 @@ function Slip({ s, other, lang, wrong, ask }: { s: QuietSide; other: QuietSide; 
   }
   return (
     <div className="slip">
-      <p className="from">Asked in {lang}</p>
+      <p className="from">Asked in {lang}{lang !== "English" && ", shown here in English"}</p>
       <q>{ask}</q>
       <hr />
       <h3>{SERVICE[String(a.service)] ?? nice(a.service ?? a.office ?? "City office")}</h3>

@@ -198,9 +198,10 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
       });
     };
 
+    let sharp = 1.5, slow = 0; // on a weak graphics chip the picture gets softer instead of stuttering
     const size = () => {
       // the box, not the window: on phones the window grows and shrinks with the address bar while you scroll
-      const box = c.parentElement!.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 1.5);
+      const box = c.parentElement!.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, sharp);
       if (Math.abs(box.width - W) < 1 && Math.abs(box.height - H) < 1 && dpr === d) return;
       W = box.width; H = box.height; d = dpr;
       for (const x of [c, m]) { x.width = Math.round(W * d); x.height = Math.round(H * d); }
@@ -223,7 +224,7 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
       if (r.bottom < 0) return;
       const run = r.height - H, hold = H * 0.7; // the last picture stays a little before the page moves on
       const want = clamp(-r.top / (run - hold)) * last;
-      const dt = Math.min(50, time - before);
+      const gap = time - before, dt = Math.min(50, gap);
       before = time;
       now = calm ? want : now + (want - now) * (1 - Math.exp(-dt / 110)); // the same glide on 60 and 120 Hz screens
       if (Math.abs(want - now) < 0.01) now = want;
@@ -235,6 +236,8 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
       }
       if (Math.abs(now - drawn) > 0.0005 && draw(now)) {
         drawn = now;
+        if (gl && gap < 150) slow = slow * 0.95 + gap * 0.05; // about 17 at 60 pictures a second
+        if (slow > 26 && sharp > 0.75) { sharp = sharp > 1 ? 1 : 0.75; slow = 0; size(); }
         c.dataset.frame = now.toFixed(2);
         setChapter(clamp(Math.floor(now / 24 + 0.5), 0, 5));
       }

@@ -169,3 +169,18 @@ def test_sign_test():
     ok, bad = {"correct": True}, {"correct": False}
     r = sign_test([(ok, bad)] * 6 + [(bad, bad)] * 3)
     assert r == {"only_en_wrong": 0, "only_id_wrong": 6, "sign_test_p": 0.0312}
+
+
+def test_readme_blocks_come_from_the_result_files():
+    from harness import readme
+    side = {"runs": 4, "wrong": 1, "silent_wrong": 1, "tokens_per_run": 1200.4, "tool_calls": 5, "tool_failures": 0, "misread_calls": 2}
+    s = {"status": "partial", "runs_done": 8, "runs_planned": 360, "first_run": "a", "last_run": "b", "versions": {"v1": {"overall": {
+        "pairs": 4, "en": side, "id": {**side, "wrong": 3, "silent_wrong": 2}, "tariff": {"tokens_pct": 7.0, "tokens_pct_ci95": [2.0, 9.0]}}}}}
+    v = {"calls": 9, "exact": 8, "groups": {"stream": {"calls": 9, "found": 9, "exact": 8, "fields": {"gen_ai.usage.input_tokens": {"match": 8}}}}}
+    text = "x\n<!-- results:start -->\nold\n<!-- results:end -->\ny\n"
+    out = readme.fill(text, "results", readme.block(s))
+    assert "old" not in out and "**3 of 4**" in out and "Preliminary" in out and out.startswith("x\n") and out.endswith("y\n")
+    g = readme.glance(s, v)
+    assert "The token tariff" in g and "+7.0%" in g and "8 of 9 model calls" in g and "Preliminary" in g
+    assert "| Streaming | 9 | 9 | 8 | 0 | 0 | 0 | **8 of 9** |" in readme.verify_block(v)
+    assert readme.block({"versions": {}}).startswith("**No runs yet.**")

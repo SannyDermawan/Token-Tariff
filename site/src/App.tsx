@@ -14,6 +14,7 @@ export function App() {
     lenis.current = l;
     return () => l.destroy();
   }, []);
+  useEffect(() => { document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" }); }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("locked", !open);
     if (open) lenis.current?.start(); else { lenis.current?.stop(); scrollTo(0, 0); }
