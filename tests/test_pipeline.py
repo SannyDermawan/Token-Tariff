@@ -150,3 +150,22 @@ def test_helpers():
     assert seconds("2m59.56s") == pytest.approx(179.56) and seconds("120ms") == pytest.approx(0.12) and seconds("7.66s") == 7.66
     assert verify.parse_dsn("https://k@o12.ingest.us.sentry.io/34") == ("us.sentry.io", "12", "34")
     assert verify.parse_dsn("https://k@o12.ingest.sentry.io/34") == ("sentry.io", "12", "34")
+
+
+def test_v2_fee_tool_is_flat_and_says_what_it_used():
+    import json as j
+    from agent.tools import SCHEMAS, ToolError, run_tool
+    import pytest as pt
+    out, _ = run_tool("calc_fee", j.dumps({"service": "police_record", "copies": 3, "express": False, "cash": "Rp150.000"}), "v2")
+    assert out["total_idr"] == 120000 and out["change_idr"] == 30000 and out["used"] == {"copies": 3, "express": False}
+    with pt.raises(ToolError):
+        run_tool("calc_fee", j.dumps({"service": "police_record", "copies": 3}), "v1")
+    assert run_tool("find_slot", j.dumps({"office": "tirtamaya", "date": "Lusa"}), "v2")[0]["date"] == "2027-01-07"
+    assert {"copies", "express"} <= set(SCHEMAS["v2"][1]["function"]["parameters"]["required"])
+
+
+def test_sign_test():
+    from harness.summarize import sign_test
+    ok, bad = {"correct": True}, {"correct": False}
+    r = sign_test([(ok, bad)] * 6 + [(bad, bad)] * 3)
+    assert r == {"only_en_wrong": 0, "only_id_wrong": 6, "sign_test_p": 0.0312}

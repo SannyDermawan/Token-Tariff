@@ -1,5 +1,12 @@
 {
-  "versions": ["v1"],
-  "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+  "versions": [
+    "v1",
+    "v2"
+  ],
+  "models": [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b"
+  ],
   "repeats": 1
 }

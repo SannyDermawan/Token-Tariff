@@ -5,12 +5,12 @@ If someone asks an AI agent a question in Bahasa Indonesia, what extra "tariff" 
 Built for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02) on DEV.
 
 <!-- results:start -->
-**Results** (partial, 10 conversations, 2026-12-22 to 2026-12-22)
+**Results** (partial, 131 conversations, 2026-12-22 to 2026-12-22)
 
 | Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers |
 |---|---|---|---|---|---|---|
-| v1 | English | 5 | 1,226 | 0 of 5 | 0 | 0 of 5 |
-| v1 | Bahasa Indonesia | 5 | 1,266 | 0 of 5 | 0 | 0 of 5 |
+| v1 | English | 65 | 1,424 | 2 of 73 | 1 | 5 of 65 |
+| v1 | Bahasa Indonesia | 65 | 1,403 | 0 of 72 | 3 | 11 of 65 |
 <!-- results:end -->
 
 ## What is in here

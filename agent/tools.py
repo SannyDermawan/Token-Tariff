@@ -39,11 +39,13 @@ def get_requirements(service, *, version: str = "v1") -> tuple[dict, dict]:
     return {"service": sid, "documents": SERVICES[sid]["documents"]}, {}
 
 
-def calc_fee(service, options=None, *, version: str = "v1") -> tuple[dict, dict]:
+def calc_fee(service, options=None, *, version: str = "v1", **flat) -> tuple[dict, dict]:
     parse_amount, _, _ = PARSERS[version]
-    sid, s = _service(service), None
+    sid = _service(service)
     s = SERVICES[sid]
-    o = options or {}
+    if flat and (version == "v1" or set(flat) - {"copies", "express", "declared_value", "cash"}):
+        raise TypeError(f"unexpected {sorted(flat)}")
+    o = flat or options or {}
     if not isinstance(o, dict):
         raise ToolError("options must be an object")
     parsed: dict = {}
@@ -61,6 +63,8 @@ def calc_fee(service, options=None, *, version: str = "v1") -> tuple[dict, dict]
         parsed["declared_value"] = parse_amount(o["declared_value"])
         total += round(parsed["declared_value"] * rate)
     out = {"service": sid, "total_idr": total}
+    if version != "v1":  # say what was charged, so a forgotten option is visible to the model and in the trace
+        out["used"] = {"copies": copies, "express": bool(o.get("express"))}
     if o.get("cash") not in (None, ""):
         parsed["cash"] = parse_amount(o["cash"])
         out |= {"cash_idr": parsed["cash"], "change_idr": parsed["cash"] - total}
@@ -128,4 +132,20 @@ SCHEMAS = {
              "date": {"type": "string"}, "time": {"type": "string"}}, ["office", "date"]),
     ],
 }
-SCHEMAS["v2"] = SCHEMAS["v1"]  # replaced once the v1 traces show what needs fixing
+# v2 answers what the v1 traces showed. Tool calls came back "ok" while the model had quietly left out the
+# number of copies or the express service, or had worked out "the day after tomorrow" wrongly by itself. So
+# those fields are now required and flat, and the tool resolves relative dates from the user's own words.
+SCHEMAS["v2"] = [
+    SCHEMAS["v1"][0],
+    _fn("calc_fee", "Calculate the fee for a service. Every option changes the price, so state each one.",
+        {"service": {"type": "string", "description": f"One of: {_SERVICE_IDS}"},
+         "copies": {"type": "integer", "description": "How many copies the user asked for, in any wording. 1 if not mentioned"},
+         "express": {"type": "boolean", "description": "true if the user asked for a faster service, in any wording. Otherwise false"},
+         "declared_value": {"type": "string", "description": "Vehicle value, business capital or monthly salary, if the user gave one"},
+         "cash": {"type": "string", "description": "Money the user has, if they said so"}}, ["service", "copies", "express"]),
+    _fn("find_slot", "Find open appointment slots at an office, at or after a time.",
+        {"office": {"type": "string", "description": f"One of: {_OFFICE_IDS}"},
+         "date": {"type": "string", "description": "YYYY-MM-DD. For a relative day, copy the user's own words in their "
+                                                   "language and the tool will work out the date"},
+         "time": {"type": "string", "description": "HH:MM, 24-hour, if the user gave a time"}}, ["office", "date"]),
+]

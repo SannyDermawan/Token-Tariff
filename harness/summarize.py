@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import random
 import statistics as st
 import sys
@@ -45,6 +46,8 @@ def side(rows: list[dict]) -> dict:
         "runs_with_misread": sum(bool(r["misreads"]) for r in rows),
         "correct": sum(r["correct"] for r in rows), "wrong": sum(not r["correct"] for r in rows),
         "wrong_rate": round(sum(not r["correct"] for r in rows) / n, 4),
+        # wrong although no tool call failed and no call was rejected: nothing in the trace is red
+        "silent_wrong": sum(not r["correct"] and not r["tool_failures"] and not r["bad_generations"] for r in rows),
         "missing_result_line": sum(not r["format_ok"] for r in rows),
         "wrong_language_replies": sum(wrong_language_replies(r["messages"], r["lang"]) for r in rows),
         "est_cost_usd": round(sum(map(cost, rows)), 6),
@@ -70,6 +73,15 @@ def bootstrap(pairs: list[tuple[dict, dict]], f, n: int = 2000) -> list[float] |
     return [round(out[int(len(out) * q)], 1) for q in (0.025, 0.975)] if out else None
 
 
+def sign_test(pairs: list[tuple[dict, dict]]) -> dict:
+    """Pairs where only one side was wrong, and how surprising the split is if language made no difference."""
+    a = sum(not e["correct"] and i["correct"] for e, i in pairs)
+    b = sum(e["correct"] and not i["correct"] for e, i in pairs)
+    n = a + b
+    p = min(1.0, 2 * sum(math.comb(n, k) for k in range(min(a, b) + 1)) / 2 ** n) if n else None
+    return {"only_en_wrong": a, "only_id_wrong": b, "sign_test_p": None if p is None else round(p, 4)}
+
+
 def compare(rows: list[dict]) -> dict | None:
     by = {}
     for r in rows:
@@ -85,7 +97,7 @@ def compare(rows: list[dict]) -> dict | None:
         "latency_pct": pct(en["mean_model_latency_s"], idn["mean_model_latency_s"]),
         "cost_pct": pct(en["est_cost_usd"], idn["est_cost_usd"]),
         "tool_failures_en": en["tool_failures"], "tool_failures_id": idn["tool_failures"],
-        "wrong_en": en["wrong"], "wrong_id": idn["wrong"]}}
+        "wrong_en": en["wrong"], "wrong_id": idn["wrong"], **sign_test(pairs)}}
 
 
 def breakdown(rows: list[dict]) -> dict:
@@ -103,10 +115,10 @@ def showcase(rows: list[dict]) -> dict | None:
     by: dict = {}
     for r in rows:
         by.setdefault((r["task_id"], r["model"], r["repeat"]), {})[r["lang"]] = r
-    pairs = [p for p in by.values() if len(p) == 2]
+    tok = lambda r: r["input_tokens"] + r["output_tokens"]  # noqa: E731
+    pairs = [p for p in by.values() if len(p) == 2 and tok(p["en"]) and tok(p["id"])]
     if not pairs:
         return None
-    tok = lambda r: r["input_tokens"] + r["output_tokens"]  # noqa: E731
     ratio = lambda p: tok(p["id"]) / tok(p["en"])  # noqa: E731
     mid = st.median(map(ratio, pairs))
     p = min(pairs, key=lambda p: (abs(ratio(p) - mid), p["en"]["task_id"], p["en"]["model"]))

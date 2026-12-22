@@ -142,6 +142,9 @@ def run_conversation(client, probe: Probe, *, model: str, version: str, lang: st
                             stats["bad_generations"] += 1  # the model wrote a call the provider could not parse
                             log.append({"tool": None, "args": str((e.body or {}).get("failed_generation"))[:500],
                                         "ok": False, "error": "tool_use_failed", "turn": turn})
+                            if version != "v1":  # v1 asks again unchanged, which at temperature 0 fails the same way
+                                messages.append({"role": "system", "content": "Your last tool call was not valid JSON and "
+                                                 "did not run. Write it again with only the arguments you need."})
                             continue
                         msg = r.choices[0].message
                         reply = msg.content or ""
