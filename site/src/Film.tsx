@@ -4,15 +4,18 @@ import { LINKS } from "./links.ts";
 import { n0, sec, signed, v1, v1Done } from "./data.ts";
 import { useFit } from "./useFit.ts";
 
-const proven = v1Done && !!v1 && (v1.overall.tariff.tokens_pct ?? 0) > 0;
+// The captions follow the finished result. While v1 is still running they claim nothing.
+const all = v1Done ? v1!.overall : null, low = all?.tariff.tokens_pct_ci95?.[0] ?? 0;
+const dearer = !!all && low > 0, wronger = !!all && all.id.wrong > all.en.wrong;
+const quiet = !!all && (all.id.silent_wrong + all.en.silent_wrong) * 2 > all.id.wrong + all.en.wrong;
+const ending = dearer ? "The second one cost more." : wronger ? "The second one came back wrong more often." : "What does the second one cost?";
 const CHAPTERS = [
-  { a: "The Bahasa", b: "Tax", text: proven
-    ? "Same question, asked twice. Once in English, once in Bahasa Indonesia. The second one cost more."
-    : "Same question, asked twice. Once in English, once in Bahasa Indonesia. What does the second one cost?" },
+  { a: "The Bahasa", b: "Tax", text: `Same question, asked twice. Once in English, once in Bahasa Indonesia. ${ending}` },
   { a: "The", b: "Question", text: "Thirty questions about passports, IDs and fees. Each one written twice, meaning for meaning." },
   { a: "The", b: "Watcher", text: "Sentry recorded every model call, every tool call, every token." },
   { a: "The", b: "Sixty", text: "Two languages, three models. Same tools, same answers expected." },
-  { a: "The", b: "Receipt", text: proven ? "Every run left a receipt. The Indonesian ones were longer." : "Every run leaves a receipt. One for each language." },
+  { a: "The", b: "Receipt", text: dearer ? "Every run left a receipt. The Indonesian ones were longer."
+    : quiet ? "Every run left a receipt. Most of the wrong ones looked perfectly fine." : "Every run leaves a receipt. One for each language." },
   { a: "The", b: "Tariff", text: "Here is the bill, the broken tools behind it, and the fix." },
 ];
 
