@@ -917,6 +917,7 @@ def main():
             cam.keyframe_insert("location", frame=i)
             cam.data.keyframe_insert("shift_y", frame=i)
         s.frame_start, s.frame_end = 0, N_FRAMES - 1
+        bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(a.save).resolve()), compress=True)
         return
     todo = a.frame if a.frame is not None else range(*a.range)
