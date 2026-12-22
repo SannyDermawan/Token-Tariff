@@ -79,6 +79,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pill:hover { background: #fff; color: #0B0B0B; }
 .lede { position: absolute; z-index: 2; left: var(--pad); top: 96px; width: 300px; max-width: calc(100vw - 2 * var(--pad)); font: 500 16px/1.45 var(--sans); opacity: 0; transition: opacity .3s; pointer-events: none; text-shadow: 0 0 14px rgba(0,0,0,.28); }
 .lede.on { opacity: 1; }
+.early { position: absolute; z-index: 2; left: var(--pad); top: 176px; width: 300px; max-width: calc(100vw - 2 * var(--pad)); font: 500 13px/1.4 var(--sans); opacity: 0; transition: opacity .3s; }
+.early.on { opacity: 1; }
 .cue { position: absolute; z-index: 2; right: var(--pad); top: 22vh; font: 500 14px/1 var(--sans); display: grid; justify-items: center; gap: 9px; opacity: 0; transition: opacity .3s; }
 .cue.on { opacity: 1; }
 .cue i { width: 1.2px; height: 40px; background: #fff; transform-origin: top; animation: cue 2.4s ease-in-out infinite; }

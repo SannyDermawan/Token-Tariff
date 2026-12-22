@@ -62,7 +62,7 @@ See [docs/METHOD.md](docs/METHOD.md). In short: fictional service data, 30 tasks
 Teams whose agents serve people who do not write in English. The plan, with prices that are hypotheses:
 
 - **Open source, free:** the harness, run on your own tasks and languages.
-- **Audit, about $300 to $1,000:** a tariff report per language for startups in Southeast Asia, with the tools that break on local formats.
+- **Audit, about $300 to $1,000:** a report per language for startups in Southeast Asia, with the steps that went wrong and the fixes.
 - **Team, about $49 a month:** the same measurement in CI on every prompt or model change.
 
 Going to market starts with the DEV article, then Indonesian developer communities, then Thai, Vietnamese and Tagalog as a public benchmark.

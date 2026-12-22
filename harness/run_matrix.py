@@ -150,7 +150,9 @@ def main(argv=None) -> int:
     done = {run_key(r) for r in read_jsonl(a.results / "runs.jsonl")}
     jobs = [j for j in matrix(plan, list(tasks.values())) if j not in done]
     total = len(matrix(plan, list(tasks.values())))
-    print(f"{total - len(jobs)}/{total} conversations already done, {len(jobs)} to go")
+    first = next((v for v in plan["versions"] if any(j[0] == v for j in jobs)), None)
+    jobs = [j for j in jobs if j[0] == first]  # one version is finished for every model before the next one starts
+    print(f"{len(done)}/{total} conversations already done, {len(jobs)} to go in {first}")
     counts = {"done": 0, "errors": 0}
     deadline = time.time() + a.max_minutes * 60
     say = lambda m, s: print(f"[{m.split('/')[-1]}] {s}", flush=True)  # noqa: E731
@@ -161,7 +163,7 @@ def main(argv=None) -> int:
     sentry_sdk.flush(timeout=15)
     if not a.no_sentry:
         print(f"::notice::Sentry deliveries: {RECEIPTS['accepted']} accepted, {RECEIPTS['refused']} refused, limits {RECEIPTS['limits'][:3]}")
-    print(f"finished {counts['done']} conversations, {len(jobs) - counts['done']} left")
+    print(f"finished {counts['done']} conversations, {len(jobs) - counts['done']} left in {first}")
     return 0
 
 

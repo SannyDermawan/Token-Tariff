@@ -16,7 +16,8 @@
 
 - The service data is fictional.
 - 30 tasks and a small set of models. Groq's free plan allows 100 requests per model per day, so each cell runs once instead of the three repeats first planned. The intervals in `summary.json` come from resampling task pairs, not from repeats.
-- The v1 tools are English-first on purpose: they read `350,000`, `350k` and `next Monday`, not `350.000`, `350rb` or `Senin depan`. This mirrors common tool code, and it was written by the author of the benchmark. The failure counts describe this kind of tool, not every agent.
+- The v1 tools are English-first on purpose: they read `350,000`, `350k` and `next Monday`, not `350.000`, `350rb` or `Senin depan`. This mirrors common tool code, and it was written by the author of the benchmark. In the first 131 conversations the models rewrote amounts and dates into plain values before calling a tool, so this parsing was hardly tested.
+- The v2 prompt and tool schema were written after reading 131 of the 180 v1 conversations. The other 49 v1 conversations and all of v2 ran later. Both versions use the same 30 tasks, so v2 shows whether the fix works on mistakes that were already seen, not on new tasks.
 - Tool, service and document ids are in English for both languages.
 - Two of the models share one tokenizer, so their token overhead is expected to be similar.
 - Cost figures are estimates from public prices. The runs themselves were free.

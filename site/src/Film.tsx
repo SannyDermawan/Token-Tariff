@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import film from "./film.json";
 import { LINKS } from "./links.ts";
-import { n0, sec, signed, v1, v1Done } from "./data.ts";
+import { n0, sec, signed, summary, v1, v1Done } from "./data.ts";
 import { useFit } from "./useFit.ts";
 
 // The captions follow the finished result. While v1 is still running they claim nothing.
@@ -16,24 +16,25 @@ const CHAPTERS = [
   { a: "The", b: "Sixty", text: "Two languages, three models. Same tools, same answers expected." },
   { a: "The", b: "Receipt", text: dearer ? "Every run left a receipt. The Indonesian ones were longer."
     : quiet ? "Every run left a receipt. Most of the wrong ones looked perfectly fine." : "Every run leaves a receipt. One for each language." },
-  { a: "The", b: "Tariff", text: "Here is the bill, the broken tools behind it, and the fix." },
+  { a: "The", b: "Tariff", text: "Here is the bill, the mistakes behind it, and the fix." },
 ];
 
 // Points on the first frame, as fractions of the 16:9 picture, and what each box measures there.
-const o = v1Done ? v1?.overall : undefined;
+const o = v1?.overall;
 const BOXES: { u: number; v: number; s: number; label: string }[] = [
   { u: 0.082, v: 0.425, s: 1.0, label: o ? `EN ${n0(o.en.tokens_per_run)}` : "EN" },
   { u: 0.176, v: 0.315, s: 0.85, label: o ? `${o.pairs} pairs` : "30" },
   { u: 0.27, v: 0.515, s: 1.1, label: o ? `ID ${n0(o.id.tokens_per_run)}` : "ID" },
-  { u: 0.165, v: 0.655, s: 0.9, label: o ? `${o.en.tool_failures} fail` : "tool" },
+  { u: 0.165, v: 0.655, s: 0.9, label: o ? `EN ${o.en.wrong} wrong` : "tool" },
   { u: 0.395, v: 0.525, s: 1.15, label: o ? signed(o.tariff.tokens_pct) : "token" },
   { u: 0.575, v: 0.635, s: 0.95, label: o ? sec(o.en.median_model_latency_s) : "time" },
   { u: 0.855, v: 0.47, s: 1.2, label: o ? sec(o.id.median_model_latency_s) : "time" },
-  { u: 0.81, v: 0.665, s: 1.0, label: o ? `${o.id.tool_failures} fail` : "tool" },
-  { u: 0.925, v: 0.60, s: 0.85, label: o ? `${o.id.wrong} wrong` : "answer" },
+  { u: 0.81, v: 0.665, s: 1.0, label: o ? `${o.id.silent_wrong} silent` : "tool" },
+  { u: 0.925, v: 0.60, s: 0.85, label: o ? `ID ${o.id.wrong} wrong` : "answer" },
 ];
 const LINES: [number, number][] = [[0, 2], [1, 4], [2, 5], [3, 4], [4, 6], [5, 7], [6, 8]];
 
+declare const __FRAMES__: number[]; // the rendered frames that exist, listed at build time
 const src = (i: number) => `/film/${String(i).padStart(4, "0")}.webp`;
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
@@ -59,7 +60,7 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
 
     // Coarse frames first, then the gaps, so any scroll position has something close to show.
     const order = [0, ...[24, 8, 4, 2, 1].flatMap((s) => Array.from({ length: Math.floor(last / s) + 1 }, (_, i) => i * s))]
-      .filter((x, i, a) => a.indexOf(x) === i);
+      .filter((x, i, a) => a.indexOf(x) === i && __FRAMES__.includes(x));
     let next = 0;
     const load = () => {
       if (dead || next >= order.length) return;
@@ -232,6 +233,7 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
           </a>
         </header>
         {CHAPTERS.map((ch, i) => <p key={ch.b} className={i === chapter ? "lede on" : "lede"} aria-hidden={i !== chapter}>{ch.text}</p>)}
+        {o && !v1Done && <p className={chapter === 0 ? "early on" : "early"}>Preliminary: {o.pairs} of {summary.tasks * summary.plan.models.length * summary.plan.repeats} pairs measured</p>}
         <div className={chapter === 0 ? "cue on" : "cue"} aria-hidden="true">scroll<i /></div>
         <div className="foot">{CHAPTERS.map((ch, i) => <Title key={ch.b} a={ch.a} b={ch.b} on={started && i === chapter} />)}</div>
       </div>

@@ -45,7 +45,8 @@ function Results() {
         <Big label="Wrong answers" delta={times(en.wrong, id.wrong)} en={`${en.wrong} of ${en.runs}`} id={`${id.wrong} of ${id.runs}`}
           note={`Checked by code. In ${tariff.only_id_wrong} pairs only the Bahasa side was wrong, in ${tariff.only_en_wrong} only the English side.`} />
         <Big label="Wrong with no error" delta={times(en.silent_wrong, id.silent_wrong)} en={`${en.silent_wrong} of ${en.wrong}`} id={`${id.silent_wrong} of ${id.wrong}`}
-          note="Wrong answers where every model call and every tool call reported success." />
+          note={`Wrong answers where every model call and every tool call reported success.${en.silent_wrong * 2 > en.wrong && id.silent_wrong * 2 > id.wrong
+            ? " Most mistakes were silent in both languages. Bahasa has more of them because it has more mistakes." : ""}`} />
         <Big label="Tokens per conversation" delta={signed(tariff.tokens_pct)} en={n0(en.tokens_per_run)} id={n0(id.tokens_per_run)}
           note={ci ? `95% of resampled task sets fall between ${signed(ci[0])} and ${signed(ci[1])}.` : "Too few pairs for an interval yet."} />
       </div>
@@ -117,7 +118,7 @@ function Traces() {
   useEffect(() => { if (open !== null) dlg.current?.showModal(); else dlg.current?.close(); }, [open]);
   return (
     <Section id="traces" tone="red" title={<>What the <em>traces</em> showed</>} intro="Every conversation is one Sentry trace. These are screenshots from the project's own Sentry account.">
-      {!screens.length ? <Waiting>Screenshots go up once real traces are in Sentry.</Waiting> : (
+      {!screens.length ? <Waiting>The traces of the first runs are in Sentry. Screenshots follow here when the runs are complete.</Waiting> : (
         <div className="wall">{screens.map((s, i) => (
           <figure key={s.name}><button onClick={() => setOpen(i)} aria-label={`Enlarge: ${s.caption || s.name}`}><img src={s.url} alt={s.caption} loading="lazy" /></button><figcaption>{s.caption}</figcaption></figure>
         ))}</div>
@@ -205,8 +206,8 @@ function Business() {
     <Section id="business" tone="red" title={<>Who pays <em>the tariff</em></>} intro="Any team whose agent serves people who do not write in English. The prices below are hypotheses. Nobody has paid them yet.">
       <div className="cards">
         <div className="slip-shadow"><div className="perforated paper"><div className="slip"><h3>Open source</h3><strong>Free</strong><p>A command line tool that runs a set of agent tasks in several languages and prints the tariff from Sentry traces.</p></div></div></div>
-        <div className="slip-shadow"><div className="perforated paper"><div className="slip"><h3>Audit</h3><strong>$300 to $1,000</strong><p>For startups in Southeast Asia. A tariff report per language, the tools that break on local formats, and the fixes.</p><small>Hypothesis, per audit</small></div></div></div>
-        <div className="slip-shadow"><div className="perforated paper"><div className="slip"><h3>Team</h3><strong>$49</strong><p>The tariff measured in CI on every prompt or model change, with an alert when one language gets more expensive.</p><small>Hypothesis, per month</small></div></div></div>
+        <div className="slip-shadow"><div className="perforated paper"><div className="slip"><h3>Audit</h3><strong>$300 to $1,000</strong><p>For startups in Southeast Asia. A report per language: tokens, waiting time, wrong answers, the steps that went wrong, and the fixes.</p><small>Hypothesis, per audit</small></div></div></div>
+        <div className="slip-shadow"><div className="perforated paper"><div className="slip"><h3>Team</h3><strong>$49</strong><p>The tariff measured in CI on every prompt or model change, with an alert when one language falls behind.</p><small>Hypothesis, per month</small></div></div></div>
       </div>
     </Section>
   );
@@ -215,7 +216,7 @@ function Business() {
 function Plan() {
   const steps: [string, string][] = [
     ["Launch", "The write-up on DEV, then a short version on X and LinkedIn with the film as a clip."],
-    ["Indonesia first", "Developer groups for AI, Python and startups. The message: your agent costs more for your Indonesian users."],
+    ["Indonesia first", "Developer groups for AI, Python and startups. The message: find out what your agent gets wrong in Indonesian before your users do."],
     ["Southeast Asia", "Thai, Vietnamese and Tagalog as a public benchmark that is refreshed on a schedule."],
     ["Sentry's community", "A showcase entry and a contribution to the agent tracing examples."],
     ["What we count", "Repository stars, teams that run the tool, and audit requests."],
