@@ -33,7 +33,35 @@ def init_sentry(transport=None, dsn: str | None = None) -> bool:
         server_name="harness",
         **kw,
     )
+    _count_receipts()
     return True
+
+
+RECEIPTS: dict = {"accepted": 0, "refused": 0, "limits": []}
+
+
+def _count_receipts() -> None:
+    """Note how Sentry's server answered each delivery, so a run never goes on without its traces."""
+    RECEIPTS.update(accepted=0, refused=0, limits=[])
+    t = sentry_sdk.get_client().transport
+    original = getattr(t, "_update_rate_limits", None)
+    if original is None:
+        return
+
+    def noted(response):
+        RECEIPTS["accepted" if 200 <= response.status < 300 else "refused"] += 1
+        if limit := response.headers.get("x-sentry-rate-limits"):
+            RECEIPTS["limits"].append(limit)
+        return original(response)
+    t._update_rate_limits = noted
+
+
+def sentry_accepts() -> bool:
+    """Send one small span and see whether Sentry takes it."""
+    with sentry_sdk.traces.start_span(name="delivery check", attributes={"sentry.op": "check"}, parent_span=None):
+        pass
+    sentry_sdk.flush(timeout=20)
+    return RECEIPTS["accepted"] > 0 and not RECEIPTS["refused"] and not RECEIPTS["limits"]
 
 
 def append_jsonl(path: Path, row: dict) -> None:

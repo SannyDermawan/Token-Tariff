@@ -21,7 +21,7 @@ from pathlib import Path
 import sentry_sdk
 
 from agent.loket import Quota, run_conversation
-from agent.tracing import Probe, append_jsonl, init_sentry, make_client
+from agent.tracing import RECEIPTS, Probe, append_jsonl, init_sentry, make_client, sentry_accepts
 from harness.check import check, misreads, retries
 from tasks.build_tasks import load
 
@@ -142,6 +142,9 @@ def main(argv=None) -> int:
     if not a.no_sentry and not init_sentry():
         print("SENTRY_DSN is not set. Put it in .env, or pass --no-sentry.")
         return 2
+    if not a.no_sentry and not a.base_url and not sentry_accepts():
+        print(f"::error::Sentry did not accept a test span, so nothing was run: {RECEIPTS}")
+        return 3
     plan = json.loads(a.plan.read_text())
     tasks = {t["id"]: t for t in load()}
     done = {run_key(r) for r in read_jsonl(a.results / "runs.jsonl")}
@@ -156,6 +159,8 @@ def main(argv=None) -> int:
     [t.start() for t in threads]
     [t.join() for t in threads]
     sentry_sdk.flush(timeout=15)
+    if not a.no_sentry:
+        print(f"::notice::Sentry deliveries: {RECEIPTS['accepted']} accepted, {RECEIPTS['refused']} refused, limits {RECEIPTS['limits'][:3]}")
     print(f"finished {counts['done']} conversations, {len(jobs) - counts['done']} left")
     return 0
 
