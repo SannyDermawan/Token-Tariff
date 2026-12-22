@@ -170,6 +170,8 @@ dialog::backdrop { background: rgba(0,0,0,.82); }
 }
 @media (max-width: 760px) {
   .cue { display: none; }
+  .first { opacity: 0; }
+  .screen { background: var(--red); }
   .lede { width: auto; max-width: 27ch; top: 84px; font-size: 15px; }
   .marquee { font-size: 132px; }
   .ticket-shadow { width: min(320px, 82vw); height: 380px; margin: -190px 0 0 calc(min(320px, 82vw) / -2); }

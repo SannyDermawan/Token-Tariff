@@ -73,10 +73,13 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
       for (let k = 0; k <= last; k++) { if (img[i + k]) return i + k; if (img[i - k]) return i - k; }
       return -1;
     };
-    const focus = (f: number) => (W / H < 1 ? 0.5 + 0.17 * (1 - clamp(f / 20)) : 0.5); // portrait: open on the laptop and the phone
+    // Portrait opens on a smaller picture, set on the laptop and the phone, and grows to full bleed while
+    // everything above it is still plain red.
+    const grow = (f: number) => { const u = W / H < 1 ? clamp(f / 14) : 1; return u * u * (3 - 2 * u); };
+    const focus = (f: number) => 0.5 + 0.18 * (1 - grow(f));
     const at = (f: number, a: number[]) => { const i = Math.min(last - 1, Math.floor(f)); return a[i] + (a[i + 1] - a[i]) * (f - i); };
     const cover = (f: number) => {
-      const s = Math.max(W / 16, H / 9), w = 16 * s, h = 9 * s;
+      const s = Math.max(W / 16, (H * (0.52 + 0.48 * grow(f))) / 9), w = 16 * s, h = 9 * s;
       return { w, h, x: clamp(W / 2 - focus(f) * w, W - w, 0), y: H - h };
     };
     /** Draw stored frame i as the camera at f would see it: same picture, scaled about the vanishing point. */
@@ -88,6 +91,9 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
       ctx.drawImage(im, cx - (r.w * k) / 2, hz - r.h * k * film.horizon[i], r.w * k, r.h * k);
     };
     const draw = (f: number) => {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#FF0005";
+      ctx.fillRect(0, 0, W, H);
       const i = Math.min(last, Math.ceil(f)), j = Math.floor(f);
       if (img[i]) { put(i, f, 1); if (j !== i && img[j]) put(j, f, i - f); }
       else {
@@ -98,6 +104,14 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
         put(k, f, 1);
       }
       ctx.globalAlpha = 1;
+      const top = cover(f);
+      if (top.y > 0.5) { // melt the top edge of the smaller picture into the red
+        const g = ctx.createLinearGradient(0, top.y, 0, top.y + top.h * 0.25);
+        g.addColorStop(0, "rgba(255,0,5,1)");
+        g.addColorStop(1, "rgba(255,0,5,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, top.y - 1, W, top.h * 0.25 + 1);
+      }
     };
 
     const drawMarks = (f: number, t: number) => {
@@ -111,9 +125,10 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
       const r = cover(0), side = clamp(W * 0.047, 42, 74), pad = 10;
       const pos = BOXES.map((b) => {
         const s = Math.max(side * b.s, mx.measureText(b.label).width + 12);
-        return { ...b, s, x: clamp(r.x + b.u * r.w, pad + s / 2, W - pad - s / 2), y: r.y + b.v * r.h };
+        const raw = r.x + b.u * r.w;
+        return { ...b, s, seen: raw > -s * 0.2 && raw < W + s * 0.2, x: clamp(r.x + b.u * r.w, pad + s / 2, W - pad - s / 2), y: r.y + b.v * r.h };
       });
-      const shown = (i: number) => (calm ? 1 : clamp((t - i * 60) / 260));
+      const shown = (i: number) => (!pos[i].seen ? 0 : calm ? 1 : clamp((t - i * 60) / 260));
       mx.strokeStyle = "rgba(255,255,255,.75)";
       mx.lineWidth = 1.2;
       for (const [a, b] of LINES) {
