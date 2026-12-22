@@ -57,7 +57,7 @@ jobs:
       - name: Summarize and verify
         if: always() && steps.gate.outputs.ok == 'true'
         run: |
-          python -m harness.summarize
+          python -m harness.summarize && python -m harness.readme
           if [ -n "$SENTRY_AUTH_TOKEN" ] && [ -f results/raw_usage.jsonl ]; then
             sleep 60  # give Sentry time to index the spans that were just sent
             python -m harness.verify || echo "::warning::verification failed, results are kept"
@@ -67,7 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results
+          git add results README.md
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -q -m "results: $WHAT run $GITHUB_RUN_NUMBER"
           for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 5)); done
