@@ -1,3 +1,10 @@
+{"id": "9b480631de829e6d", "trace": "e960c2a9761c4cd7857ec20c867dd8e9", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-22T19:55:02+00:00", "project.name": "token-tariff"}
+{"id": "99ccda1c17beba51", "trace": "bc7acce385e34bc78343d27ea4f5fb23", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-22T19:55:02+00:00", "project.name": "token-tariff"}
+{"id": "aeea87b675f40ac6", "trace": "e960c2a9761c4cd7857ec20c867dd8e9", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-22T19:54:49+00:00", "project.name": "token-tariff"}
+{"id": "897a292f89e3acff", "trace": "bc7acce385e34bc78343d27ea4f5fb23", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-22T19:54:49+00:00", "project.name": "token-tariff"}
+{"id": "b994737542969f66", "trace": "e960c2a9761c4cd7857ec20c867dd8e9", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-22T19:54:37+00:00", "project.name": "token-tariff"}
+{"id": "b0b54e790012298e", "trace": "e7657aaa7b0e425eb79e5aac9cef5f2a", "gen_ai.tool.name": "get_requirements", "span.status": "ok", "timestamp": "2026-12-22T19:54:37+00:00", "project.name": "token-tariff"}
+{"id": "bd577d6c44f43aa2", "trace": "bc7acce385e34bc78343d27ea4f5fb23", "gen_ai.tool.name": "get_requirements", "span.status": "ok", "timestamp": "2026-12-22T19:54:37+00:00", "project.name": "token-tariff"}
 {"id": "8b3d02d2f9f0e038", "trace": "3049bf73b32d4665868c866b78f18130", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-22T19:16:19+00:00", "project.name": "token-tariff"}
 {"id": "95e8788018f6d8b8", "trace": "3049bf73b32d4665868c866b78f18130", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-22T19:16:06+00:00", "project.name": "token-tariff"}
 {"id": "92bff6579537559e", "trace": "8a86ec6dcd3f47709d8824af83ea8e3b", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-22T19:16:04+00:00", "project.name": "token-tariff"}

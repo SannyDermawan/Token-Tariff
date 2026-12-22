@@ -1,1 +1,3 @@
 {"ts": 1797911787.098521, "conversation_id": "v1-d01-en-qwen3-8-27b-r1-b15d0b", "lang": "en", "model": "qwen/qwen3.8-27b", "prompt_version": "v1", "task_id": "d01", "repeat": 1, "why": "quota"}
+{"ts": 1797969308.557353, "conversation_id": "v1-m05-id-gpt-oss-20b-r1-5e7134", "lang": "id", "model": "openai/gpt-oss-20b", "prompt_version": "v1", "task_id": "m05", "repeat": 1, "why": "quota"}
+{"ts": 1797969388.888705, "conversation_id": "v1-m05-id-qwen3-8-27b-r1-4ff45b", "lang": "id", "model": "qwen/qwen3.8-27b", "prompt_version": "v1", "task_id": "m05", "repeat": 1, "why": "quota"}
