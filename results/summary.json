@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T04:15:59Z",
+ "generated_at": "2026-12-22T04:26:58Z",
  "status": "partial",
  "runs_done": 131,
  "runs_planned": 360,
@@ -677,6 +677,71 @@
        "ok": true
       }
      ]
+    }
+   },
+   "quiet_mistake": {
+    "task_id": "f07",
+    "model": "openai/gpt-oss-120b",
+    "models": [
+     "openai/gpt-oss-120b",
+     "openai/gpt-oss-20b"
+    ],
+    "wrong_fields": [
+     "change_idr",
+     "total_idr"
+    ],
+    "en": {
+     "question": [
+      "I need 3 copies of the police clearance certificate. I'm bringing Rp150,000. What's the total and my change?"
+     ],
+     "call": [
+      {
+       "tool": "calc_fee",
+       "args": {
+        "options": {
+         "cash": "150000",
+         "copies": 3
+        },
+        "service": "police_record"
+       }
+      }
+     ],
+     "result": {
+      "documents": [],
+      "total_idr": 120000,
+      "change_idr": 30000,
+      "date": "",
+      "time": ""
+     },
+     "conversation_id": "v1-f07-en-gpt-oss-120b-r1-e57d17"
+    },
+    "id": {
+     "question": [
+      "Saya butuh SKCK 3 rangkap. Saya bawa Rp150.000. Totalnya berapa dan kembaliannya berapa?"
+     ],
+     "call": [
+      {
+       "tool": "calc_fee",
+       "args": {
+        "options": {
+         "cash": "150000"
+        },
+        "service": "police_record"
+       }
+      }
+     ],
+     "result": {
+      "documents": [
+       "id_card",
+       "family_card",
+       "photo"
+      ],
+      "total_idr": 40000,
+      "change_idr": 110000,
+      "date": "",
+      "time": ""
+     },
+     "conversation_id": "v1-f07-id-gpt-oss-120b-r1-cc82c2"
     }
    }
   }

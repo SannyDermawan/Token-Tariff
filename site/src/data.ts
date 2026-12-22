@@ -17,7 +17,9 @@ export type Shown = {
   model_latency_s: number; tool_calls: number; tool_failures: number; misreads: number; correct: boolean;
   est_cost_usd: number; tools: { tool: string | null; ok: boolean }[];
 };
+export type QuietSide = { question: string[]; call: { tool: string; args: Record<string, unknown> }[]; result: Record<string, unknown> | null; conversation_id: string };
 export type Version = {
+  quiet_mistake?: { task_id: string; model: string; models: string[]; wrong_fields: string[]; en: QuietSide; id: QuietSide } | null;
   overall: Compare; by_model: Record<string, Compare | null>; by_category: Record<string, Compare | null>;
   tools: Record<string, Record<string, { calls: number; failed: number }>>;
   showcase: { task_id: string; model: string; rule: string; tokens_pct: number | null; en: Shown; id: Shown } | null;

@@ -106,18 +106,42 @@ function Receipts() {
           <div className="slip-shadow tilt"><div className="perforated paper"><Scratch paint={paint} brush={40} label="Scratch to see the Bahasa receipt"><Slip lang="id" s={s.id} /></Scratch></div></div>
         </div>
       )}
-      {s && <p className="after-slips">The Bahasa side of this pair used {signed(s.tokens_pct)} tokens.</p>}
+      {s && <p className="after-slips">Token difference for this pair, Bahasa against English: {signed(s.tokens_pct)}.</p>}
     </Section>
   );
 }
 
 // ---------------------------------------------------------------- traces
+function Quiet({ m }: { m: NonNullable<NonNullable<typeof v1>["quiet_mistake"]> }) {
+  const flat = (a: Record<string, unknown> = {}): [string, string][] => Object.entries(a).flatMap(([k, v]) => v && typeof v === "object" ? flat(v as Record<string, unknown>) : [[k, String(v)] as [string, string]]);
+  const en = new Map(flat(m.en.call[0]?.args)), id = new Map(flat(m.id.call[0]?.args)), keys = [...new Set([...en.keys(), ...id.keys()])];
+  const fields = m.wrong_fields.filter((f) => f !== "documents");
+  const money = (f: string, x: unknown) => (f.endsWith("_idr") ? `Rp${Number(x).toLocaleString("en-US")}` : String(x ?? ""));
+  const names: Record<string, string> = { total_idr: "total told", change_idr: "change told", date: "date told", time: "time told" };
+  return (
+    <div className="quiet">
+      <p className="quiet-lead">A mistake with nothing red in it.</p>
+      <p className="fine">Task {m.task_id}, the same on {m.models.map(model).join(" and ")}. Below is what the model passed to the tool and what the user was told.</p>
+      <div className="scroller"><table>
+        <thead><tr><th></th><th>English</th><th>Bahasa</th></tr></thead>
+        <tbody>
+          <tr><th>asked</th><td>{m.en.question.at(-1)}</td><td lang="id">{m.id.question.at(-1)}</td></tr>
+          {keys.map((k) => <tr key={k} className={en.get(k) === id.get(k) ? "" : "off"}><th>{k}</th><td>{en.get(k) ?? "left out"}</td><td>{id.get(k) ?? "left out"}</td></tr>)}
+          <tr><th>tool said</th><td>ok</td><td>ok</td></tr>
+          {fields.map((f) => <tr key={f} className="off"><th>{names[f] ?? f}</th><td>{money(f, m.en.result?.[f])}</td><td>{money(f, m.id.result?.[f])}</td></tr>)}
+        </tbody>
+      </table></div>
+    </div>
+  );
+}
+
 function Traces() {
   const [open, setOpen] = useState<number | null>(null);
   const dlg = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (open !== null) dlg.current?.showModal(); else dlg.current?.close(); }, [open]);
   return (
-    <Section id="traces" tone="red" title={<>What the <em>traces</em> showed</>} intro="Every conversation is one Sentry trace. These are screenshots from the project's own Sentry account.">
+    <Section id="traces" tone="red" title={<>What the <em>traces</em> showed</>} intro={`Every conversation is one Sentry trace.${screens.length ? " The screenshots are from the project's own Sentry account." : ""}`}>
+      {v1?.quiet_mistake && <Quiet m={v1.quiet_mistake} />}
       {!screens.length ? <Waiting>The traces of the first runs are in Sentry. Screenshots follow here when the runs are complete.</Waiting> : (
         <div className="wall">{screens.map((s, i) => (
           <figure key={s.name}><button onClick={() => setOpen(i)} aria-label={`Enlarge: ${s.caption || s.name}`}><img src={s.url} alt={s.caption} loading="lazy" /></button><figcaption>{s.caption}</figcaption></figure>
@@ -194,7 +218,7 @@ function Method() {
         <div><h3>The tasks</h3><p>{summary.tasks} pairs about documents, fees and appointments at a fictional office. Both sides of a pair use the same form: digits against digits, words against words, each the way its speakers write them.</p></div>
         <div><h3>The agent</h3><p>A plain tool loop on open-weight models from Groq: {summary.plan.models.map(model).join(", ")}. Temperature is 0. Three tools, with English-first parsing in the first version, as such tools are often written.</p></div>
         <div><h3>The check</h3><p>Answer keys are computed by code and answers are checked by code. No model grades anything. Only complete pairs are compared.</p></div>
-        <div><h3>The limits</h3><p>The service data is fictional. Thirty tasks is a small set. Each cell runs {summary.plan.repeats === 1 ? "once" : `${summary.plan.repeats} times`}, because the free plan allows 100 requests a day per model. Costs are estimates from <a href={summary.prices.source}>public prices</a>.</p></div>
+        <div><h3>The limits</h3><p>The service data is fictional. Thirty tasks is a small set. Each cell runs {summary.plan.repeats === 1 ? "once" : `${summary.plan.repeats} times`}, because the free plan allows 100 requests a day per model. {v2 && "The fix was written after reading 131 of the 180 first conversations and was tested on the same tasks. "}Costs are estimates from <a href={summary.prices.source}>public prices</a>.</p></div>
       </div>
       <p className="fine">{when ? `${summary.runs_done} conversations, run ${when}. ` : "No runs yet. "}<a href={file("docs/METHOD.md")}>Full method and limitations</a></p>
     </Section>

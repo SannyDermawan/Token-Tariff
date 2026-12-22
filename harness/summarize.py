@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-from harness.check import wrong_language_replies
+from harness.check import parse_result, wrong_language_replies
 from harness.run_matrix import PLAN, ROOT, matrix, read_jsonl, run_key
 from tasks.build_tasks import load
 
@@ -133,6 +133,28 @@ def showcase(rows: list[dict]) -> dict | None:
             "tokens_pct": pct(tok(p["en"]), tok(p["id"])), "en": pick(p["en"]), "id": pick(p["id"])}
 
 
+def quiet_mistake(rows: list[dict]) -> dict | None:
+    """The task most models got right in English and wrong in Indonesian with no failed step. Ties: first task, first model."""
+    by: dict = {}
+    for r in rows:
+        by.setdefault((r["task_id"], r["model"], r["repeat"]), {})[r["lang"]] = r
+    hits: dict = {}
+    for (task, model, _), p in sorted(by.items()):
+        i, e = p.get("id"), p.get("en")
+        if i and e and e["correct"] and not i["correct"] and not i["tool_failures"] and not i["bad_generations"]:
+            hits.setdefault(task, []).append((model, p))
+    if not hits:
+        return None
+    task = max(sorted(hits), key=lambda t: len(hits[t]))
+    model, p = hits[task][0]
+    call = lambda r: [{"tool": e["tool"], "args": json.loads(e["args"] or "{}")} for e in r["tool_log"]  # noqa: E731
+                      if e["ok"] and e["tool"] != "get_requirements"][-1:]
+    pick = lambda r: {"question": [m["content"] for m in r["messages"] if m["role"] == "user"], "call": call(r),  # noqa: E731
+                      "result": parse_result(r["reply"]), "conversation_id": r["conversation_id"]}
+    return {"task_id": task, "model": model, "models": [m for m, _ in hits[task]], "wrong_fields": p["id"]["wrong_fields"],
+            "en": pick(p["en"]), "id": pick(p["id"])}
+
+
 def summarize(runs: list[dict], plan: dict, tasks: list[dict]) -> dict:
     want = set(matrix(plan, tasks))
     have = {run_key(r) for r in runs}
@@ -153,7 +175,7 @@ def summarize(runs: list[dict], plan: dict, tasks: list[dict]) -> dict:
             "by_model": {m: compare([r for r in rows if r["model"] == m]) for m in sorted({r["model"] for r in rows})},
             "by_category": {k: compare([r for r in rows if r["category"] == k])
                             for k in sorted({r["category"] for r in rows})},
-            "tools": breakdown(rows), "showcase": showcase(rows)}
+            "tools": breakdown(rows), "showcase": showcase(rows), "quiet_mistake": quiet_mistake(rows)}
     return out
 
 

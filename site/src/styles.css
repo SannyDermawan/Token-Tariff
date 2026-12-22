@@ -183,3 +183,15 @@ dialog::backdrop { background: rgba(0,0,0,.82); }
   .marquee div, .cue i { animation: none; }
   .giant span, .lede, .coat, .ticket-shadow { transition: none; }
 }
+
+.quiet { margin: 56px 0 64px; }
+.quiet-lead { font: 400 clamp(26px, 2.6vw, 38px)/1.15 var(--serif); max-width: 34ch; margin-bottom: 26px; text-wrap: balance; }
+.quiet table th, .quiet table td { text-align: left; padding-left: 14px; }
+.quiet table th:first-child { padding-left: 0; width: 150px; }
+.quiet td { width: 42%; min-width: 210px; white-space: normal; vertical-align: top; line-height: 1.45; }
+.quiet tr.off td:last-child { background: #0b0b0b; color: #fff; }
+@media (max-width: 700px) {
+  .quiet table { table-layout: fixed; width: 100%; min-width: 0; }
+  .quiet table th:first-child { width: 72px; font-size: 13px; }
+  .quiet td { min-width: 0; width: auto; font-size: 12px; letter-spacing: -.02em; padding-left: 8px; overflow-wrap: anywhere; }
+}
