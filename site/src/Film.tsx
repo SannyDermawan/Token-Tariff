@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import film from "./film.json";
 import { LINKS } from "./links.ts";
-import { n0, sec, signed, v1 } from "./data.ts";
+import { n0, sec, signed, v1, v1Done } from "./data.ts";
 import { useFit } from "./useFit.ts";
 
-const proven = !!v1 && (v1.overall.tariff.tokens_pct ?? 0) > 0;
+const proven = v1Done && !!v1 && (v1.overall.tariff.tokens_pct ?? 0) > 0;
 const CHAPTERS = [
   { a: "The Bahasa", b: "Tax", text: proven
     ? "Same question, asked twice. Once in English, once in Bahasa Indonesia. The second one cost more."
@@ -17,7 +17,7 @@ const CHAPTERS = [
 ];
 
 // Points on the first frame, as fractions of the 16:9 picture, and what each box measures there.
-const o = v1?.overall;
+const o = v1Done ? v1?.overall : undefined;
 const BOXES: { u: number; v: number; s: number; label: string }[] = [
   { u: 0.082, v: 0.425, s: 1.0, label: o ? `EN ${n0(o.en.tokens_per_run)}` : "EN" },
   { u: 0.176, v: 0.315, s: 0.85, label: o ? `${o.pairs} pairs` : "30" },

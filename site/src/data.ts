@@ -47,6 +47,8 @@ export const prompt = (v: string) => Object.entries(prompts).find(([p]) => p.end
 
 export const v1 = summary.versions.v1 ?? null;
 export const v2 = summary.versions.v2 ?? null;
+/** True once every planned v1 pair has run. Before that the film makes no claim and shows no numbers. */
+export const v1Done = !!v1 && v1.overall.pairs >= summary.tasks * summary.plan.models.length * summary.plan.repeats;
 
 // ---- formatting
 export const n0 = (x: number) => Math.round(x).toLocaleString("en-US");
