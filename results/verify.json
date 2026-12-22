@@ -1,39 +1,54 @@
 {
- "generated_at": "2026-12-22T03:57:49Z",
+ "generated_at": "2026-12-22T04:01:01Z",
  "groups": {
   "matrix": {
-   "calls": 8,
-   "found": 8,
-   "exact": 8,
+   "calls": 20,
+   "found": 18,
+   "exact": 18,
    "fields": {
     "gen_ai.usage.input_tokens": {
-     "match": 8
+     "match": 18
     },
     "gen_ai.usage.output_tokens": {
-     "match": 8
+     "match": 18
     },
     "gen_ai.usage.total_tokens": {
-     "match": 8
+     "match": 18
     },
     "gen_ai.usage.cache_read.input_tokens": {
-     "match": 8
+     "match": 18
     },
     "gen_ai.usage.reasoning.output_tokens": {
-     "match": 8
+     "match": 18
     },
     "gen_ai.response.model": {
-     "match": 8
+     "match": 18
     }
    }
   }
  },
- "calls": 8,
- "found": 8,
- "exact": 8,
- "differences": [],
+ "calls": 20,
+ "found": 18,
+ "exact": 18,
+ "differences": [
+  {
+   "span_id": "b42d87e04bfdd902",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "ac370321ec6c4148",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  }
+ ],
  "tools": {
-  "conversations": 4,
-  "calls_match": 4,
-  "failures_match": 4
+  "conversations": 10,
+  "calls_match": 9,
+  "failures_match": 10
  }
 }
