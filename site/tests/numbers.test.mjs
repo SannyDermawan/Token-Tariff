@@ -1,0 +1,45 @@
+// The page must show exactly what results/summary.json and verify.json say, and nothing when they are empty.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { test } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createServer } from "vite";
+
+const read = (f) => (fs.existsSync(new URL(f, import.meta.url)) ? JSON.parse(fs.readFileSync(new URL(f, import.meta.url), "utf8")) : null);
+const summary = read("../../results/summary.json"), verify = read("../../results/verify.json");
+const vite = await createServer({ root: new URL("..", import.meta.url).pathname, server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
+const { After } = await vite.ssrLoadModule("/src/After.tsx");
+const html = renderToStaticMarkup(createElement(After));
+const part = (id) => html.split(`id="${id}"`)[1].split("<section")[0].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+const n0 = (x) => Math.round(x).toLocaleString("en-US");
+const pct = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(Math.abs(x) >= 10 ? 0 : 1)}%`;
+test.after(() => vite.close());
+
+test("results section matches summary.json", () => {
+  const text = part("results"), v1 = summary.versions.v1;
+  if (!v1) {
+    assert.match(text, /No bill yet/);
+    assert.doesNotMatch(text, /%|×/);
+    return;
+  }
+  assert.ok(text.includes(pct(v1.overall.tariff.tokens_pct)));
+  for (const c of [v1.overall, ...Object.values(v1.by_model).filter(Boolean)]) for (const l of ["en", "id"]) {
+    assert.ok(text.includes(n0(c[l].tokens_per_run)), `tokens per run ${l}`);
+    assert.ok(text.includes(`${c[l].tool_failures} / ${c[l].tool_calls}`), `tool failures ${l}`);
+    assert.ok(text.includes(`$${c[l].est_cost_usd_per_1000_runs.toFixed(2)}`), `cost ${l}`);
+  }
+  assert.equal(text.includes("Preliminary"), summary.status === "partial");
+});
+
+test("verification section matches verify.json", () => {
+  const text = part("verify");
+  if (!verify?.calls) return assert.match(text, /after the first real calls/);
+  assert.ok(text.includes(`${n0(verify.exact)} / ${n0(verify.calls)}`));
+});
+
+test("before and after only appears when both versions ran", () => {
+  const text = part("fix"), { v1, v2 } = summary.versions;
+  if (!v1 || !v2) return assert.match(text, /chosen from what the first traces show/);
+  for (const v of [v1, v2]) for (const l of ["en", "id"]) assert.ok(text.includes(n0(v.overall[l].tokens_per_run)));
+});
