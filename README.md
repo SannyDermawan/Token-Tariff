@@ -35,7 +35,7 @@
 <!-- glance:start -->
 | Wrong answers | No clear difference in tokens | Sentry against the provider |
 |---|---|---|
-| **5 of 68** in English, **11 of 68** in Indonesian. 9 of those 11 raised no error at all. Preliminary, 68 pairs. | -1.3% for the Indonesian side (95% interval -7.7% to +5.1%) | 286 of 286 model calls match the provider on every field |
+| **6 of 78** in English, **12 of 78** in Indonesian. 10 of those 12 raised no error at all. Preliminary, 78 pairs. | -0.4% for the Indonesian side (95% interval -5.5% to +4.5%) | 365 of 365 model calls match the provider on every field |
 <!-- glance:end -->
 
 | At a glance | |
@@ -84,12 +84,12 @@ Two people walk up to the same counter and ask for the same thing.
 ## Results
 
 <!-- results:start -->
-**Preliminary:** 137 of 360 conversations, 2026-12-22 to 2026-12-22.
+**Preliminary:** 158 of 360 conversations, 2026-12-22 to 2026-12-22.
 
 | Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers | Wrong with no error |
 |---|---|---|---|---|---|---|---|
-| v1 | English | 68 | 1,422 | 2 of 76 | 1 | **5 of 68** | 4 |
-| v1 | Indonesian | 68 | 1,403 | 0 of 75 | 3 | **11 of 68** | 9 |
+| v1 | English | 78 | 1,569 | 2 of 93 | 2 | **6 of 78** | 5 |
+| v1 | Indonesian | 78 | 1,563 | 0 of 92 | 4 | **12 of 78** | 10 |
 <!-- results:end -->
 
 Tokens per run come from the provider's own usage. A misread is a tool call that succeeded on a wrong value. The full numbers per model are in [`summary.md`](results/summary.md) and on the [site](https://token-tariff.vercel.app/?skip#results).
@@ -106,9 +106,9 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 <!-- verify:start -->
 | How the model was called | Calls | Found in Sentry | Input | Output | Total | Model | All fields match |
 |---|---|---|---|---|---|---|---|
-| Benchmark runs | 286 | 286 | 286 | 286 | 286 | 286 | **286 of 286** |
+| Benchmark runs | 365 | 365 | 365 | 365 | 365 | 365 | **365 of 365** |
 
-Tool calls: Sentry and our own log agree in 137 of 137 conversations.
+Tool calls: Sentry and our own log agree in 158 of 158 conversations.
 <!-- verify:end -->
 
 ## How it works
