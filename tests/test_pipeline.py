@@ -125,6 +125,8 @@ def test_matrix_resumes_and_summary_counts(sentry, fake, tmp_path, monkeypatch):
     assert f01["en"]["correct"] and not f01["id"]["correct"]  # Rp500.000 was read as 500, with no tool error
     assert f01["id"]["tool_failures"] == 0 and f01["id"]["misreads"][0]["read_as"] == 500
     assert c["id"]["runs_with_misread"] == 1
+    show = s["versions"]["v1"]["showcase"]
+    assert show["en"]["question"] and show["id"]["tokens"] == show["en"]["tokens"]
 
 
 def test_probe_modes(sentry, fake, tmp_path, monkeypatch):

@@ -96,6 +96,29 @@ def breakdown(rows: list[dict]) -> dict:
     return tools
 
 
+def showcase(rows: list[dict]) -> dict | None:
+    """The pair whose token tariff is closest to the median pair. Picked by rule, not by hand."""
+    by: dict = {}
+    for r in rows:
+        by.setdefault((r["task_id"], r["model"], r["repeat"]), {})[r["lang"]] = r
+    pairs = [p for p in by.values() if len(p) == 2]
+    if not pairs:
+        return None
+    tok = lambda r: r["input_tokens"] + r["output_tokens"]  # noqa: E731
+    ratio = lambda p: tok(p["id"]) / tok(p["en"])  # noqa: E731
+    mid = st.median(map(ratio, pairs))
+    p = min(pairs, key=lambda p: (abs(ratio(p) - mid), p["en"]["task_id"], p["en"]["model"]))
+    pick = lambda r: {  # noqa: E731
+        "question": [m["content"] for m in r["messages"] if m["role"] == "user"], "conversation_id": r["conversation_id"],
+        "input_tokens": r["input_tokens"], "output_tokens": r["output_tokens"], "tokens": tok(r),
+        "model_calls": r["model_calls"], "model_latency_s": round(r["model_latency_s"], 2), "tool_calls": r["tool_calls"],
+        "tool_failures": r["tool_failures"], "misreads": len(r["misreads"]), "correct": r["correct"],
+        "est_cost_usd": round(cost(r), 7),
+        "tools": [{"tool": e["tool"], "ok": e["ok"]} for e in r["tool_log"]]}
+    return {"task_id": p["en"]["task_id"], "model": p["en"]["model"], "rule": "pair closest to the median token tariff",
+            "tokens_pct": pct(tok(p["en"]), tok(p["id"])), "en": pick(p["en"]), "id": pick(p["id"])}
+
+
 def summarize(runs: list[dict], plan: dict, tasks: list[dict]) -> dict:
     want = set(matrix(plan, tasks))
     have = {run_key(r) for r in runs}
@@ -116,7 +139,7 @@ def summarize(runs: list[dict], plan: dict, tasks: list[dict]) -> dict:
             "by_model": {m: compare([r for r in rows if r["model"] == m]) for m in sorted({r["model"] for r in rows})},
             "by_category": {k: compare([r for r in rows if r["category"] == k])
                             for k in sorted({r["category"] for r in rows})},
-            "tools": breakdown(rows)}
+            "tools": breakdown(rows), "showcase": showcase(rows)}
     return out
 
 
