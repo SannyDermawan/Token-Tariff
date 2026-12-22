@@ -872,6 +872,69 @@ def build():
     return cam
 
 
+def project(p, cam):
+    """World point -> picture fraction from the top left, plus depth along the view."""
+    z = p[1] - cam.location.y
+    f = cam.data.lens / cam.data.sensor_width
+    return 0.5 + f * (p[0] - cam.location.x) / z, 0.5 - (f * (p[2] - cam.location.z) / z - cam.data.shift_y) * 16 / 9, z
+
+
+def patch(todo, cam, src, dst):
+    """Repaint one region after a texture changed, so the rest of the frame need not be rendered again."""
+    import numpy as np
+    from PIL import Image
+    s, r = bpy.context.scene, bpy.context.scene.render
+    dst.mkdir(parents=True, exist_ok=True)
+    for i in todo:
+        if (dst / f"{i:04d}.png").exists() or not (src / f"{i:04d}.png").exists():
+            continue
+        camera_at(i, cam)
+        q = [project((x, y, z), cam) for x in (0.42, 1.24) for y in (-1.62, -1.10) for z in (0.77, 1.35)]
+        x0, x1 = max(0, min(p[0] for p in q) - 0.004), min(1, max(p[0] for p in q) + 0.004)
+        y0, y1 = max(0, min(p[1] for p in q) - 0.006), min(1, max(p[1] for p in q) + 0.006)
+        r.use_border, r.use_crop_to_border = True, False
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, 1 - y1, 1 - y0
+        s.render.filepath = tmp = f"/tmp/patch_{i:04d}.png"
+        bpy.ops.render.render(write_still=True)
+        base, new = Image.open(src / f"{i:04d}.png").convert("RGB"), Image.open(tmp).convert("RGB")
+        w, h = base.size
+        yy, xx = np.mgrid[0:h, 0:w]
+        edge = [d for d, keep in ((xx - x0 * w, x0 > 0), (x1 * w - xx, x1 < 1), (yy - y0 * h, y0 > 0), (y1 * h - yy, y1 < 1)) if keep]
+        m = np.clip((np.min(edge, 0) - 2) / min(6, max(1.5, (x1 - x0) * w / 30)), 0, 1) if edge else np.ones((h, w))
+        Image.composite(new, base, Image.fromarray((m * 255).astype("uint8"))).save(dst / f"{i:04d}.png")
+        Path(tmp).unlink()
+
+
+def depth_maps(todo, cam, dst, w=640):
+    """Distance along the view for every pixel, log-scaled from 1 m to 100 m into 8 bits. Glows are see-through."""
+    from PIL import Image
+    s, vl = bpy.context.scene, bpy.context.view_layer
+    for o in bpy.data.objects:
+        if o.type == "LIGHT" or o.name.split(".")[0] in ("glow", "halo", "mini glow"):
+            o.hide_render = True
+    m, nt, out = nodes("depth")
+    z, log = nt.nodes.new("ShaderNodeCameraData"), nt.nodes.new("ShaderNodeMath")
+    em = nt.nodes.new("ShaderNodeEmission")
+    log.operation, log.inputs[1].default_value = "LOGARITHM", 100
+    nt.links.new(z.outputs["View Z Depth"], log.inputs[0])
+    nt.links.new(log.outputs[0], em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    vl.material_override = m
+    s.world.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1)
+    s.view_settings.view_transform = "Raw"
+    s.cycles.samples, s.cycles.use_denoising, s.cycles.use_adaptive_sampling = 1, False, False
+    s.cycles.max_bounces, s.cycles.filter_width = 0, 0.01
+    s.render.resolution_x, s.render.resolution_y = w, round(w * 9 / 16)
+    s.render.image_settings.color_mode, s.render.dither_intensity = "BW", 0
+    dst.mkdir(parents=True, exist_ok=True)
+    for i in todo:
+        camera_at(i, cam)
+        s.render.filepath = tmp = f"/tmp/depth_{i:04d}.png"
+        bpy.ops.render.render(write_still=True)
+        Image.open(tmp).convert("L").save(dst / f"{i:04d}.webp", lossless=True, method=6)
+        Path(tmp).unlink()
+
+
 def settings(width, samples):
     s = bpy.context.scene
     s.render.engine = "CYCLES"
@@ -905,6 +968,8 @@ def main():
     p.add_argument("--samples", type=int, default=64)
     p.add_argument("--threads", type=int, default=0)
     p.add_argument("--save")
+    p.add_argument("--patch", help="re-render only the phone and the passports in the frames of this folder")
+    p.add_argument("--depth", action="store_true", help="write depth maps instead of pictures")
     a = p.parse_args(argv)
     cam = build()
     settings(a.width, a.samples)
@@ -921,6 +986,10 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(a.save).resolve()), compress=True)
         return
     todo = a.frame if a.frame is not None else range(*a.range)
+    if a.depth:
+        return depth_maps(todo, cam, Path(a.outdir))
+    if a.patch:
+        return patch(todo, cam, Path(a.patch), Path(a.outdir))
     for i in todo:
         out = Path(a.outdir) / f"{i:04d}.png" if a.outdir else Path(a.out)
         if a.outdir and out.exists():

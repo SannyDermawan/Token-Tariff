@@ -7,7 +7,7 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Reveal() {
   if (!v1) return (
     <>
-      <small>BAHASA TAX</small>
+      <small>LANGUAGE TAX</small>
       <strong className="word">Not weighed yet</strong>
       <p>The first real runs are not in. This ticket prints the measured number, not a guess.</p>
     </>
@@ -15,12 +15,12 @@ function Reveal() {
   const { en, id, tariff } = v1.overall;
   return (
     <>
-      <small>BAHASA TAX</small>
+      <small>LANGUAGE TAX</small>
       <strong>{times(en.wrong, id.wrong)}</strong>
-      <p>wrong answers: {id.wrong} of {id.runs} in Bahasa, {en.wrong} of {en.runs} in English</p>
+      <p>wrong answers: {id.wrong} of {id.runs} in Indonesian, {en.wrong} of {en.runs} in English</p>
       <hr />
       <strong className="second">{signed(tariff.tokens_pct)}</strong>
-      <p>tokens for the same question in Bahasa</p>
+      <p>tokens for the same question</p>
       {summary.status === "partial" && <em>preliminary, {v1.overall.pairs} pairs so far</em>}
     </>
   );
@@ -36,14 +36,14 @@ export function Gate({ onOpen }: { onOpen: () => void }) {
     c.textAlign = "center";
     c.fillStyle = "rgba(0,0,0,.2)";
     c.font = `400 ${w * 0.36}px "Instrument Serif", serif`;
-    c.fillText("Rp", w / 2, h * 0.565);
+    c.fillText("?", w / 2, h * 0.565);
     c.fillStyle = "#fff";
     c.font = `700 ${w * 0.05}px "Inter Variable", sans-serif`;
     c.shadowColor = "rgba(0,0,0,.25)";
     c.shadowBlur = 8;
     c.shadowOffsetY = 3;
     c.fillText("SCRATCH TO SEE", w / 2, h - 66);
-    c.fillText("YOUR BAHASA TAX", w / 2, h - 66 + w * 0.066);
+    c.fillText("YOUR LANGUAGE TAX", w / 2, h - 66 + w * 0.066);
     c.shadowColor = "transparent";
   }, []);
 
@@ -60,11 +60,11 @@ export function Gate({ onOpen }: { onOpen: () => void }) {
   return (
     <div className={`gate ${state}`}>
       <div className="marquee" aria-hidden="true">
-        <div>{Array.from({ length: 12 }, (_, i) => <span key={i}>GOSOK</span>)}</div>
+        <div>{Array.from({ length: 12 }, (_, i) => <span key={i}>SCRATCH</span>)}</div>
       </div>
       <div className="ticket-shadow">
         <div className="ticket perforated">
-          <Scratch paint={paint} open={state !== "shut"} onDone={() => setState((s) => (s === "shut" ? "open" : s))} label="Scratch to see your Bahasa tax">
+          <Scratch paint={paint} open={state !== "shut"} onDone={() => setState((s) => (s === "shut" ? "open" : s))} label="Scratch to see your language tax">
             <div className="reveal"><Reveal /></div>
           </Scratch>
         </div>

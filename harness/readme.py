@@ -12,7 +12,7 @@ def block(s: dict) -> str:
     out = [f"**Results** ({s['status']}, {s['runs_done']} conversations, {s['first_run']} to {s['last_run']})", "",
            "| Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers |", "|---|---|---|---|---|---|---|"]
     for v, d in s["versions"].items():
-        for lang, name in (("en", "English"), ("id", "Bahasa Indonesia")):
+        for lang, name in (("en", "English"), ("id", "Indonesian")):
             x = d["overall"][lang]
             out.append(f"| {v} | {name} | {d['overall']['pairs']} | {x['tokens_per_run']:,.0f} | {x['tool_failures']} of {x['tool_calls']} "
                        f"| {x['misread_calls']} | {x['wrong']} of {x['runs']} |")

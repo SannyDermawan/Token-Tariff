@@ -36,11 +36,19 @@ test("results section matches summary.json", () => {
 test("verification section matches verify.json", () => {
   const text = part("verify");
   if (!verify?.calls) return assert.match(text, /after the first real calls/);
-  assert.ok(text.includes(`${n0(verify.exact)} / ${n0(verify.calls)}`));
+  assert.ok(text.includes(`${n0(verify.exact)} of ${n0(verify.calls)} match`));
+  for (const g of Object.values(verify.groups)) assert.ok(text.includes(`${g.exact} / ${g.calls}`));
 });
 
-test("before and after only appears when both versions ran", () => {
+test("before and after shows what each run says, and a question mark until it ran", () => {
   const text = part("fix"), { v1, v2 } = summary.versions;
-  if (!v1 || !v2) return assert.match(text, /chosen from what the first traces show/);
-  for (const v of [v1, v2]) for (const l of ["en", "id"]) assert.ok(text.includes(n0(v.overall[l].tokens_per_run)));
+  assert.equal(text.includes("The second run is next"), !v2);
+  if (!v1) return;
+  for (const l of ["en", "id"]) assert.match(text, new RegExp(`Before\\s+${v1.overall[l].wrong}\\s+After\\s+${v2 ? v2.overall[l].wrong : "\\?"}`));
+  if (v2) for (const v of [v1, v2]) for (const l of ["en", "id"]) assert.ok(text.includes(n0(v.overall[l].tokens_per_run)));
+});
+
+test("the page has no Indonesian text outside the screenshots", () => {
+  const text = html.replace(/<[^>]+>/g, " ");
+  assert.doesNotMatch(text, /\b(saya|berapa|tidak|dengan|untuk|yang|salah|benar|gosok|struk)\b/i);
 });

@@ -1,84 +1,131 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { file, LINKS } from "./links.ts";
+import { Icon } from "./icons.tsx";
 import { Scratch } from "./Scratch.tsx";
 import { useFit } from "./useFit.ts";
-import { type Compare, type Shown, model, n0, prompt, screens, sec, signed, summary, times, v1, v2, verify } from "./data.ts";
+import { type Compare, type QuietSide, type Version, model, n0, prompt, screens, sec, signed, summary, v1, v1Done, v2, verify } from "./data.ts";
 
-const partial = summary.status === "partial";
+const planned = summary.tasks * summary.plan.models.length * summary.plan.repeats;
 
-function Section({ id, tone, title, children, intro }: { id: string; tone: "red" | "ink"; title: ReactNode; intro?: ReactNode; children: ReactNode }) {
+function Section({ id, title, line, children, soft }: { id: string; title: ReactNode; line?: ReactNode; children: ReactNode; soft?: boolean }) {
   return (
-    <section id={id} className={`sec ${tone}`}>
-      <h2>{title}</h2>
-      {intro && <p className="intro">{intro}</p>}
+    <section id={id} className={soft ? "sec soft" : "sec"}>
+      <header className="top"><h2>{title}</h2>{line && <p>{line}</p>}</header>
       {children}
     </section>
   );
 }
 const Waiting = ({ children }: { children: ReactNode }) => <p className="waiting">{children}</p>;
+const More = ({ label, children }: { label: string; children: ReactNode }) => <details className="more"><summary>{label}</summary>{children}</details>;
 
-// ---------------------------------------------------------------- results
-function Big({ label, en, id, delta, note }: { label: string; en: string; id: string; delta: string; note: string }) {
+/** Adds "in" once the element is on screen, so its picture draws itself when it is seen. */
+function useSeen<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { e.target.classList.add("in"); o.disconnect(); } }, { threshold: 0.25 });
+    if (ref.current) o.observe(ref.current);
+    return () => o.disconnect();
+  }, []);
+  return ref;
+}
+
+// ---------------------------------------------------------------- the bill
+function Dots({ marks, total = marks.length }: { marks: boolean[]; total?: number }) {
+  const bad = marks.filter((ok) => !ok).length, all = [...Array(bad).fill("bad"), ...Array(marks.length - bad).fill("good"), ...Array(Math.max(0, total - marks.length)).fill("todo")];
+  return <div className="dots" aria-hidden="true">{all.map((k, i) => <i key={i} className={k} style={{ "--i": i } as CSSProperties} />)}</div>;
+}
+function Row({ name, wrong, runs, marks, total }: { name: string; wrong: number; runs: number; marks: boolean[]; total?: number }) {
   return (
-    <div className="big">
+    <div className="row">
+      <h3>{name}</h3>
+      <Dots marks={marks} total={total} />
+      <p><strong>{wrong}</strong> of {runs} wrong</p>
+    </div>
+  );
+}
+function Pair({ label, en, id, show, hint }: { label: string; en: number; id: number; show: (x: number) => string; hint: string }) {
+  const top = Math.max(en, id) || 1;
+  return (
+    <div className="pair">
       <h3>{label}</h3>
-      <strong>{delta}</strong>
-      <dl><div><dt>English</dt><dd>{en}</dd></div><div><dt>Bahasa</dt><dd>{id}</dd></div></dl>
-      <p>{note}</p>
+      <div className="vs"><span>English</span><i style={{ "--w": en / top } as CSSProperties} /><b>{show(en)}</b></div>
+      <div className="vs id"><span>Indonesian</span><i style={{ "--w": id / top } as CSSProperties} /><b>{show(id)}</b></div>
+      <p>{hint}</p>
     </div>
   );
 }
 
+function verdict(c: Compare) {
+  const ci = c.tariff.tokens_pct_ci95, same = !!ci && ci[0] < 0 && ci[1] > 0, x = c.en.wrong ? c.id.wrong / c.en.wrong : 0;
+  const a = same ? "Same tokens." : (c.tariff.tokens_pct ?? 0) > 0 ? "More tokens." : "Fewer tokens.";
+  return `${a} ${x >= 2 ? "Twice the mistakes." : x > 1.15 ? "More mistakes." : x < 0.85 ? "Fewer mistakes." : "Same mistakes."}`;
+}
+
 function Results() {
-  if (!v1) return (
-    <Section id="results" tone="red" title={<>The <em>bill</em></>}>
-      <Waiting>No bill yet. The agent and all {summary.tasks} task pairs are ready, and the first real runs have not finished. Numbers appear here only after they are measured.</Waiting>
-    </Section>
-  );
-  const { en, id, tariff, pairs } = v1.overall;
-  const ci = tariff.tokens_pct_ci95;
+  const ref = useSeen<HTMLDivElement>();
+  if (!v1) return <Section id="results" title={<>The <em>bill</em></>}><Waiting>No bill yet. Numbers appear here after they are measured.</Waiting></Section>;
+  const { en, id, tariff, pairs } = v1.overall, g = v1.grid ?? [];
   const rows: [string, Compare | null][] = [["All models", v1.overall], ...Object.entries(v1.by_model).map(([m, c]) => [model(m), c] as [string, Compare | null])];
   return (
-    <Section id="results" tone="red" title={<>The <em>bill</em></>}
-      intro={<>{pairs} task pairs, before any fix. Same agent, same tools, same answer key.{partial && <> Preliminary: {summary.runs_done} of {summary.runs_planned} conversations have run.</>}</>}>
-      <div className="bigs">
-        <Big label="Wrong answers" delta={times(en.wrong, id.wrong)} en={`${en.wrong} of ${en.runs}`} id={`${id.wrong} of ${id.runs}`}
-          note={`Checked by code. In ${tariff.only_id_wrong} pairs only the Bahasa side was wrong, in ${tariff.only_en_wrong} only the English side.`} />
-        <Big label="Wrong with no error" delta={times(en.silent_wrong, id.silent_wrong)} en={`${en.silent_wrong} of ${en.wrong}`} id={`${id.silent_wrong} of ${id.wrong}`}
-          note={`Wrong answers where every model call and every tool call reported success.${en.silent_wrong * 2 > en.wrong && id.silent_wrong * 2 > id.wrong
-            ? " Most mistakes were silent in both languages. Bahasa has more of them because it has more mistakes." : ""}`} />
-        <Big label="Tokens per conversation" delta={signed(tariff.tokens_pct)} en={n0(en.tokens_per_run)} id={n0(id.tokens_per_run)}
-          note={ci ? `95% of resampled task sets fall between ${signed(ci[0])} and ${signed(ci[1])}.` : "Too few pairs for an interval yet."} />
+    <Section id="results" title={<>The <em>bill</em></>} line={verdict(v1.overall)}>
+      <div className="walls" ref={ref}>
+        <Row name="English" wrong={en.wrong} runs={en.runs} marks={g.map((x) => x[2])} />
+        <Row name="Indonesian" wrong={id.wrong} runs={id.runs} marks={g.map((x) => x[3])} />
+        <p className="key"><i className="bad" /> wrong answer <i className="good" /> right answer {!v1Done && <em>Preliminary: {pairs} of {planned} pairs</em>}</p>
       </div>
-      <div className="scroller"><table>
-        <thead><tr><th>Model</th><th>Language</th><th>Runs</th><th>Tokens / run</th><th>Median model time</th><th>Tool calls failed</th><th>Retries</th><th>Wrong</th><th>Est. cost / 1,000 runs</th></tr></thead>
-        <tbody>{rows.flatMap(([name, c]) => c ? (["en", "id"] as const).map((l) => (
-          <tr key={name + l} className={l}>
-            {l === "en" && <th rowSpan={2}>{name}</th>}
-            <td>{l === "en" ? "English" : "Bahasa"}</td><td>{c[l].runs}</td><td>{n0(c[l].tokens_per_run)}</td><td>{sec(c[l].median_model_latency_s)}</td>
-            <td>{c[l].tool_failures} / {c[l].tool_calls}</td><td>{c[l].retries}</td><td>{c[l].wrong}</td><td>${c[l].est_cost_usd_per_1000_runs.toFixed(2)}</td>
-          </tr>)) : [])}</tbody>
-      </table></div>
+      <div className="pairs">
+        <Pair label="Tokens" en={en.tokens_per_run} id={id.tokens_per_run} show={n0} hint={`${signed(tariff.tokens_pct)} per conversation`} />
+        <Pair label="Waiting time" en={en.median_model_latency_s} id={id.median_model_latency_s} show={sec} hint="Typical model time" />
+        <Pair label="Wrong, with no error" en={en.silent_wrong} id={id.silent_wrong} show={String} hint="Every step said OK" />
+      </div>
+      <More label="Numbers by model">
+        <div className="scroller"><table>
+          <thead><tr><th>Model</th><th>Language</th><th>Runs</th><th>Tokens / run</th><th>Model time</th><th>Tool calls failed</th><th>Wrong</th><th>No error shown</th><th>Est. cost / 1,000 runs</th></tr></thead>
+          <tbody>{rows.flatMap(([name, c]) => c ? (["en", "id"] as const).map((l) => (
+            <tr key={name + l} className={l}>
+              {l === "en" && <th rowSpan={2}>{name}</th>}
+              <td>{l === "en" ? "English" : "Indonesian"}</td><td>{c[l].runs}</td><td>{n0(c[l].tokens_per_run)}</td><td>{sec(c[l].median_model_latency_s)}</td>
+              <td>{c[l].tool_failures} / {c[l].tool_calls}</td><td>{c[l].wrong}</td><td>{c[l].silent_wrong} of {c[l].wrong}</td><td>${c[l].est_cost_usd_per_1000_runs.toFixed(2)}</td>
+            </tr>)) : [])}</tbody>
+        </table></div>
+        {tariff.tokens_pct_ci95 && <p className="fine">Token difference: 95% of resampled task sets fall between {signed(tariff.tokens_pct_ci95[0])} and {signed(tariff.tokens_pct_ci95[1])}. In {tariff.only_id_wrong} pairs only the Indonesian side was wrong, in {tariff.only_en_wrong} only the English side.</p>}
+      </More>
     </Section>
   );
 }
 
-// ---------------------------------------------------------------- receipts
-function Slip({ lang, s }: { lang: "en" | "id"; s: Shown }) {
-  const t = lang === "en"
-    ? { head: "English", ask: "Question", rows: ["Input tokens", "Output tokens", "Model calls", "Model time", "Tool calls", "Failed", "Misread"], total: "Total tokens", ok: "Answer correct", bad: "Answer wrong" }
-    : { head: "Bahasa", ask: "Pertanyaan", rows: ["Token masuk", "Token keluar", "Panggilan model", "Waktu model", "Panggilan alat", "Gagal", "Salah baca"], total: "Total token", ok: "Jawaban benar", bad: "Jawaban salah" };
-  const v = [n0(s.input_tokens), n0(s.output_tokens), s.model_calls, sec(s.model_latency_s), s.tool_calls, s.tool_failures, s.misreads];
+// ---------------------------------------------------------------- receipts: one real pair
+type Quiet = NonNullable<Version["quiet_mistake"]>;
+const SERVICE: Record<string, string> = { police_record: "Police certificate", passport_renewal: "Passport renewal", passport_lost: "Lost passport", driving_license_new: "Driving license", business_permit: "Business permit",
+  birth_certificate: "Birth certificate", vehicle_tax: "Vehicle tax", health_insurance_registration: "Health insurance" };
+const flat = (a: Record<string, unknown> = {}): Record<string, unknown> => Object.fromEntries(Object.entries(a).flatMap(([k, v]) => v && typeof v === "object" ? Object.entries(flat(v as Record<string, unknown>)) : [[k, v]]));
+const rp = (x: unknown) => `Rp${n0(Number(x))}`;
+const nice = (s: unknown) => String(s).replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+function Slip({ s, other, lang, wrong, ask }: { s: QuietSide; other: QuietSide; lang: string; wrong: boolean; ask: string }) {
+  const a = flat(s.call[0]?.args), b = flat(other.call[0]?.args), res = s.result ?? {};
+  const lines: [string, string, boolean][] = [];
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (k === "service") continue;
+    const v = a[k], off = String(v ?? "") !== String(b[k] ?? "");
+    const val = k === "copies" ? `× ${v ?? 1}` : k === "express" ? (v ? "yes" : "no") : ["cash", "declared_value"].includes(k) ? rp(v) : v === undefined ? "none" : nice(v);
+    lines.push([k === "cash" ? "Cash" : nice(k), val, wrong && off]);
+  }
   return (
     <div className="slip">
-      <h3>{t.head}</h3>
-      <small>{t.ask}</small>
-      {s.question.map((q) => <q key={q} lang={lang}>{q}</q>)}
+      <p className="from">Asked in {lang}</p>
+      <q>{ask}</q>
       <hr />
-      <dl>{t.rows.map((r, i) => <div key={r}><dt>{r}</dt><dd>{v[i]}</dd></div>)}</dl>
+      <h3>{SERVICE[String(a.service)] ?? nice(a.service ?? a.office ?? "City office")}</h3>
+      <dl>{lines.map(([k, v, off]) => <div key={k} className={off ? "off" : ""}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       <hr />
-      <dl className="total"><div><dt>{t.total}</dt><dd>{n0(s.tokens)}</dd></div></dl>
-      <p className={s.correct ? "ok" : "bad"}>{s.correct ? t.ok : t.bad}</p>
+      <dl className="sum">
+        {"total_idr" in res && !!res.total_idr && <div className={wrong ? "off" : ""}><dt>Total</dt><dd>{rp(res.total_idr)}</dd></div>}
+        {"change_idr" in res && !!res.total_idr && <div className={wrong ? "off" : ""}><dt>Change</dt><dd>{rp(res.change_idr)}</dd></div>}
+        {!!res.date && !res.total_idr && <div className={wrong ? "off" : ""}><dt>Date</dt><dd>{String(res.date)}</dd></div>}
+        {!!res.time && !res.total_idr && <div className={wrong ? "off" : ""}><dt>Time</dt><dd>{String(res.time)}</dd></div>}
+      </dl>
+      <span className={wrong ? "seal bad" : "seal"}>{wrong ? "Wrong" : "Correct"}</span>
     </div>
   );
 }
@@ -86,185 +133,215 @@ function Slip({ lang, s }: { lang: "en" | "id"; s: Shown }) {
 function Receipts() {
   const paint = useCallback((c: CanvasRenderingContext2D, w: number, h: number) => {
     c.globalCompositeOperation = "source-over";
-    c.fillStyle = "#FF0005";
+    c.fillStyle = "#D6000A";
     c.fillRect(0, 0, w, h);
     c.textAlign = "center";
-    c.fillStyle = "rgba(0,0,0,.2)";
-    c.font = `400 ${w * 0.4}px "Instrument Serif", serif`;
-    c.fillText("ID", w / 2, h * 0.5);
+    c.fillStyle = "rgba(0,0,0,.22)";
+    c.font = `400 ${w * 0.5}px "Instrument Serif", serif`;
+    c.fillText("?", w / 2, h * 0.52);
     c.fillStyle = "#fff";
-    c.font = '700 18px "Inter Variable", sans-serif';
-    c.fillText("SCRATCH FOR THE BAHASA TAX", w / 2, h - 44);
+    c.font = '700 20px "Inter Variable", sans-serif';
+    c.fillText("Scratch: same question,", w / 2, h * 0.68);
+    c.fillText("asked in Indonesian", w / 2, h * 0.68 + 27);
   }, []);
-  const s = v1?.showcase;
+  const m = v1?.quiet_mistake as Quiet | undefined | null;
+  const ask = m?.en.question.at(-1) ?? "";
   return (
-    <Section id="receipts" tone="ink" title={<>Two <em>receipts</em></>}
-      intro={s ? <>One real pair, task {s.task_id} on {model(s.model)}. It is the pair closest to the median, so it is typical, not the worst one.</> : undefined}>
-      {!s ? <Waiting>The two receipts print after the first real pair has run.</Waiting> : (
-        <div className="slips">
-          <div className="slip-shadow"><div className="perforated paper"><Slip lang="en" s={s.en} /></div></div>
-          <div className="slip-shadow tilt"><div className="perforated paper"><Scratch paint={paint} brush={40} label="Scratch to see the Bahasa receipt"><Slip lang="id" s={s.id} /></Scratch></div></div>
-        </div>
+    <Section id="receipts" soft title={<>Two <em>receipts</em></>} line={m ? "One question. Two languages. Two prices." : undefined}>
+      {!m ? <Waiting>The two receipts print after the first real pair has run.</Waiting> : (
+        <>
+          <div className="slips">
+            <div className="slip-shadow"><div className="perforated paper"><Slip s={m.en} other={m.id} lang="English" wrong={false} ask={ask} /></div></div>
+            <div className="slip-shadow tilt"><div className="perforated paper"><Scratch paint={paint} brush={44} label="Scratch to see the receipt for the same question in Indonesian"><Slip s={m.id} other={m.en} lang="Indonesian" wrong ask={ask} /></Scratch></div></div>
+          </div>
+          <p className="after-slips">Real run, task {m.task_id}. {m.models.map(model).join(" and ")} made the same mistake.</p>
+        </>
       )}
-      {s && <p className="after-slips">Token difference for this pair, Bahasa against English: {signed(s.tokens_pct)}.</p>}
     </Section>
   );
 }
 
 // ---------------------------------------------------------------- traces
-function Quiet({ m }: { m: NonNullable<NonNullable<typeof v1>["quiet_mistake"]> }) {
-  const flat = (a: Record<string, unknown> = {}): [string, string][] => Object.entries(a).flatMap(([k, v]) => v && typeof v === "object" ? flat(v as Record<string, unknown>) : [[k, String(v)] as [string, string]]);
-  const en = new Map(flat(m.en.call[0]?.args)), id = new Map(flat(m.id.call[0]?.args)), keys = [...new Set([...en.keys(), ...id.keys()])];
-  const fields = m.wrong_fields.filter((f) => f !== "documents");
-  const money = (f: string, x: unknown) => (f.endsWith("_idr") ? `Rp${Number(x).toLocaleString("en-US")}` : String(x ?? ""));
-  const names: Record<string, string> = { total_idr: "total told", change_idr: "change told", date: "date told", time: "time told" };
+function Waterfall({ m }: { m: Quiet }) {
+  const ref = useSeen<HTMLDivElement>();
+  const a = flat(m.id.call[0]?.args), b = flat(m.en.call[0]?.args), steps = m.id.steps, total = steps.reduce((x, s) => x + Math.max(s.ms, 18), 0);
+  let at = 0;
+  const last = steps.map((s) => s.kind).lastIndexOf("tool");
   return (
-    <div className="quiet">
-      <p className="quiet-lead">A mistake with nothing red in it.</p>
-      <p className="fine">Task {m.task_id}, the same on {m.models.map(model).join(" and ")}. Below is what the model passed to the tool and what the user was told.</p>
-      <div className="scroller"><table>
-        <thead><tr><th></th><th>English</th><th>Bahasa</th></tr></thead>
-        <tbody>
-          <tr><th>asked</th><td>{m.en.question.at(-1)}</td><td lang="id">{m.id.question.at(-1)}</td></tr>
-          {keys.map((k) => <tr key={k} className={en.get(k) === id.get(k) ? "" : "off"}><th>{k}</th><td>{en.get(k) ?? "left out"}</td><td>{id.get(k) ?? "left out"}</td></tr>)}
-          <tr><th>tool said</th><td>ok</td><td>ok</td></tr>
-          {fields.map((f) => <tr key={f} className="off"><th>{names[f] ?? f}</th><td>{money(f, m.en.result?.[f])}</td><td>{money(f, m.id.result?.[f])}</td></tr>)}
-        </tbody>
-      </table></div>
+    <div className="fall" ref={ref}>
+      <div className="fall-head"><span>What Sentry recorded for the wrong answer</span><span>{Math.round(steps.reduce((x, s) => x + s.ms, 0))} ms</span></div>
+      {steps.map((s, i) => {
+        const w = Math.max(s.ms, 18) / total, left = at;
+        at += w;
+        return (
+          <div key={i} className={i === last ? "step key-step" : "step"}>
+            <span className="ok"><Icon name="check" /></span>
+            <span className="what"><Icon name={s.kind === "tool" ? "tool" : "chip"} />{s.kind === "tool" ? s.name : "model call"}</span>
+            <span className="lane"><i style={{ "--l": left, "--w": w, "--i": i } as CSSProperties} /></span>
+            <span className="ms">{s.ms < 1 ? "<1" : Math.round(s.ms)} ms</span>
+            {i === last && (
+              <div className="args">
+                {[...new Set([...Object.keys(b), ...Object.keys(a)])].map((k) => a[k] === undefined
+                  ? <b key={k} className="gone">{k} {String(b[k])}<small>never sent</small></b>
+                  : <b key={k} className={String(a[k]) === String(b[k]) ? "" : "gone"}>{k} {String(a[k])}</b>)}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 function Traces() {
   const [open, setOpen] = useState<number | null>(null);
-  const dlg = useRef<HTMLDialogElement>(null);
+  const dlg = useRef<HTMLDialogElement>(null), m = v1?.quiet_mistake;
   useEffect(() => { if (open !== null) dlg.current?.showModal(); else dlg.current?.close(); }, [open]);
   return (
-    <Section id="traces" tone="red" title={<>What the <em>traces</em> showed</>} intro={`Every conversation is one Sentry trace.${screens.length ? " The screenshots are from the project's own Sentry account." : ""}`}>
-      {v1?.quiet_mistake && <Quiet m={v1.quiet_mistake} />}
-      {!screens.length ? <Waiting>The traces of the first runs are in Sentry. Screenshots follow here when the runs are complete.</Waiting> : (
-        <div className="wall">{screens.map((s, i) => (
-          <figure key={s.name}><button onClick={() => setOpen(i)} aria-label={`Enlarge: ${s.caption || s.name}`}><img src={s.url} alt={s.caption} loading="lazy" /></button><figcaption>{s.caption}</figcaption></figure>
-        ))}</div>
+    <Section id="traces" title={<>What the <em>traces</em> showed</>} line={m ? "Every step says OK. The answer is still wrong." : undefined}>
+      {m && <Waterfall m={m} />}
+      {!screens.length ? <Waiting>Screenshots from Sentry follow here.</Waiting> : (
+        <div className="wall">{screens.map(({ name, url, caption, size: [W, H], focus: [x, y, w, h], span }, i) => (
+          <figure key={name} style={{ "--span": span } as CSSProperties}>
+            <button onClick={() => setOpen(i)} aria-label={`Open the whole screenshot: ${caption}`} style={{ aspectRatio: `${w} / ${h}` }}>
+              <img src={url} alt={caption} width={W} height={H} loading="lazy" style={{ width: `${(W / w) * 100}%`, left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%` }} />
+            </button>
+            <figcaption>{caption}</figcaption>
+          </figure>))}
+        </div>
       )}
-      <dialog ref={dlg} onClose={() => setOpen(null)} onClick={() => setOpen(null)}>
-        {open !== null && <><img src={screens[open].url} alt={screens[open].caption} /><p>{screens[open].caption}</p></>}
-      </dialog>
+      <dialog ref={dlg} onClose={() => setOpen(null)} onClick={() => setOpen(null)}>{open !== null && <><img src={screens[open].url} alt={screens[open].caption} /><p>{screens[open].caption}</p></>}</dialog>
     </Section>
   );
 }
 
 // ---------------------------------------------------------------- verification
-const MODES: Record<string, string> = { matrix: "Benchmark runs", plain: "Probe: plain call", stream: "Probe: streaming", stream_include_usage: "Probe: streaming with include_usage", with_raw_response: "Probe: with_raw_response" };
-const FIELD: [string, string][] = [["gen_ai.usage.input_tokens", "Input"], ["gen_ai.usage.output_tokens", "Output"], ["gen_ai.usage.total_tokens", "Total"], ["gen_ai.response.model", "Model"]];
-
+const MODE: Record<string, string> = { matrix: "Benchmark runs", plain: "Plain call", stream: "Streaming", stream_include_usage: "Streaming, usage requested", with_raw_response: "with_raw_response" };
 function Verification() {
+  const ref = useSeen<HTMLDivElement>();
+  const F: [string, string][] = [["gen_ai.usage.input_tokens", "Input"], ["gen_ai.usage.output_tokens", "Output"], ["gen_ai.usage.total_tokens", "Total"], ["gen_ai.response.model", "Model"]];
+  const share = verify?.calls ? verify.exact / verify.calls : 0;
   return (
-    <Section id="verify" tone="ink" title={<>Can you trust <em>the meter?</em></>}
-      intro="A probe below the SDK saves the usage numbers exactly as the provider sent them. Then each call is compared with the span Sentry stored.">
-      {!verify || !verify.calls ? <Waiting>The comparison runs after the first real calls are in Sentry.</Waiting> : (
+    <Section id="verify" soft title={<>Can you <em>trust</em> the meter?</>} line={!verify?.calls ? undefined : share === 1 ? "Yes. Every single call matched." : `${n0(verify.exact)} of ${n0(verify.calls)} calls matched.`}>
+      {!verify?.calls ? <Waiting>The comparison runs after the first real calls are in Sentry.</Waiting> : (
         <>
-          <p className="verdict"><strong>{n0(verify.exact)} / {n0(verify.calls)}</strong> calls match the provider on every field.</p>
-          <div className="scroller"><table>
-            <thead><tr><th>How the model was called</th><th>Calls</th><th>Found in Sentry</th>{FIELD.map(([, l]) => <th key={l}>{l}</th>)}<th>All fields match</th></tr></thead>
-            <tbody>{Object.entries(verify.groups).map(([k, g]) => (
-              <tr key={k}><th>{MODES[k] ?? k}</th><td>{g.calls}</td><td>{g.found}</td>{FIELD.map(([f]) => <td key={f}>{g.fields[f]?.match ?? 0} / {g.found}</td>)}<td>{g.exact} / {g.calls}</td></tr>
-            ))}</tbody>
-          </table></div>
-          {verify.tools && <p className="fine">Tool calls: Sentry and our own log agree in {verify.tools.calls_match} of {verify.tools.conversations} conversations, and on failed calls in {verify.tools.failures_match} of {verify.tools.conversations}.</p>}
+          <div className="meter" ref={ref}>
+            <div className="end-a"><Icon name="chip" /><h3>Groq</h3><p>What the provider sent</p></div>
+            <svg viewBox="0 0 240 240" role="img" aria-label={`${verify.exact} of ${verify.calls} calls match`}>
+              {Array.from({ length: 90 }, (_, i) => <line key={i} className={i / 90 < share ? "hit" : "miss"} style={{ "--i": i } as CSSProperties} x1="120" y1="8" x2="120" y2="26" transform={`rotate(${i * 4} 120 120)`} />)}
+              <text x="120" y="128">{n0(verify.exact)}</text><text className="of" x="120" y="156">of {n0(verify.calls)} match</text>
+            </svg>
+            <div className="end-b"><Icon name="eye" /><h3>Sentry</h3><p>What the trace stored</p></div>
+          </div>
+          <More label="Field by field">
+            <div className="scroller"><table>
+              <thead><tr><th>How the model was called</th><th>Calls</th><th>Found in Sentry</th>{F.map(([, n]) => <th key={n}>{n}</th>)}<th>All fields match</th></tr></thead>
+              <tbody>{Object.entries(verify.groups).map(([k, g]) => (
+                <tr key={k}><th>{MODE[k] ?? k}</th><td>{g.calls}</td><td>{g.found}</td>{F.map(([f]) => <td key={f}>{g.fields[f]?.match ?? 0} / {g.found}</td>)}<td>{g.exact} / {g.calls}</td></tr>))}</tbody>
+            </table></div>
+            {verify.tools && <p className="fine">Tool calls: Sentry and our own log agree in {verify.tools.calls_match} of {verify.tools.conversations} conversations.</p>}
+          </More>
         </>
       )}
     </Section>
   );
 }
 
-// ---------------------------------------------------------------- fix
-function Diff() {
-  const a = prompt("v1")?.trim().split("\n"), b = prompt("v2")?.trim().split("\n");
-  if (!a || !b) return null;
-  const inA = new Set(a), inB = new Set(b);
-  return (
-    <pre className="diff" aria-label="System prompt, version 1 to version 2">
-      {a.filter((l) => l && !inB.has(l)).map((l, i) => <del key={`a${i}`}>{l}</del>)}
-      {b.filter(Boolean).map((l, i) => (inA.has(l) ? <span key={i}>{l}</span> : <ins key={i}>{l}</ins>))}
-    </pre>
-  );
-}
-
+// ---------------------------------------------------------------- before and after
+const FIX: [string, string, string, string][] = [
+  ["copies, express", "optional", "required", "The model has to say it"],
+  ["Tool reply", "total", "total, and what it charged for", "A gap becomes visible"],
+  ["Day after tomorrow", "the model works it out", "the tool works it out", "In any language"],
+];
 function Fix() {
+  const ref = useSeen<HTMLDivElement>();
+  const a = prompt("v1")?.trim().split("\n"), b = prompt("v2")?.trim().split("\n");
+  const diff = a && b ? [...a.filter((l) => l && !b.includes(l)).map((l) => ["del", l] as const), ...b.filter((l) => l).map((l) => [a.includes(l) ? "same" : "ins", l] as const)] : null;
+  const done = v2?.overall.pairs ?? 0;
   return (
-    <Section id="fix" tone="red" title={<>Before and <em>after</em></>} intro={v1 && v2 ? "The same matrix, run again after the fix." : undefined}>
-      {!v1 || !v2 ? <Waiting>The fix is chosen from what the first traces show. Then the same tasks run again, and both versions appear here side by side.</Waiting> : (
-        <>
-          <div className="scroller"><table>
-            <thead><tr><th>Language</th><th></th><th>Tokens / run</th><th>Tool calls failed</th><th>Misread</th><th>Retries</th><th>Wrong</th></tr></thead>
-            <tbody>{(["en", "id"] as const).flatMap((l) => [v1, v2].map((v, i) => { const s = v.overall[l]; return (
-              <tr key={l + i} className={i ? "id" : "en"}>{!i && <th rowSpan={2}>{l === "en" ? "English" : "Bahasa"}</th>}<td>{i ? "After" : "Before"}</td>
-                <td>{n0(s.tokens_per_run)}</td><td>{s.tool_failures} / {s.tool_calls}</td><td>{s.misread_calls}</td><td>{s.retries}</td><td>{s.wrong} / {s.runs}</td></tr>); }))}</tbody>
-          </table></div>
-          <Diff />
-        </>
+    <Section id="fix" title={<>Before and <em>after</em></>} line={v2 ? "Three small changes to the tools." : "Three small changes. The second run is next."}>
+      <div className="fixes">{FIX.map(([what, old, now, why]) => (
+        <div key={what} className="fix"><h3>{what}</h3><p className="old">{old}</p><p className="now">{now}</p><small>{why}</small></div>))}
+      </div>
+      {v1 && (
+        <div className="ba" ref={ref}>
+          {(["en", "id"] as const).map((l) => (
+            <div key={l}>
+              <h3>{l === "en" ? "English" : "Indonesian"}</h3>
+              <div className="ba-row"><span>Before</span><Dots marks={(v1.grid ?? []).map((g) => g[l === "en" ? 2 : 3])} /><b>{v1.overall[l].wrong}</b></div>
+              <div className="ba-row"><span>After</span><Dots marks={(v2?.grid ?? []).map((g) => g[l === "en" ? 2 : 3])} total={v2 ? undefined : v1.grid?.length} /><b>{v2 ? v2.overall[l].wrong : "?"}</b></div>
+            </div>))}
+          <p className="key"><i className="bad" /> wrong answer <i className="todo" /> not run yet {v2 && done < planned && <em>Preliminary: {done} of {planned} pairs</em>}</p>
+        </div>
       )}
+      {v1 && v2 && (
+        <More label="Before and after in numbers">
+          <div className="scroller"><table>
+            <thead><tr><th>Language</th><th>Version</th><th>Pairs</th><th>Tokens / run</th><th>Tool calls failed</th><th>Wrong</th></tr></thead>
+            <tbody>{(["en", "id"] as const).flatMap((l) => [v1, v2].map((v, i) => { const s = v!.overall[l]; return (
+              <tr key={l + i} className={i ? "id" : "en"}>{!i && <th rowSpan={2}>{l === "en" ? "English" : "Indonesian"}</th>}<td>{i ? "After" : "Before"}</td><td>{v!.overall.pairs}</td><td>{n0(s.tokens_per_run)}</td><td>{s.tool_failures} / {s.tool_calls}</td><td>{s.wrong}</td></tr>); }))}</tbody>
+          </table></div>
+        </More>)}
+      {diff && <More label="The prompt, line by line"><pre className="diff">{diff.map(([t, l], i) => t === "del" ? <del key={i}>{l}</del> : t === "ins" ? <ins key={i}>{l}</ins> : <span key={i}>{l}</span>)}</pre></More>}
     </Section>
   );
 }
 
-// ---------------------------------------------------------------- method, business
+// ---------------------------------------------------------------- method
 function Method() {
-  const when = summary.first_run ? (summary.first_run === summary.last_run ? summary.first_run : `${summary.first_run} to ${summary.last_run}`) : null;
+  const ref = useSeen<HTMLOListElement>();
+  const flow: [string, ReactNode, string][] = [
+    ["ask", summary.tasks, "questions"], ["globe", 2, "languages"], ["chip", summary.plan.models.length, "open models"],
+    ["eye", summary.tasks * 2 * summary.plan.models.length * summary.plan.repeats, "traced conversations"], ["check", 0, "AI judges. Code checks every answer"]];
   return (
-    <Section id="method" tone="ink" title={<>How it was <em>measured</em></>}>
-      <div className="cols">
-        <div><h3>The tasks</h3><p>{summary.tasks} pairs about documents, fees and appointments at a fictional office. Both sides of a pair use the same form: digits against digits, words against words, each the way its speakers write them.</p></div>
-        <div><h3>The agent</h3><p>A plain tool loop on open-weight models from Groq: {summary.plan.models.map(model).join(", ")}. Temperature is 0. Three tools, with English-first parsing in the first version, as such tools are often written.</p></div>
-        <div><h3>The check</h3><p>Answer keys are computed by code and answers are checked by code. No model grades anything. Only complete pairs are compared.</p></div>
-        <div><h3>The limits</h3><p>The service data is fictional. Thirty tasks is a small set. Each cell runs {summary.plan.repeats === 1 ? "once" : `${summary.plan.repeats} times`}, because the free plan allows 100 requests a day per model. {v2 && "The fix was written after reading 131 of the 180 first conversations and was tested on the same tasks. "}Costs are estimates from <a href={summary.prices.source}>public prices</a>.</p></div>
-      </div>
-      <p className="fine">{when ? `${summary.runs_done} conversations, run ${when}. ` : "No runs yet. "}<a href={file("docs/METHOD.md")}>Full method and limitations</a></p>
+    <Section id="method" soft title={<>How it was <em>measured</em></>}>
+      <ol className="flow" ref={ref}>{flow.map(([ico, n, label], i) => <li key={label} style={{ "--i": i } as CSSProperties}><Icon name={ico} /><strong>{n}</strong><span>{label}</span></li>)}</ol>
+      <ul className="limits"><li>Fictional office data</li><li>{summary.plan.repeats === 1 ? "One run each" : `${summary.plan.repeats} runs each`}</li><li>Small task set</li><li>Costs are estimates</li></ul>
+      <p className="fine"><a href={file("docs/METHOD.md")}>Full method and limitations</a></p>
     </Section>
   );
 }
 
+// ---------------------------------------------------------------- business and plan
 function Business() {
+  const cards: [string, string, string, string, string[]][] = [
+    ["box", "Open source", "Free", "", ["Your own tasks", "Any language", "Runs on Sentry traces"]],
+    ["search", "Audit", "$300 to $1,000", "per audit", ["Mistakes by language", "The step that failed", "The fix"]],
+    ["bell", "Team", "$49", "per month", ["Runs in CI", "Every prompt change", "Alert when a language slips"]],
+  ];
   return (
-    <Section id="business" tone="red" title={<>Who pays <em>the tariff</em></>} intro="Any team whose agent serves people who do not write in English. The prices below are hypotheses. Nobody has paid them yet.">
-      <div className="cards">
-        <div className="slip-shadow"><div className="perforated paper"><div className="slip"><h3>Open source</h3><strong>Free</strong><p>A command line tool that runs a set of agent tasks in several languages and prints the tariff from Sentry traces.</p></div></div></div>
-        <div className="slip-shadow"><div className="perforated paper"><div className="slip"><h3>Audit</h3><strong>$300 to $1,000</strong><p>For startups in Southeast Asia. A report per language: tokens, waiting time, wrong answers, the steps that went wrong, and the fixes.</p><small>Hypothesis, per audit</small></div></div></div>
-        <div className="slip-shadow"><div className="perforated paper"><div className="slip"><h3>Team</h3><strong>$49</strong><p>The tariff measured in CI on every prompt or model change, with an alert when one language falls behind.</p><small>Hypothesis, per month</small></div></div></div>
+    <Section id="business" title={<>Who <em>pays</em></>} line="Teams whose users don't write in English.">
+      <div className="cards">{cards.map(([ico, name, price, per, points]) => (
+        <div key={name} className="slip-shadow"><div className="perforated paper"><div className="slip offer">
+          <Icon name={ico} /><h3>{name}</h3><strong>{price}{per && <small>{per}</small>}</strong>
+          <ul>{points.map((p) => <li key={p}><Icon name="check" />{p}</li>)}</ul>
+        </div></div></div>))}
       </div>
+      <p className="fine">Prices are hypotheses. Nobody has paid them yet.</p>
     </Section>
   );
 }
 
 function Plan() {
-  const steps: [string, string][] = [
-    ["Launch", "The write-up on DEV, then a short version on X and LinkedIn with the film as a clip."],
-    ["Indonesia first", "Developer groups for AI, Python and startups. The message: find out what your agent gets wrong in Indonesian before your users do."],
-    ["Southeast Asia", "Thai, Vietnamese and Tagalog as a public benchmark that is refreshed on a schedule."],
-    ["Sentry's community", "A showcase entry and a contribution to the agent tracing examples."],
-    ["What we count", "Repository stars, teams that run the tool, and audit requests."],
-  ];
+  const ref = useSeen<HTMLOListElement>();
+  const steps: [string, string, string][] = [["pen", "Now", "Article and code"], ["pin", "First", "Indonesian developers"], ["map", "Then", "Thai, Vietnamese, Tagalog"], ["globe", "Later", "A public benchmark, always fresh"]];
   return (
-    <Section id="plan" tone="ink" title={<>Where it goes <em>next</em></>}>
-      <ol className="steps">{steps.map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ol>
+    <Section id="plan" soft title={<>Where it goes <em>next</em></>}>
+      <ol className="road" ref={ref}>{steps.map(([ico, when, what], i) => <li key={when} style={{ "--i": i } as CSSProperties}><span><Icon name={ico} /></span><h3>{when}</h3><p>{what}</p></li>)}</ol>
     </Section>
   );
 }
 
-// ---------------------------------------------------------------- footer
-const Out = ({ href, children }: { href: string | null; children: ReactNode }) =>
-  href ? <a href={href} target="_blank" rel="noreferrer">{children}</a> : <span className="soon">{children}, not out yet</span>;
-
 function Footer() {
-  const ref = useFit(0.24, 0.5);
+  const ref = useFit();
   const n = summary.runs_done;
+  const L = ({ to, children }: { to: string | null; children: ReactNode }) => (to ? <a href={to}>{children}</a> : <span className="soon">{children}, soon</span>);
   return (
     <footer className="end">
       <div className="links">
-        <div><h3>Project</h3><Out href={LINKS.article}>Read the article on DEV</Out><Out href={LINKS.video}>Demo video</Out><Out href={LINKS.github}>GitHub</Out></div>
-        <div><h3>Method</h3><Out href={file("tasks/tasks.jsonl")}>Tasks and answer keys</Out><a href="#verify">Verification</a><Out href={file("results/summary.json")}>Raw results (JSON)</Out></div>
-        <div><h3>Built with</h3><Out href="https://docs.sentry.io/platforms/python/agent-tracing/">Sentry Agent Tracing</Out><Out href="https://groq.com">Groq</Out><Out href="https://www.blender.org">Blender</Out><Out href="https://www.remotion.dev">Remotion</Out></div>
+        <div><h3>Project</h3><L to={LINKS.article}>Article on DEV</L><L to={LINKS.video}>Demo video</L><a href={LINKS.github}>GitHub</a></div>
+        <div><h3>Method</h3><a href={file("tasks/tasks.jsonl")}>Tasks and answer keys</a><a href="#verify">Verification</a><a href={file("results/summary.json")}>Raw results (JSON)</a></div>
+        <div><h3>Built with</h3><a href="https://docs.sentry.io/platforms/python/agent-tracing/">Sentry Agent Tracing</a><a href="https://groq.com">Groq</a><a href="https://www.blender.org">Blender</a><a href="https://www.remotion.dev">Remotion</a></div>
         <div className="legal">
           <p>Built for the Sentry Agent Tracing Challenge on DEV.</p>
           <p>Tasks use fictional service data. Cost figures are estimates from public pricing. {n ? `Results come from ${n} runs on ${summary.last_run}.` : "Results are not in yet."}</p>

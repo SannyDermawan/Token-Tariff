@@ -133,7 +133,7 @@ def showcase(rows: list[dict]) -> dict | None:
             "tokens_pct": pct(tok(p["en"]), tok(p["id"])), "en": pick(p["en"]), "id": pick(p["id"])}
 
 
-def quiet_mistake(rows: list[dict]) -> dict | None:
+def quiet_mistake(rows: list[dict], spans: list[dict]) -> dict | None:
     """The task most models got right in English and wrong in Indonesian with no failed step. Ties: first task, first model."""
     by: dict = {}
     for r in rows:
@@ -150,12 +150,29 @@ def quiet_mistake(rows: list[dict]) -> dict | None:
     call = lambda r: [{"tool": e["tool"], "args": json.loads(e["args"] or "{}")} for e in r["tool_log"]  # noqa: E731
                       if e["ok"] and e["tool"] != "get_requirements"][-1:]
     pick = lambda r: {"question": [m["content"] for m in r["messages"] if m["role"] == "user"], "call": call(r),  # noqa: E731
-                      "result": parse_result(r["reply"]), "conversation_id": r["conversation_id"]}
+                      "result": parse_result(r["reply"]), "steps": steps(r, spans), "conversation_id": r["conversation_id"]}
     return {"task_id": task, "model": model, "models": [m for m, _ in hits[task]], "wrong_fields": p["id"]["wrong_fields"],
             "en": pick(p["en"]), "id": pick(p["id"])}
 
 
-def summarize(runs: list[dict], plan: dict, tasks: list[dict]) -> dict:
+def grid(rows: list[dict]) -> list[list]:
+    """One entry per complete pair: task, model, English right, Indonesian right. Drives the dots on the site."""
+    by: dict = {}
+    for r in rows:
+        by.setdefault((r["task_id"], r["model"], r["repeat"]), {})[r["lang"]] = r["correct"]
+    return [[t, m, p["en"], p["id"]] for (t, m, _), p in sorted(by.items()) if len(p) == 2]
+
+
+def steps(r: dict, spans: list[dict]) -> list[dict]:
+    """The steps of one conversation in order. Durations are the ones Sentry stored."""
+    chats = sorted((s for s in spans if s["trace"] == r["trace_id"]), key=lambda s: (s["timestamp"], s["gen_ai.usage.input_tokens"]))
+    out = [{"kind": "model", "ms": round(s["span.duration"], 1), "tokens": s["gen_ai.usage.total_tokens"]} for s in chats]
+    for k, e in enumerate(r["tool_log"]):
+        out.insert(min(len(out), 2 * k + 1), {"kind": "tool", "name": e["tool"], "ok": e["ok"], "ms": round(r["tool_latency_s"] * 1000 / len(r["tool_log"]), 2)})
+    return out
+
+
+def summarize(runs: list[dict], plan: dict, tasks: list[dict], spans: list[dict] | None = None) -> dict:
     want = set(matrix(plan, tasks))
     have = {run_key(r) for r in runs}
     out = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -175,7 +192,8 @@ def summarize(runs: list[dict], plan: dict, tasks: list[dict]) -> dict:
             "by_model": {m: compare([r for r in rows if r["model"] == m]) for m in sorted({r["model"] for r in rows})},
             "by_category": {k: compare([r for r in rows if r["category"] == k])
                             for k in sorted({r["category"] for r in rows})},
-            "tools": breakdown(rows), "showcase": showcase(rows), "quiet_mistake": quiet_mistake(rows)}
+            "tools": breakdown(rows), "showcase": showcase(rows), "quiet_mistake": quiet_mistake(rows, spans or []),
+            "grid": grid(rows)}
     return out
 
 
@@ -194,7 +212,8 @@ def table(s: dict) -> list[list]:
 
 
 def main(results: Path = ROOT / "results") -> int:
-    s = summarize(read_jsonl(results / "runs.jsonl"), json.loads(PLAN.read_text()), load())
+    s = summarize(read_jsonl(results / "runs.jsonl"), json.loads(PLAN.read_text()), load(),
+                  read_jsonl(results / "sentry_spans.jsonl"))
     (results / "summary.json").write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     t = table(s)
     with (results / "summary.csv").open("w", newline="", encoding="utf-8") as f:

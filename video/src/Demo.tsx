@@ -13,10 +13,11 @@ const s = summary as S, v1 = s.versions?.v1, v2 = s.versions?.v2, show = v1?.sho
 const verifyCtx = (require as any).context("../../results", false, /^\.\/verify\.json$/);
 const verify: S = verifyCtx.keys().length ? verifyCtx(verifyCtx.keys()[0]) : null;
 const shotCtx = (require as any).context("../../results", true, /screens\/.*\.(png|jpg|webp)$/);
-const shots: string[] = shotCtx.keys().sort().map((k: string) => shotCtx(k));
+
 const capCtx = (require as any).context("../../results", true, /screens\/captions\.json$/);
-const caps: Record<string, string> = capCtx.keys().length ? capCtx(capCtx.keys()[0]) : {};
-const names: string[] = shotCtx.keys().sort().map((k: string) => k.split("/").pop()!);
+const caps: Record<string, { caption: string }> = capCtx.keys().length ? capCtx(capCtx.keys()[0]) : {};
+const names = Object.keys(caps);
+const shots: string[] = names.map((n) => shotCtx(shotCtx.keys().find((k: string) => k.endsWith(`/${n}`))));
 
 const ease = (f: number, a: number, b: number, from = 0, to = 1) =>
   interpolate(f, [a, b], [from, to], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
@@ -35,7 +36,7 @@ function Ask() {
   const q = show ? [show.en.question[0], show.id.question[0]] : ["How much is a passport renewal? I have Rp500,000. How much change will I get?", "Biaya perpanjang paspor berapa? Saya bawa uang Rp500.000. Kembaliannya berapa?"];
   const col = (i: number): CSSProperties => ({ flex: 1, padding: "120px 90px", color: i ? "#fff" : BONE, background: i ? RED : INK });
   return <AbsoluteFill style={{ flexDirection: "row" }}>
-    {["English", "Bahasa Indonesia"].map((h, i) => {
+    {["English", "Indonesian"].map((h, i) => {
       const t = q[i], shown = Math.floor(ease(f, 25 + i * 90, 95 + i * 90) * t.length), side = show?.[i ? "id" : "en"];
       return <div key={h} style={col(i)}>
         <div style={{ font: `400 84px/1 ${serif}` }}>{h}</div>
@@ -47,7 +48,7 @@ function Ask() {
   </AbsoluteFill>;
 }
 
-const TITLES: [string, string][] = [["The Bahasa", "Tax"], ["The", "Question"], ["The", "Watcher"], ["The", "Sixty"], ["The", "Receipt"], ["The", "Tariff"]];
+const TITLES: [string, string][] = [["The Language", "Tax"], ["The", "Question"], ["The", "Watcher"], ["The", "Sixty"], ["The", "Receipt"], ["The", "Tariff"]];
 function FilmPart() {
   const f = useCurrentFrame(), total = PARTS.film * 30;
   const x = interpolate(f, [60, total - 60], [0, 120], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -69,7 +70,7 @@ function Traces() {
     <div style={{ flex: 1, overflow: "hidden", border: "1px solid #fff8", opacity: ease(t, 0, 12) }}>
       <Img src={shots[i]} style={{ width: "100%", height: "100%", objectFit: "contain", transform: `scale(${interpolate(t, [0, each], [1, 1.05])})` }} />
     </div>
-    <div style={{ font: `500 38px/1.3 ${sans}`, marginTop: 34 }}>{caps[names[i]] ?? ""}</div>
+    <div style={{ font: `500 38px/1.3 ${sans}`, marginTop: 34 }}>{caps[names[i]].caption}</div>
   </AbsoluteFill>;
 }
 
@@ -84,7 +85,7 @@ const Card = ({ tone, head, big, body }: { tone: string; head: ReactNode; big?: 
 
 function Fix() {
   if (!v1 || !v2) return <Card tone={RED} head={<>Before and <em>after</em></>} body="Filled in after both versions have run." />;
-  const rows = (["en", "id"] as const).map((l) => [l === "en" ? "English" : "Bahasa", v1.overall[l], v2.overall[l]] as const);
+  const rows = (["en", "id"] as const).map((l) => [l === "en" ? "English" : "Indonesian", v1.overall[l], v2.overall[l]] as const);
   return <AbsoluteFill style={{ background: RED, color: "#fff", padding: "110px 100px" }}>
     <div style={{ font: `400 150px/1 ${serif}`, color: BONE }}>Before and <em>after</em></div>
     <table style={{ marginTop: 90, width: "100%", borderCollapse: "collapse", font: `600 54px/1 ${mono}`, letterSpacing: "-.04em" }}>
@@ -106,6 +107,6 @@ export function Demo() {
       body={verify?.calls ? "model calls where every number in Sentry equals the number the provider sent." : "Filled in after verification has run."} />)}
     {part("fix", <Fix />)}
     {part("end", <AbsoluteFill style={{ background: RED }}><div style={{ position: "absolute", left: 100, top: 110, color: "#fff", font: `500 48px/1.45 ${sans}` }}>
-      {v1 ? `${pct(v1.overall.tariff.tokens_pct)} tokens for the same question in Bahasa Indonesia.` : "The same question, in two languages."}<br />token-tariff.vercel.app</div><Giant size={420}>Token <em>Tariff</em></Giant></AbsoluteFill>)}
+      {v1 ? `${pct(v1.overall.tariff.tokens_pct)} tokens for the same question in Indonesian.` : "The same question, in two languages."}<br />token-tariff.vercel.app</div><Giant size={420}>Token <em>Tariff</em></Giant></AbsoluteFill>)}
   </AbsoluteFill>;
 }

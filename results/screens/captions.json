@@ -1,0 +1,7 @@
+{
+  "02-conversation-english.png": { "caption": "In English the tool gets 3 copies. Correct.", "size": [1652, 436], "focus": [14, 272, 840, 164], "span": 6 },
+  "03-conversation-indonesian.png": { "caption": "In Indonesian the 3 copies are lost. Wrong, and 0 errors.", "size": [1649, 542], "focus": [14, 378, 840, 164], "span": 6 },
+  "01-overview.png": { "caption": "Three models, 292 model calls, 146 tool calls on one dashboard.", "size": [1642, 688], "focus": [8, 282, 1626, 402], "span": 12 },
+  "04-failed-tool.png": { "caption": "A loud mistake is easy to find. This tool call failed, so it turns red.", "size": [1651, 677], "focus": [14, 292, 840, 372], "span": 8 },
+  "05-tool-error.png": { "caption": "One click shows why: the options are empty.", "size": [390, 451], "focus": [0, 106, 390, 345], "span": 4 }
+}

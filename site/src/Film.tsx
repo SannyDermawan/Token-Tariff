@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import film from "./film.json";
+import { makeFilm } from "./filmgl.ts";
 import { LINKS } from "./links.ts";
 import { n0, sec, signed, summary, v1, v1Done } from "./data.ts";
 import { useFit } from "./useFit.ts";
@@ -10,7 +11,7 @@ const dearer = !!all && low > 0, wronger = !!all && all.id.wrong > all.en.wrong;
 const quiet = !!all && (all.id.silent_wrong + all.en.silent_wrong) * 2 > all.id.wrong + all.en.wrong;
 const ending = dearer ? "The second one cost more." : wronger ? "The second one came back wrong more often." : "What does the second one cost?";
 const CHAPTERS = [
-  { a: "The Bahasa", b: "Tax", text: `Same question, asked twice. Once in English, once in Bahasa Indonesia. ${ending}` },
+  { a: "The Language", b: "Tax", text: `Same question, asked twice. Once in English, once in Indonesian. ${ending}` },
   { a: "The", b: "Question", text: "Thirty questions about passports, IDs and fees. Each one written twice, meaning for meaning." },
   { a: "The", b: "Watcher", text: "Sentry recorded every model call, every tool call, every token." },
   { a: "The", b: "Sixty", text: "Two languages, three models. Same tools, same answers expected." },
@@ -35,7 +36,7 @@ const BOXES: { u: number; v: number; s: number; label: string }[] = [
 const LINES: [number, number][] = [[0, 2], [1, 4], [2, 5], [3, 4], [4, 6], [5, 7], [6, 8]];
 
 declare const __FRAMES__: number[]; // the rendered frames that exist, listed at build time
-const src = (i: number) => `/film/${String(i).padStart(4, "0")}.webp`;
+const src = (i: number, dir = "film") => `/${dir}/${String(i).padStart(4, "0")}.webp`;
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 function Title({ a, b, on }: { a: string; b: string; on: boolean }) {
@@ -53,9 +54,9 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
   const last = film.frames - 1;
 
   useEffect(() => {
-    const c = stage.current!, m = marks.current!, ctx = c.getContext("2d")!, mx = m.getContext("2d")!;
+    const c = stage.current!, m = marks.current!, gl = makeFilm(c), ctx = gl ? null : c.getContext("2d")!, mx = m.getContext("2d")!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const img: (HTMLImageElement | null)[] = Array(film.frames).fill(null);
+    const img: (HTMLImageElement | null)[] = Array(film.frames).fill(null), dep: (HTMLImageElement | null)[] = Array(film.frames).fill(null);
     let W = 0, H = 0, d = 1, now = 0, drawn = -1, raf = 0, dead = false, t0 = 0, lastMark = "";
 
     // Coarse frames first, then the gaps, so any scroll position has something close to show.
@@ -64,11 +65,14 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
     let next = 0;
     const load = () => {
       if (dead || next >= order.length) return;
-      const i = order[next++], im = new Image();
-      im.decoding = "async";
-      im.onload = () => { img[i] = im; drawn = -1; load(); };
+      const i = order[next++], im = new Image(), z = new Image();
+      let left = gl ? 2 : 1;
+      const one = () => { if (--left) return; img[i] = im; dep[i] = z; drawn = -1; load(); };
+      im.decoding = z.decoding = "async";
+      im.onload = z.onload = one;
       im.onerror = load;
       im.src = src(i);
+      if (gl) z.src = src(i, "film-depth");
     };
     load();
     const more = setTimeout(() => { for (let k = 0; k < 5; k++) load(); }, 300);
@@ -86,37 +90,49 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
       const s = Math.max(W / 16, (H * (0.52 + 0.48 * grow(f))) / 9), w = 16 * s, h = 9 * s;
       return { w, h, x: clamp(W / 2 - focus(f) * w, W - w, 0), y: H - h };
     };
-    /** Draw stored frame i as the camera at f would see it: same picture, scaled about the vanishing point. */
+    // ---- with WebGL: pictures are decoded off the main thread, a few at a time, around where the camera is
+    const busy = new Set<number>(), ready: { i: number; pic: ImageBitmap; dep: ImageBitmap }[] = [];
+    const fetchNear = (f: number) => {
+      if (busy.size > 3) return;
+      const want = order.filter((i) => img[i] && !gl!.has(i) && !busy.has(i) && (i % 24 === 0 || Math.abs(i - f) < 6))
+        .sort((a, b) => Math.abs(a - f) - Math.abs(b - f)).slice(0, 4 - busy.size);
+      for (const i of want) {
+        busy.add(i);
+        Promise.all([createImageBitmap(img[i]!), createImageBitmap(dep[i]!)])
+          .then(([pic, dep]) => ready.push({ i, pic, dep })).catch(() => busy.delete(i));
+      }
+    };
+    const paint = (f: number) => {
+      const on = order.filter((i) => gl!.has(i));
+      if (!on.length) return false;
+      const j = Math.min(...on.filter((i) => i >= f), Infinity), i = Math.max(...on.filter((i) => i <= f), -Infinity);
+      // Depth only bridges a short gap. While the pictures in between are still loading, a wider one stands in
+      // as a flat plane, and with none ahead the camera waits where it is.
+      const ahead = Number.isFinite(j), hi = ahead ? j : i, lo = Number.isFinite(i) ? i : j, pos = ahead ? f : i, r = cover(pos);
+      return gl!.draw(pos, lo, hi, r, W, H, r.y > 0.5, ahead && hi - lo > 8);
+    };
+
+    // ---- without WebGL: one stored picture at a time, scaled about the vanishing point
     const put = (i: number, f: number, alpha: number) => {
       const im = img[i];
-      if (!im) return;
-      const k = film.dist[i] / at(f, film.dist), r = cover(f), cx = r.x + r.w / 2, hz = r.y + r.h * at(f, film.horizon);
+      if (!im || !ctx) return;
+      const D = at(f, film.dist), k = film.dist[i] / D, r = cover(f), cx = r.x + r.w / 2;
+      const hz = r.y + r.h * at(f, film.horizon) + (r.w * 35 / 36) * (at(f, film.height) - film.height[i]) / D;
       ctx.globalAlpha = alpha;
       ctx.drawImage(im, cx - (r.w * k) / 2, hz - r.h * k * film.horizon[i], r.w * k, r.h * k);
     };
-    const draw = (f: number) => {
+    const drawFlat = (f: number) => {
+      if (!ctx) return;
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#FF0005";
       ctx.fillRect(0, 0, W, H);
-      const i = Math.min(last, Math.ceil(f)), j = Math.floor(f);
-      if (img[i]) { put(i, f, 1); if (j !== i && img[j]) put(j, f, i - f); }
-      else {
-        let k = i;
-        while (k <= last && !img[k]) k++;
-        if (k > last) k = near(j);
-        if (k < 0) return;
-        put(k, f, 1);
-      }
+      let k = Math.ceil(f);
+      while (k <= last && !img[k]) k++;
+      if (k > last) k = near(Math.floor(f));
+      if (k >= 0) put(k, f, 1);
       ctx.globalAlpha = 1;
-      const top = cover(f);
-      if (top.y > 0.5) { // melt the top edge of the smaller picture into the red
-        const g = ctx.createLinearGradient(0, top.y, 0, top.y + top.h * 0.25);
-        g.addColorStop(0, "rgba(255,0,5,1)");
-        g.addColorStop(1, "rgba(255,0,5,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, top.y - 1, W, top.h * 0.25 + 1);
-      }
     };
+    const draw = (f: number) => (gl ? paint(f) : (drawFlat(f), true));
 
     const drawMarks = (f: number, t: number) => {
       const fade = clamp(1 - (f - 1) / 6);
@@ -183,32 +199,41 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
     };
 
     const size = () => {
-      W = innerWidth; H = innerHeight; d = Math.min(devicePixelRatio || 1, 1.5);
-      W = track.current!.clientWidth;
-      for (const x of [c, m]) { x.width = W * d; x.height = H * d; }
-      ctx.setTransform(d, 0, 0, d, 0, 0);
+      // the box, not the window: on phones the window grows and shrinks with the address bar while you scroll
+      const box = c.parentElement!.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 1.5);
+      if (Math.abs(box.width - W) < 1 && Math.abs(box.height - H) < 1 && dpr === d) return;
+      W = box.width; H = box.height; d = dpr;
+      for (const x of [c, m]) { x.width = Math.round(W * d); x.height = Math.round(H * d); }
+      gl?.size();
+      if (ctx) { ctx.setTransform(d, 0, 0, d, 0, 0); ctx.imageSmoothingQuality = "high"; }
       mx.setTransform(d, 0, 0, d, 0, 0);
       mx.font = `700 ${clamp(W * 0.0088, 10, 13)}px "JetBrains Mono Variable", monospace`;
       mx.textAlign = "center";
       mx.textBaseline = "middle";
-      ctx.imageSmoothingQuality = "high";
       drawn = -1; lastMark = "";
     };
     size();
-    document.fonts?.load('700 12px "JetBrains Mono Variable"').then(size);
+    document.fonts?.load('700 12px "JetBrains Mono Variable"').then(() => { lastMark = ""; });
     addEventListener("resize", size);
 
+    let before = 0;
     const tick = (time: number) => {
       raf = requestAnimationFrame(tick);
       const r = track.current!.getBoundingClientRect();
       if (r.bottom < 0) return;
       const run = r.height - H, hold = H * 0.7; // the last picture stays a little before the page moves on
       const want = clamp(-r.top / (run - hold)) * last;
-      now = calm ? want : now + (want - now) * 0.14;
+      const dt = Math.min(50, time - before);
+      before = time;
+      now = calm ? want : now + (want - now) * (1 - Math.exp(-dt / 110)); // the same glide on 60 and 120 Hz screens
       if (Math.abs(want - now) < 0.01) now = want;
       if (started && !t0) t0 = time;
-      if (Math.abs(now - drawn) > 0.002) {
-        draw(now);
+      if (gl) {
+        const next = ready.shift(); // at most one upload per screen refresh
+        if (next) { gl.put(next.i, next.pic, next.dep); next.pic.close(); next.dep.close(); busy.delete(next.i); drawn = -1; }
+        fetchNear(now);
+      }
+      if (Math.abs(now - drawn) > 0.0005 && draw(now)) {
         drawn = now;
         c.dataset.frame = now.toFixed(2);
         setChapter(clamp(Math.floor(now / 24 + 0.5), 0, 5));

@@ -1,6 +1,6 @@
 # Method and limitations
 
-**Question.** The same task, asked in English and in Bahasa Indonesia, to the same agent. What does the second language cost in tokens, waiting time, failed tool calls and wrong answers? And are the numbers Sentry shows the numbers the provider sent?
+**Question.** The same task, asked in English and in Indonesian, to the same agent. What does the second language cost in tokens, waiting time, failed tool calls and wrong answers? And are the numbers Sentry shows the numbers the provider sent?
 
 **Tasks.** 30 pairs in `tasks/tasks.jsonl`: 8 on documents, 10 on fees, 7 on schedules, 5 multi-turn (3 to 4 turns). Answer keys are computed by code from canonical values. Answers are checked by code. No model grades anything.
 

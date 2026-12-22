@@ -17,8 +17,10 @@ export type Shown = {
   model_latency_s: number; tool_calls: number; tool_failures: number; misreads: number; correct: boolean;
   est_cost_usd: number; tools: { tool: string | null; ok: boolean }[];
 };
-export type QuietSide = { question: string[]; call: { tool: string; args: Record<string, unknown> }[]; result: Record<string, unknown> | null; conversation_id: string };
+export type Step = { kind: "model" | "tool"; name?: string; ok?: boolean; ms: number; tokens?: number };
+export type QuietSide = { steps: Step[]; question: string[]; call: { tool: string; args: Record<string, unknown> }[]; result: Record<string, unknown> | null; conversation_id: string };
 export type Version = {
+  grid?: [string, string, boolean, boolean][];
   quiet_mistake?: { task_id: string; model: string; models: string[]; wrong_fields: string[]; en: QuietSide; id: QuietSide } | null;
   overall: Compare; by_model: Record<string, Compare | null>; by_category: Record<string, Compare | null>;
   tools: Record<string, Record<string, { calls: number; failed: number }>>;
@@ -39,10 +41,12 @@ export const summary = summaryJson as unknown as Summary;
 const extra = import.meta.glob("../../results/verify.json", { eager: true, import: "default" }) as Record<string, Verify>;
 export const verify: Verify | null = Object.values(extra)[0] ?? null;
 const shots = import.meta.glob("../../results/screens/*.{png,jpg,webp}", { eager: true, import: "default", query: "?url" }) as Record<string, string>;
-const notes = import.meta.glob("../../results/screens/captions.json", { eager: true, import: "default" }) as Record<string, Record<string, string>>;
-export const screens = Object.entries(shots).sort().map(([p, url]) => {
-  const name = p.split("/").pop()!;
-  return { name, url, caption: Object.values(notes)[0]?.[name] ?? "" };
+type Shot = { caption: string; size: [number, number]; focus: [number, number, number, number]; span: number };
+const notes = import.meta.glob("../../results/screens/captions.json", { eager: true, import: "default" }) as Record<string, Record<string, Shot>>;
+/** In the order of captions.json. "focus" is the part the thumbnail shows (x, y, width, height); a click opens the whole screenshot. */
+export const screens = Object.entries(Object.values(notes)[0] ?? {}).flatMap(([name, n]) => {
+  const url = Object.entries(shots).find(([p]) => p.endsWith(`/${name}`))?.[1];
+  return url ? [{ name, url, ...n }] : [];
 });
 const prompts = import.meta.glob("../../agent/prompts/*.md", { eager: true, import: "default", query: "?raw" }) as Record<string, string>;
 export const prompt = (v: string) => Object.entries(prompts).find(([p]) => p.endsWith(`/${v}.md`))?.[1] ?? null;
