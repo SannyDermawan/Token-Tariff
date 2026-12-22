@@ -1,0 +1,20 @@
+{
+  "_notice": "FICTIONAL DATA. Not official requirements. Services, documents and fees are invented for a benchmark and do not describe any real government office.",
+  "currency": "IDR",
+  "services": {
+    "passport_new":        {"name_en": "New passport", "name_id": "Paspor baru", "documents": ["id_card", "family_card", "birth_certificate"], "base_fee": 425000, "express_fee": 600000},
+    "passport_renewal":    {"name_en": "Passport renewal", "name_id": "Perpanjangan paspor", "documents": ["id_card", "old_passport"], "base_fee": 375000, "express_fee": 600000},
+    "passport_lost":       {"name_en": "Lost passport replacement", "name_id": "Penggantian paspor hilang", "documents": ["id_card", "family_card", "police_report"], "base_fee": 375000, "express_fee": 600000, "penalty_fee": 500000},
+    "driving_license_new": {"name_en": "New driving license", "name_id": "SIM baru", "documents": ["id_card", "health_certificate", "photo"], "base_fee": 145000, "express_fee": 90000},
+    "driving_license_renewal": {"name_en": "Driving license renewal", "name_id": "Perpanjangan SIM", "documents": ["id_card", "old_license", "health_certificate"], "base_fee": 95000, "express_fee": 90000},
+    "id_card_new":         {"name_en": "New electronic ID card", "name_id": "KTP-el baru", "documents": ["family_card", "birth_certificate"], "base_fee": 0, "express_fee": 50000},
+    "id_card_lost":        {"name_en": "Lost ID card replacement", "name_id": "Penggantian KTP-el hilang", "documents": ["family_card", "police_report"], "base_fee": 25000, "express_fee": 50000},
+    "family_card_update":  {"name_en": "Family card update", "name_id": "Perubahan Kartu Keluarga", "documents": ["old_family_card", "marriage_certificate"], "base_fee": 15000, "express_fee": 40000},
+    "birth_certificate":   {"name_en": "Birth certificate", "name_id": "Akta kelahiran", "documents": ["family_card", "hospital_letter", "parents_id_cards"], "base_fee": 30000, "express_fee": 45000},
+    "marriage_certificate_copy": {"name_en": "Certified marriage certificate copy", "name_id": "Kutipan akta nikah", "documents": ["id_card", "marriage_certificate"], "base_fee": 20000, "express_fee": 35000},
+    "health_insurance_registration": {"name_en": "Health insurance registration", "name_id": "Pendaftaran BPJS Kesehatan", "documents": ["id_card", "family_card", "bank_book"], "base_fee": 0, "express_fee": 0, "rate_on_declared_value": 0.01},
+    "business_permit":     {"name_en": "Small business permit", "name_id": "Izin usaha mikro", "documents": ["id_card", "tax_number", "business_photo"], "base_fee": 50000, "express_fee": 150000, "rate_on_declared_value": 0.002},
+    "vehicle_tax":         {"name_en": "Annual vehicle tax", "name_id": "Pajak kendaraan tahunan", "documents": ["id_card", "vehicle_registration"], "base_fee": 35000, "express_fee": 0, "rate_on_declared_value": 0.015},
+    "police_record":       {"name_en": "Police clearance certificate", "name_id": "SKCK", "documents": ["id_card", "family_card", "photo"], "base_fee": 40000, "express_fee": 60000}
+  }
+}

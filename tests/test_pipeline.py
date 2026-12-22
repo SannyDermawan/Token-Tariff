@@ -1,0 +1,150 @@
+"""End to end on a scripted fake provider: agent, Sentry spans, raw probe, verify, summary."""
+import json
+
+import pytest
+
+from agent.loket import Quota, run_conversation
+from agent.tracing import Probe, make_client
+from harness import probe as probe_mod
+from harness import run_matrix, summarize, verify
+from harness.run_matrix import read_jsonl, seconds
+from tasks.build_tasks import load
+from tests.fake_groq import USAGE, Fake
+
+MODEL = "openai/gpt-oss-20b"
+
+
+def scripted(messages):
+    """Passes the user's own words to the tool, then reports what the tool said."""
+    last = messages[-1]
+    if last["role"] == "user":
+        cash = "Rp500.000" if "Biaya" in last["content"] else "Rp500,000"
+        return "tool", "calc_fee", {"service": "passport_renewal", "options": {"cash": cash}}
+    out = json.loads(last["content"])
+    return "text", "Done.\nRESULT " + json.dumps({k: out.get(k) for k in ("total_idr", "change_idr")})
+
+
+@pytest.fixture
+def fake():
+    f = Fake(scripted)
+    yield f
+    f.close()
+
+
+def run(fake, tmp_path, lang="en", **kw):
+    p = Probe(tmp_path / "raw_usage.jsonl")
+    t = next(t for t in load() if t["id"] == "f01")
+    return run_conversation(make_client(p, fake.url, "k"), p, model=MODEL, version="v1", lang=lang, task_id="f01",
+                            turns=t["en" if lang == "en" else "id_text"], **kw)
+
+
+def test_spans_reach_sentry_with_everything_the_prd_asks_for(sentry, fake, tmp_path):
+    r = run(fake, tmp_path, "id")
+    spans = sentry.spans()
+    ops = [s["span.op"] for s in spans]
+    assert ops.count("gen_ai.chat") == 2 and ops.count("gen_ai.execute_tool") == 1 and ops.count("gen_ai.invoke_agent") == 1
+    assert {s["trace"] for s in spans} == {r["trace_id"]}
+    for s in spans:
+        assert (s["lang"], s["model"], s["prompt_version"], s["task_id"]) == ("id", MODEL, "v1", "f01")
+        assert s["user.id"] == "id-speaker"
+        if s["span.op"].startswith("gen_ai."):
+            assert s["gen_ai.conversation.id"] == r["conversation_id"]
+    chat = next(s for s in spans if s["span.op"] == "gen_ai.chat")
+    assert chat["gen_ai.usage.input_tokens"] == USAGE["prompt_tokens"]
+    assert chat["gen_ai.usage.output_tokens"] == USAGE["completion_tokens"]
+    assert chat["gen_ai.response.model"] == MODEL
+
+
+def test_failed_tool_is_an_error_span(sentry, tmp_path):
+    def script(m):
+        return ("tool", "calc_fee", {"service": "passport_renewal", "options": {"cash": "500rb"}}) \
+            if m[-1]["role"] == "user" else ("text", "sorry")
+    f = Fake(script)
+    r = run(f, tmp_path, "id")
+    f.close()
+    assert r["tool_failures"] == 1
+    tool = next(s for s in sentry.spans() if s["span.op"] == "gen_ai.execute_tool")
+    assert tool["status"] == "error" and "500rb" in tool["error.message"]
+
+
+def test_raw_probe_is_independent_and_matches(sentry, fake, tmp_path):
+    run(fake, tmp_path)
+    raw = read_jsonl(tmp_path / "raw_usage.jsonl")
+    assert len(raw) == 2 and raw[0]["usage"] == USAGE and raw[0]["tool_calls"] == ["calc_fee"]
+    v = verify.compare(raw, sentry.spans())
+    assert v["exact"] == v["calls"] == 2 and not v["differences"]
+
+
+def test_verify_reports_differences(sentry, fake, tmp_path):
+    run(fake, tmp_path)
+    raw, spans = read_jsonl(tmp_path / "raw_usage.jsonl"), sentry.spans()
+    for s in spans:
+        if s["id"] == raw[0]["span_id"]:
+            s["gen_ai.usage.output_tokens"] = 1
+    v = verify.compare(raw, [s for s in spans if s["id"] != raw[1]["span_id"]])
+    assert v["exact"] == 0 and v["found"] == 1
+    assert {d["field"] for d in v["differences"]} == {"gen_ai.usage.output_tokens", "span"}
+
+
+def test_daily_quota_stops_and_minute_limit_waits(sentry, tmp_path, monkeypatch):
+    monkeypatch.setattr("agent.loket.time.sleep", lambda s: None)
+    n = {"i": 0}
+
+    def script(m):
+        n["i"] += 1
+        if n["i"] == 1:
+            return "status", 429, {"retry-after": "3"}, {"error": {"message": "slow down", "code": "rate_limit_exceeded"}}
+        return scripted(m)
+    f = Fake(script)
+    r = run(f, tmp_path)
+    assert r["rate_limited"] == 1 and r["model_calls"] == 2
+    f.script = lambda m: ("status", 429, {"retry-after": "4000"}, {"error": {"message": "day", "code": "x"}})
+    with pytest.raises(Quota):
+        run(f, tmp_path)
+    f.close()
+
+
+def test_matrix_resumes_and_summary_counts(sentry, fake, tmp_path, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"versions": ["v1"], "models": [MODEL], "repeats": 1}))
+    monkeypatch.setattr(run_matrix, "init_sentry", lambda: True)
+    monkeypatch.setattr(run_matrix, "load", lambda: [t for t in load() if t["id"] in ("f01", "f04")])
+    args = ["--plan", str(plan), "--results", str(tmp_path), "--base-url", fake.url, "--rpm", "100000"]
+    run_matrix.main(args + ["--limit", "1"])
+    assert len(read_jsonl(tmp_path / "runs.jsonl")) == 1
+    run_matrix.main(args)
+    run_matrix.main(args)
+    runs = read_jsonl(tmp_path / "runs.jsonl")
+    assert len(runs) == 4
+    s = summarize.summarize(runs, json.loads(plan.read_text()), load())
+    assert s["status"] == "partial" and s["runs_done"] == 4 and s["runs_planned"] == 60
+    c = s["versions"]["v1"]["overall"]
+    assert c["pairs"] == 2 and c["en"]["runs"] == c["id"]["runs"] == 2
+    f01 = {r["lang"]: r for r in runs if r["task_id"] == "f01"}
+    assert f01["en"]["correct"] and not f01["id"]["correct"]  # Rp500.000 was read as 500, with no tool error
+    assert f01["id"]["tool_failures"] == 0 and f01["id"]["misreads"][0]["read_as"] == 500
+    assert c["id"]["runs_with_misread"] == 1
+
+
+def test_probe_modes(sentry, fake, tmp_path, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    monkeypatch.setattr(probe_mod, "init_sentry", lambda: True)
+    probe_mod.main(["--n", "1", "--results", str(tmp_path), "--base-url", fake.url, "--rpm", "100000"])
+    raw = read_jsonl(tmp_path / "raw_usage.jsonl")
+    assert [r["probe_mode"] for r in raw] == list(probe_mod.MODES)
+    assert all(r["usage"]["total_tokens"] == USAGE["total_tokens"] for r in raw)
+    v = verify.compare(raw, sentry.spans())
+    print(json.dumps({k: (g["exact"], g["fields"]) for k, g in v["groups"].items()}, indent=1))
+    assert v["groups"]["plain"]["exact"] == 1 and v["groups"]["stream_include_usage"]["exact"] == 1
+
+
+def test_empty_summary_has_no_numbers():
+    s = summarize.summarize([], {"versions": ["v1"], "models": [MODEL], "repeats": 1}, load())
+    assert s["status"] == "empty" and s["versions"] == {} and s["runs_done"] == 0
+
+
+def test_helpers():
+    assert seconds("2m59.56s") == pytest.approx(179.56) and seconds("120ms") == pytest.approx(0.12) and seconds("7.66s") == 7.66
+    assert verify.parse_dsn("https://k@o12.ingest.us.sentry.io/34") == ("us.sentry.io", "12", "34")
+    assert verify.parse_dsn("https://k@o12.ingest.sentry.io/34") == ("sentry.io", "12", "34")

@@ -1,0 +1,38 @@
+{
+ "generated_at": "2026-12-22T02:33:25Z",
+ "status": "empty",
+ "runs_done": 0,
+ "runs_planned": 180,
+ "tasks": 30,
+ "plan": {
+  "versions": [
+   "v1"
+  ],
+  "models": [
+   "openai/gpt-oss-120b",
+   "openai/gpt-oss-20b",
+   "qwen/qwen3.8-27b"
+  ],
+  "repeats": 1
+ },
+ "prices": {
+  "source": "https://console.groq.com/docs/models",
+  "read_on": "2026-12-22",
+  "note": "Public Groq prices in USD per 1M tokens. The benchmark itself runs on the free plan, so every cost figure is an estimate, not a bill.",
+  "models": {
+   "openai/gpt-oss-120b": {
+    "input": 0.33,
+    "output": 0.71
+   },
+   "openai/gpt-oss-20b": {
+    "input": 0.17,
+    "output": 0.36
+   },
+   "qwen/qwen3.8-27b": {
+    "input": 0.8,
+    "output": 4.0
+   }
+  }
+ },
+ "versions": {}
+}
