@@ -132,6 +132,13 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
         const raw = r.x + b.u * r.w;
         return { ...b, s, seen: raw > -s * 0.2 && raw < W + s * 0.2, x: clamp(r.x + b.u * r.w, pad + s / 2, W - pad - s / 2), y: r.y + b.v * r.h };
       });
+      if (W < H) { // on a phone, keep only boxes that do not cover each other, the answers first
+        const kept: typeof pos = [];
+        for (const b of [8, 5, 3, 7, 6, 4, 2, 0, 1].map((i) => pos[i])) {
+          b.seen &&= kept.every((k) => Math.max(Math.abs(k.x - b.x), Math.abs(k.y - b.y)) > (k.s + b.s) / 2 + 4);
+          if (b.seen) kept.push(b);
+        }
+      }
       const shown = (i: number) => (!pos[i].seen ? 0 : calm ? 1 : clamp((t - i * 60) / 260));
       mx.strokeStyle = "rgba(255,255,255,.75)";
       mx.lineWidth = 1.2;
