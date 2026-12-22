@@ -16,11 +16,11 @@ function Reveal() {
   return (
     <>
       <small>BAHASA TAX</small>
-      <strong>{signed(tariff.tokens_pct)}</strong>
-      <p>tokens for the same question in Bahasa Indonesia</p>
+      <strong>{times(en.wrong, id.wrong)}</strong>
+      <p>wrong answers: {id.wrong} of {id.runs} in Bahasa, {en.wrong} of {en.runs} in English</p>
       <hr />
-      <strong className="second">{times(en.tool_failures, id.tool_failures)}</strong>
-      <p>failed tool calls, Bahasa against English</p>
+      <strong className="second">{signed(tariff.tokens_pct)}</strong>
+      <p>tokens for the same question in Bahasa</p>
       {summary.status === "partial" && <em>preliminary, {v1.overall.pairs} pairs so far</em>}
     </>
   );

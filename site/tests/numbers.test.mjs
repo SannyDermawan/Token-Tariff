@@ -29,6 +29,7 @@ test("results section matches summary.json", () => {
     assert.ok(text.includes(`${c[l].tool_failures} / ${c[l].tool_calls}`), `tool failures ${l}`);
     assert.ok(text.includes(`$${c[l].est_cost_usd_per_1000_runs.toFixed(2)}`), `cost ${l}`);
   }
+  for (const l of ["en", "id"]) assert.ok(text.includes(`${v1.overall[l].silent_wrong} of ${v1.overall[l].wrong}`), `silent ${l}`);
   assert.equal(text.includes("Preliminary"), summary.status === "partial");
 });
 

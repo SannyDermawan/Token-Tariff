@@ -5,12 +5,12 @@ export type Side = {
   runs: number; tokens: number; tokens_per_run: number; output_tokens_per_run: number; model_calls: number;
   median_model_latency_s: number; mean_model_latency_s: number; tool_calls: number; tool_failures: number;
   tool_failure_rate: number | null; retries: number; misread_calls: number; runs_with_misread: number; correct: number;
-  wrong: number; wrong_rate: number; est_cost_usd_per_1000_runs: number;
+  wrong: number; wrong_rate: number; silent_wrong: number; wrong_language_replies: number; est_cost_usd_per_1000_runs: number;
 };
 export type Compare = {
   pairs: number; en: Side; id: Side;
   tariff: { tokens_pct: number | null; tokens_pct_ci95: number[] | null; output_tokens_pct: number | null;
-    latency_pct: number | null; cost_pct: number | null };
+    latency_pct: number | null; cost_pct: number | null; only_en_wrong: number; only_id_wrong: number; sign_test_p: number | null };
 };
 export type Shown = {
   question: string[]; tokens: number; input_tokens: number; output_tokens: number; model_calls: number;

@@ -42,12 +42,12 @@ function Results() {
     <Section id="results" tone="red" title={<>The <em>bill</em></>}
       intro={<>{pairs} task pairs, before any fix. Same agent, same tools, same answer key.{partial && <> Preliminary: {summary.runs_done} of {summary.runs_planned} conversations have run.</>}</>}>
       <div className="bigs">
+        <Big label="Wrong answers" delta={times(en.wrong, id.wrong)} en={`${en.wrong} of ${en.runs}`} id={`${id.wrong} of ${id.runs}`}
+          note={`Checked by code. In ${tariff.only_id_wrong} pairs only the Bahasa side was wrong, in ${tariff.only_en_wrong} only the English side.`} />
+        <Big label="Wrong with no error" delta={times(en.silent_wrong, id.silent_wrong)} en={`${en.silent_wrong} of ${en.wrong}`} id={`${id.silent_wrong} of ${id.wrong}`}
+          note="Wrong answers where every model call and every tool call reported success." />
         <Big label="Tokens per conversation" delta={signed(tariff.tokens_pct)} en={n0(en.tokens_per_run)} id={n0(id.tokens_per_run)}
           note={ci ? `95% of resampled task sets fall between ${signed(ci[0])} and ${signed(ci[1])}.` : "Too few pairs for an interval yet."} />
-        <Big label="Failed tool calls" delta={times(en.tool_failures, id.tool_failures)} en={`${en.tool_failures} of ${en.tool_calls}`} id={`${id.tool_failures} of ${id.tool_calls}`}
-          note={`${id.misread_calls} more Bahasa calls succeeded on a misread value, against ${en.misread_calls} in English.`} />
-        <Big label="Wrong answers" delta={times(en.wrong, id.wrong)} en={`${en.wrong} of ${en.runs}`} id={`${id.wrong} of ${id.runs}`}
-          note="Checked by code against a fixed answer key." />
       </div>
       <div className="scroller"><table>
         <thead><tr><th>Model</th><th>Language</th><th>Runs</th><th>Tokens / run</th><th>Median model time</th><th>Tool calls failed</th><th>Retries</th><th>Wrong</th><th>Est. cost / 1,000 runs</th></tr></thead>
