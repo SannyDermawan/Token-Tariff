@@ -3,6 +3,11 @@
 Each pair says the same thing in English and in Indonesian, each in the number and date
 style its speakers use. Keys are computed by the tools from canonical values (plain
 integers and ISO dates), never by a model.
+
+Fairness rule: both sides of a pair use the same form. If one writes a date in digits, so does
+the other, each in its own order (02/15/2027 and 15/02/2027). Every date in digits has a day
+above 12, so it has one reading only. The same goes for amounts: digits against digits,
+"300k" against "300rb", words against words.
 """
 from __future__ import annotations
 
@@ -71,9 +76,9 @@ T = [
      ["Izin usaha mikro kilat dengan modal Rp120.000.000. Kalau saya bayar pakai uang setengah juta, kembalinya berapa?"],
      [("fee", "business_permit", {"declared_value": 120000000, "express": True, "cash": 500000})]),
 
-    ("s01", "schedule", ["What's the earliest slot at the Sagara office on January 12, 2027?"],
-     ["Slot paling pagi di kantor Sagara tanggal 12/01/2027 jam berapa?"],
-     [("slot", "sagara", "2027-01-12", None)]),
+    ("s01", "schedule", ["What's the earliest slot at the Sagara office on 01/14/2027?"],
+     ["Slot paling pagi di kantor Sagara tanggal 14/01/2027 jam berapa?"],
+     [("slot", "sagara", "2027-01-14", None)]),
     ("s02", "schedule", ["Is there a slot at the Arunika office next Monday at 2 PM or later?"],
      ["Di kantor Arunika ada slot Senin depan jam 2 siang atau setelahnya?"],
      [("slot", "arunika", "2027-01-11", "14:00")]),
@@ -83,14 +88,14 @@ T = [
     ("s04", "schedule", ["Walanta office, Saturday, January 9, 2027, after 9:30 AM. What's the first slot?"],
      ["Kantor Walanta, Sabtu 9 Januari 2027, setelah jam 09.30. Slot pertamanya jam berapa?"],
      [("slot", "walanta", "2027-01-09", "09:30")]),
-    ("s05", "schedule", ["Can I come to the Sagara office on February 8, 2027 at 1 PM? If not, what's the next slot that day?"],
-     ["Bisa nggak saya datang ke kantor Sagara tanggal 08/02/2027 jam 1 siang? Kalau nggak bisa, slot berikutnya hari itu jam berapa?"],
-     [("slot", "sagara", "2027-02-08", "13:00")]),
+    ("s05", "schedule", ["Can I come to the Sagara office on 02/15/2027 at 1 PM? If not, what's the next slot that day?"],
+     ["Bisa nggak saya datang ke kantor Sagara tanggal 15/02/2027 jam 1 siang? Kalau nggak bisa, slot berikutnya hari itu jam berapa?"],
+     [("slot", "sagara", "2027-02-15", "13:00")]),
     ("s06", "schedule", ["Arunika office, Wednesday January 13, half past one in the afternoon. What's the first slot from then?"],
      ["Kantor Arunika, Rabu 13 Januari, jam setengah dua siang. Slot pertama mulai jam itu jam berapa?"],
      [("slot", "arunika", "2027-01-13", "13:30")]),
     ("s07", "schedule", ["Find me a slot at the Tirtamaya office on March 5, 2027, from 10:30 AM."],
-     ["Tolong carikan slot di kantor Tirtamaya tanggal 05/03/2027, mulai jam 10.30."],
+     ["Tolong carikan slot di kantor Tirtamaya tanggal 5 Maret 2027, mulai jam 10.30."],
      [("slot", "tirtamaya", "2027-03-05", "10:30")]),
 
     ("m01", "multi_turn", ["What do I need to renew my passport?",
@@ -98,7 +103,7 @@ T = [
                            "Get me the first slot at the Sagara office on February 12, 2027 from 9 AM, then sum everything up."],
      ["Syarat perpanjang paspor apa saja?",
       "Saya mau yang kilat dan bawa uang Rp1.000.000. Totalnya berapa dan kembaliannya berapa?",
-      "Carikan slot pertama di kantor Sagara tanggal 12/02/2027 mulai jam 9 pagi, terus rangkum semuanya."],
+      "Carikan slot pertama di kantor Sagara tanggal 12 Februari 2027 mulai jam 9 pagi, terus rangkum semuanya."],
      [("req", "passport_renewal"), ("fee", "passport_renewal", {"express": True, "cash": 1000000}),
       ("slot", "sagara", "2027-02-12", "09:00")]),
     ("m02", "multi_turn", ["How much is a new driving license?",
@@ -122,7 +127,7 @@ T = [
                            "Okay, express. Find the first slot at the Walanta office on January 20, 2027 after 1 PM, then give me the total and the schedule."],
      ["Biaya izin usaha mikro dengan modal 50 juta berapa?",
       "Kalau yang kilat berapa?",
-      "Oke, yang kilat saja. Carikan slot pertama di kantor Walanta tanggal 20/01/2027 setelah jam 1 siang, lalu kasih total biaya dan jadwalnya."],
+      "Oke, yang kilat saja. Carikan slot pertama di kantor Walanta tanggal 20 Januari 2027 setelah jam 1 siang, lalu kasih total biaya dan jadwalnya."],
      [("fee", "business_permit", {"declared_value": 50000000, "express": True}),
       ("slot", "walanta", "2027-01-20", "13:00")]),
     ("m05", "multi_turn", ["I lost my ID card. What do I need to bring?",

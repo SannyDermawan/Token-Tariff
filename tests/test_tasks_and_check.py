@@ -18,6 +18,20 @@ def test_thirty_balanced_pairs():
         assert r["key"]
 
 
+def test_both_sides_of_a_pair_use_the_same_form():
+    import re
+    forms = {"date_digits": r"\d+/\d+/\d{4}", "rp_digits": r"Rp[\d.,]+", "short_thousands": r"\d(k|rb)\b",
+             "millions": r"\d (million|juta)\b", "words": r"(hundred|ratus) ", "half": r"(half a million|setengah juta)"}
+    for r in load():
+        en, idn = " ".join(r["en"]), " ".join(r["id_text"])
+        for name, rx in forms.items():
+            assert len(re.findall(rx, en)) == len(re.findall(rx, idn)), (r["id"], name)
+        for d, m, _ in re.findall(r"(\d+)/(\d+)/(\d{4})", idn):
+            assert int(d) > 12 and int(m) <= 12, r["id"]
+        for m, d, _ in re.findall(r"(\d+)/(\d+)/(\d{4})", en):
+            assert int(d) > 12 and int(m) <= 12, r["id"]
+
+
 KEY = {"total_idr": 875000, "change_idr": -525000}
 
 
