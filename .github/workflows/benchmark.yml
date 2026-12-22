@@ -8,7 +8,7 @@ on:
       what:
         description: What to run
         type: choice
-        options: [matrix, smoke, probe, verify]
+        options: [matrix, smoke, probe, verify, keys]
         default: matrix
   schedule:
     - cron: "17 */2 * * *"
@@ -32,7 +32,8 @@ jobs:
         id: gate
         run: |
           ok=true
-          for n in GROQ_API_KEY SENTRY_DSN; do
+          need="GROQ_API_KEY SENTRY_DSN"; if [ "$WHAT" = keys ]; then need="GROQ_API_KEY"; fi
+          for n in $need; do
             if [ -z "${!n}" ]; then echo "::notice::$n is not set yet, nothing to run"; ok=false; fi
           done
           if [ -z "$SENTRY_AUTH_TOKEN" ]; then echo "::notice::SENTRY_AUTH_TOKEN is not set, verification will be skipped"; fi
@@ -52,10 +53,11 @@ jobs:
             matrix) python -m harness.run_matrix --max-minutes 40 ;;
             smoke)  python -m harness.run_matrix --max-minutes 10 --limit 2 ;;
             probe)  python -m harness.probe ;;
+            keys)   python -m harness.keys ;;
             verify) echo "verification only" ;;
           esac
       - name: Summarize and verify
-        if: always() && steps.gate.outputs.ok == 'true'
+        if: always() && steps.gate.outputs.ok == 'true' && env.WHAT != 'keys'
         run: |
           python -m harness.summarize && python -m harness.readme
           if [ -n "$SENTRY_AUTH_TOKEN" ] && [ -f results/raw_usage.jsonl ]; then
@@ -63,7 +65,7 @@ jobs:
             python -m harness.verify || echo "::warning::verification failed, results are kept"
           fi
       - name: Save results
-        if: always() && steps.gate.outputs.ok == 'true'
+        if: always() && steps.gate.outputs.ok == 'true' && env.WHAT != 'keys'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
