@@ -1,0 +1,4 @@
+{"id": "9bfe8f0863eceb48", "trace": "d6567de33afc45568d75fa8671bb905e", "gen_ai.tool.name": "get_requirements", "span.status": "ok", "timestamp": "2026-12-22T03:56:39+00:00", "project.name": "token-tariff"}
+{"id": "bbd3010b6fc24164", "trace": "ce76ce16ff5047aa9b83d6ed7b5b1aa3", "gen_ai.tool.name": "get_requirements", "span.status": "ok", "timestamp": "2026-12-22T03:56:39+00:00", "project.name": "token-tariff"}
+{"id": "8a66bf2297bcc211", "trace": "c1106ba475a64e4bb47cdac425d37308", "gen_ai.tool.name": "get_requirements", "span.status": "ok", "timestamp": "2026-12-22T03:56:27+00:00", "project.name": "token-tariff"}
+{"id": "965069ebbc873b74", "trace": "fdd94d9a128341ff81e2ec09f6b2017a", "gen_ai.tool.name": "get_requirements", "span.status": "ok", "timestamp": "2026-12-22T03:56:27+00:00", "project.name": "token-tariff"}
