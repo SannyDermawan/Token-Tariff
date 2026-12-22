@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -76,6 +77,12 @@ _KEEP_HEADERS = ("x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
                  "retry-after")
 
 
+def _error(e) -> dict:
+    if not isinstance(e, dict):
+        return {"error": None}
+    return {"error": e.get("code"), "error_message": re.sub(r"org_\w+", "org_…", str(e.get("message")))[:400]}
+
+
 def _usage_from_body(text: str, streaming: bool) -> dict:
     if not streaming:
         try:
@@ -85,7 +92,7 @@ def _usage_from_body(text: str, streaming: bool) -> dict:
         msg = ((body.get("choices") or [{}])[0].get("message") or {})
         return {"id": body.get("id"), "model": body.get("model"), "usage": body.get("usage"),
                 "tool_calls": [c["function"]["name"] for c in msg.get("tool_calls") or []],
-                "error": (body.get("error") or {}).get("code") if isinstance(body.get("error"), dict) else None}
+                **_error(body.get("error"))}
     out = {"id": None, "model": None, "usage": None, "usage_location": None, "tool_calls": []}
     for line in text.splitlines():
         if not line.startswith("data: ") or line == "data: [DONE]":

@@ -56,7 +56,9 @@ def _call(client, model, messages, tools, stats, before_call):
         except openai.RateLimitError as e:
             ra = float(e.response.headers.get("retry-after") or 0) or None
             stats["rate_limited"] += 1
-            if ra is None or ra > SHORT_WAIT_S or stats["rate_limited"] > 8:
+            if ra is None and e.response.headers.get("x-ratelimit-remaining-requests", "0") != "0":
+                ra = 20.0  # refused while the daily quota is not used up: a passing limit, so wait and ask again
+            if ra is None or ra > SHORT_WAIT_S or stats["rate_limited"] > 5:
                 raise Quota(ra) from e
             _wait(ra + 1)
             continue
