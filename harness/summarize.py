@@ -13,6 +13,7 @@ import sys
 import time
 from pathlib import Path
 
+from harness.check import wrong_language_replies
 from harness.run_matrix import PLAN, ROOT, matrix, read_jsonl, run_key
 from tasks.build_tasks import load
 
@@ -45,6 +46,7 @@ def side(rows: list[dict]) -> dict:
         "correct": sum(r["correct"] for r in rows), "wrong": sum(not r["correct"] for r in rows),
         "wrong_rate": round(sum(not r["correct"] for r in rows) / n, 4),
         "missing_result_line": sum(not r["format_ok"] for r in rows),
+        "wrong_language_replies": sum(wrong_language_replies(r["messages"], r["lang"]) for r in rows),
         "est_cost_usd": round(sum(map(cost, rows)), 6),
         "est_cost_usd_per_1000_runs": round(sum(map(cost, rows)) / n * 1000, 4),
     }

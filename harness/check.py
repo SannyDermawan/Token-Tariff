@@ -59,3 +59,22 @@ def retries(tool_log: list[dict]) -> int:
         if not e["ok"]:
             failed.add(k)
     return n
+
+
+_ID = set("yang untuk dan anda dengan dari ini itu di ke pada adalah tidak ada bisa akan atau jika sudah berikut biaya biayanya uang kembalian sisa slot tersedia kantor saya hari tanggal pukul jam mulai perlu harus juga oleh sebesar kurang".split())
+_EN = set("the to and you of your for is are with from this that on at in a an will need it be if have can not available office day date starting costs cost fee change short total left i would please also".split())
+
+
+def reply_language(text: str) -> str | None:
+    """English or Indonesian, by counting everyday words. None when there is too little text to tell."""
+    words = re.findall(r"[a-z]+", re.sub(r"RESULT.*", "", text or "", flags=re.S).lower())
+    i, e = sum(w in _ID for w in words), sum(w in _EN for w in words)
+    if i + e < 3 or max(i, e) < 2 * min(i, e):
+        return None
+    return "id" if i > e else "en"
+
+
+def wrong_language_replies(messages: list[dict], lang: str) -> int:
+    """Final replies, one per turn, written in the other language than the user's."""
+    return sum(reply_language(m.get("content")) not in (None, lang)
+               for m in messages if m["role"] == "assistant" and not m.get("tool_calls"))

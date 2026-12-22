@@ -60,3 +60,20 @@ def test_misreads_and_retries():
            {"tool": "calc_fee", "ok": True, "turn": 2, "args": "", "parsed": {"cash": 350000}}]
     assert retries(log) == 1
     assert [m["read_as"] for m in misreads(log, {"cash": 350000})] == [350]
+
+
+def test_reply_language():
+    from harness.check import reply_language, wrong_language_replies
+    en, idn = "You will need the following documents to renew your passport", "Untuk memperpanjang paspor, Anda perlu menyiapkan dokumen berikut"
+    assert reply_language(en) == "en" and reply_language(idn) == "id"
+    assert reply_language('RESULT {"date": ""}') is None
+    msgs = [{"role": "user", "content": en}, {"role": "assistant", "content": "", "tool_calls": [1]}, {"role": "assistant", "content": idn}]
+    assert wrong_language_replies(msgs, "en") == 1 and wrong_language_replies(msgs, "id") == 0
+
+
+def test_task_texts_are_recognised_as_their_own_language():
+    from harness.check import reply_language
+    from tasks.build_tasks import load
+    for t in load():
+        assert reply_language(" ".join(t["en"])) in ("en", None)
+        assert reply_language(" ".join(t["id_text"])) in ("id", None)
