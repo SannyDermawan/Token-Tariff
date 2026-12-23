@@ -1,3 +1,5 @@
+{"id": "840e059e42d13553", "trace": "fdb276e2940d437aa6a7537277a8635a", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-23T20:39:47+00:00", "project.name": "token-tariff"}
+{"id": "bec1c2cd3e21e28a", "trace": "afdd0d4048884988a284ddfd5cd0da4d", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-23T20:39:34+00:00", "project.name": "token-tariff"}
 {"id": "a04b1f26e1f5ba72", "trace": "46ecd4eeea014ca69d056d40d19e9068", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-23T19:16:48+00:00", "project.name": "token-tariff"}
 {"id": "a9b93e460c054f6b", "trace": "226bb1faebb6414898bfe1530e9e22f8", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-23T19:16:48+00:00", "project.name": "token-tariff"}
 {"id": "b46541e4df7fc37f", "trace": "724fef61ea0545f6970579b0538a15ec", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-23T19:16:42+00:00", "project.name": "token-tariff"}

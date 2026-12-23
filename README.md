@@ -35,7 +35,7 @@
 <!-- glance:start -->
 | Wrong answers | No clear difference in tokens | Sentry against the provider |
 |---|---|---|
-| **10 of 90** in English, **17 of 90** in Indonesian. 15 of those 17 raised no error at all. Preliminary, 90 pairs. | +1.8% for the Indonesian side (95% interval -2.8% to +6.6%) | 734 of 734 model calls match the provider on every field |
+| **10 of 90** in English, **17 of 90** in Indonesian. 15 of those 17 raised no error at all. Preliminary, 90 pairs. | +1.8% for the Indonesian side (95% interval -2.8% to +6.6%) | 738 of 747 model calls match the provider on every field |
 <!-- glance:end -->
 
 | At a glance | |
@@ -84,14 +84,14 @@ Two people walk up to the same counter and ask for the same thing.
 ## Results
 
 <!-- results:start -->
-**Preliminary:** 287 of 360 conversations, 2026-12-22 to 2026-12-23.
+**Preliminary:** 293 of 360 conversations, 2026-12-22 to 2026-12-23.
 
 | Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers | Wrong with no error |
 |---|---|---|---|---|---|---|---|
 | v1 | English | 90 | 2,043 | 2 of 128 | 5 | **10 of 90** | 9 |
 | v1 | Indonesian | 90 | 2,079 | 0 of 129 | 6 | **17 of 90** | 15 |
-| v2 | English | 53 | 1,907 | 1 of 60 | 0 | **0 of 53** | 0 |
-| v2 | Indonesian | 53 | 1,901 | 1 of 60 | 0 | **1 of 53** | 0 |
+| v2 | English | 56 | 1,915 | 1 of 64 | 0 | **0 of 56** | 0 |
+| v2 | Indonesian | 56 | 1,911 | 1 of 64 | 0 | **1 of 56** | 0 |
 <!-- results:end -->
 
 Tokens per run come from the provider's own usage. A misread is a tool call that succeeded on a wrong value. The full numbers per model are in [`summary.md`](results/summary.md) and on the [site](https://token-tariff.vercel.app/?skip#results).
@@ -108,9 +108,9 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 <!-- verify:start -->
 | How the model was called | Calls | Found in Sentry | Input | Output | Total | Model | All fields match |
 |---|---|---|---|---|---|---|---|
-| Benchmark runs | 734 | 734 | 734 | 734 | 734 | 734 | **734 of 734** |
+| Benchmark runs | 747 | 738 | 738 | 738 | 738 | 738 | **738 of 747** |
 
-Tool calls: Sentry and our own log agree in 287 of 287 conversations.
+Tool calls: Sentry and our own log agree in 289 of 293 conversations.
 <!-- verify:end -->
 
 ## How it works
