@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-23T00:30:57Z",
+ "generated_at": "2026-12-23T07:14:39Z",
  "groups": {
   "matrix": {
-   "calls": 499,
+   "calls": 506,
    "found": 499,
    "exact": 499,
    "fields": {
@@ -27,13 +27,63 @@
    }
   }
  },
- "calls": 499,
+ "calls": 506,
  "found": 499,
  "exact": 499,
- "differences": [],
+ "differences": [
+  {
+   "span_id": "a24164279616b90b",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "8c250d5bd010cd2c",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "b76d97951054621c",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "ab61fd74e2fbf8fe",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "91f977fac6ec13a0",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "93c2948c7137a922",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "b8b8bcf0c4f6d978",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  }
+ ],
  "tools": {
-  "conversations": 179,
-  "calls_match": 179,
-  "failures_match": 179
+  "conversations": 180,
+  "calls_match": 180,
+  "failures_match": 180
  }
 }
