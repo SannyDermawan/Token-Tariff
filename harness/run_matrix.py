@@ -152,6 +152,7 @@ def main(argv=None) -> int:
     total = len(matrix(plan, list(tasks.values())))
     first = next((v for v in plan["versions"] if any(j[0] == v for j in jobs)), None)
     jobs = [j for j in jobs if j[0] == first]  # one version is finished for every model before the next one starts
+    jobs.sort(key=lambda j: j[1] in plan.get("last", []))  # tasks whose wording is under review run last in each version
     print(f"{len(done)}/{total} conversations already done, {len(jobs)} to go in {first}")
     counts = {"done": 0, "errors": 0}
     deadline = time.time() + a.max_minutes * 60
