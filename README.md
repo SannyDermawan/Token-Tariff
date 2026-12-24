@@ -35,7 +35,7 @@
 <!-- glance:start -->
 | Wrong answers | No clear difference in tokens | Sentry against the provider |
 |---|---|---|
-| **4 of 75** in English, **11 of 75** in Indonesian. 10 of those 11 raised no error at all. Preliminary, 75 pairs. | +3.4% for the Indonesian side (95% interval -1.6% to +8.8%) | 738 of 747 model calls match the provider on every field |
+| **8 of 81** in English, **13 of 81** in Indonesian. 11 of those 13 raised no error at all. Preliminary, 81 pairs. | +3.7% for the Indonesian side (95% interval -1.1% to +9.2%) | 777 of 777 model calls match the provider on every field |
 <!-- glance:end -->
 
 | At a glance | |
@@ -84,12 +84,12 @@ Two people walk up to the same counter and ask for the same thing.
 ## Results
 
 <!-- results:start -->
-**Preliminary:** 261 of 360 conversations, 2026-12-22 to 2026-12-23.
+**Preliminary:** 275 of 360 conversations, 2026-12-22 to 2026-12-24.
 
 | Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers | Wrong with no error |
 |---|---|---|---|---|---|---|---|
-| v1 | English | 75 | 1,990 | 1 of 104 | 1 | **4 of 75** | 4 |
-| v1 | Indonesian | 75 | 2,057 | 0 of 106 | 3 | **11 of 75** | 10 |
+| v1 | English | 81 | 1,932 | 1 of 111 | 2 | **8 of 81** | 7 |
+| v1 | Indonesian | 81 | 2,004 | 0 of 114 | 4 | **13 of 81** | 11 |
 | v2 | English | 55 | 1,908 | 1 of 63 | 0 | **0 of 55** | 0 |
 | v2 | Indonesian | 55 | 1,904 | 1 of 63 | 0 | **1 of 55** | 0 |
 <!-- results:end -->
@@ -108,9 +108,9 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 <!-- verify:start -->
 | How the model was called | Calls | Found in Sentry | Input | Output | Total | Model | All fields match |
 |---|---|---|---|---|---|---|---|
-| Benchmark runs | 747 | 738 | 738 | 738 | 738 | 738 | **738 of 747** |
+| Benchmark runs | 777 | 777 | 777 | 777 | 777 | 777 | **777 of 777** |
 
-Tool calls: Sentry and our own log agree in 289 of 293 conversations.
+Tool calls: Sentry and our own log agree in 275 of 275 conversations.
 <!-- verify:end -->
 
 ## How it works
