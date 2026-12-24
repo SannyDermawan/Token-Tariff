@@ -21,3 +21,4 @@
 - Tool, service and document ids are in English for both languages.
 - Two of the models share one tokenizer, so their token overhead is expected to be similar.
 - Cost figures are estimates from public prices. The runs themselves were free.
+- The wording of f08, s06, m05, s02, f10 was corrected on review after the first v1 run: in one the two languages asked for different things, the others read stiffly in Indonesian. Both languages were run again. The replaced runs are in `results/superseded.jsonl`.

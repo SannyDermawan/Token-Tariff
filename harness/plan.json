@@ -8,12 +8,5 @@
     "openai/gpt-oss-20b",
     "qwen/qwen3.8-27b"
   ],
-  "repeats": 1,
-  "last": [
-    "f08",
-    "s06",
-    "m05",
-    "s02",
-    "f10"
-  ]
+  "repeats": 1
 }

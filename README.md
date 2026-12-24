@@ -35,7 +35,7 @@
 <!-- glance:start -->
 | Wrong answers | No clear difference in tokens | Sentry against the provider |
 |---|---|---|
-| **10 of 90** in English, **17 of 90** in Indonesian. 15 of those 17 raised no error at all. Preliminary, 90 pairs. | +1.8% for the Indonesian side (95% interval -2.8% to +6.6%) | 738 of 747 model calls match the provider on every field |
+| **4 of 75** in English, **11 of 75** in Indonesian. 10 of those 11 raised no error at all. Preliminary, 75 pairs. | +3.4% for the Indonesian side (95% interval -1.6% to +8.8%) | 738 of 747 model calls match the provider on every field |
 <!-- glance:end -->
 
 | At a glance | |
@@ -84,14 +84,14 @@ Two people walk up to the same counter and ask for the same thing.
 ## Results
 
 <!-- results:start -->
-**Preliminary:** 293 of 360 conversations, 2026-12-22 to 2026-12-23.
+**Preliminary:** 261 of 360 conversations, 2026-12-22 to 2026-12-23.
 
 | Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers | Wrong with no error |
 |---|---|---|---|---|---|---|---|
-| v1 | English | 90 | 2,043 | 2 of 128 | 5 | **10 of 90** | 9 |
-| v1 | Indonesian | 90 | 2,079 | 0 of 129 | 6 | **17 of 90** | 15 |
-| v2 | English | 56 | 1,915 | 1 of 64 | 0 | **0 of 56** | 0 |
-| v2 | Indonesian | 56 | 1,911 | 1 of 64 | 0 | **1 of 56** | 0 |
+| v1 | English | 75 | 1,990 | 1 of 104 | 1 | **4 of 75** | 4 |
+| v1 | Indonesian | 75 | 2,057 | 0 of 106 | 3 | **11 of 75** | 10 |
+| v2 | English | 55 | 1,908 | 1 of 63 | 0 | **0 of 55** | 0 |
+| v2 | Indonesian | 55 | 1,904 | 1 of 63 | 0 | **1 of 55** | 0 |
 <!-- results:end -->
 
 Tokens per run come from the provider's own usage. A misread is a tool call that succeeded on a wrong value. The full numbers per model are in [`summary.md`](results/summary.md) and on the [site](https://token-tariff.vercel.app/?skip#results).
