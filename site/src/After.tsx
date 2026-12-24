@@ -361,7 +361,7 @@ function Footer() {
         <div><h3>Built with</h3><a href="https://docs.sentry.io/platforms/python/agent-tracing/">Sentry Agent Tracing</a><a href="https://groq.com">Groq</a><a href="https://www.blender.org">Blender</a><a href="https://www.remotion.dev">Remotion</a></div>
         <div className="legal">
           <p>Built for the Sentry Agent Tracing Challenge on DEV.</p>
-          <p>Tasks use fictional service data. Cost figures are estimates from public pricing. {n ? `Results come from ${n} runs on ${summary.last_run}.` : "Results are not in yet."}</p>
+          <p>Tasks use fictional service data. Cost figures are estimates from public pricing. {n ? `Results come from ${n} runs, ${summary.first_run} to ${summary.last_run}.` : "Results are not in yet."}</p>
           <p>MIT license. Fonts: Instrument Serif, Inter, TASA Orbiter, Archivo and JetBrains Mono, all under the SIL Open Font License.</p>
           <p>© 2026 Sanny Dermawan</p>
         </div>
