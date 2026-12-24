@@ -96,14 +96,14 @@ const Card = ({ tone, head, big, body }: { tone: string; head: ReactNode; big?: 
 };
 
 function Fix() {
-  if (!v1 || !v2) return <Card tone={INK} head={<>Before and <em>after</em></>} body="Filled in after both versions have run." />;
-  const rows = (["en", "id"] as const).map((l) => [l === "en" ? "English" : "Indonesian", v1.overall[l], v2.overall[l]] as const);
+  if (!s.matched) return <Card tone={INK} head={<>Before and <em>after</em></>} body="Filled in after both versions have run." />;
+  const rows = (["en", "id"] as const).map((l) => [l === "en" ? "English" : "Indonesian", s.matched[l].wrong, s.matched[l].slips] as const);
   return <AbsoluteFill style={{ background: INK, color: "#fff", padding: "110px 100px" }}>
     <div style={{ font: `400 150px/1 ${serif}`, color: BONE }}>Before and <em>after</em></div>
     <table style={{ marginTop: 90, width: "100%", borderCollapse: "collapse", font: `600 54px/1 ${mono}`, letterSpacing: "-.04em" }}>
-      <thead style={{ font: `500 34px/1 ${sans}`, letterSpacing: 0 }}><tr>{["", "Tokens / run", "Tool calls failed", "Wrong answers"].map((h) => <th key={h} style={{ textAlign: "left", paddingBottom: 30 }}>{h}</th>)}</tr></thead>
+      <thead style={{ font: `500 34px/1 ${sans}`, letterSpacing: 0 }}><tr>{["", "Wrong answers", "Replies in the other language"].map((h) => <th key={h} style={{ textAlign: "left", paddingBottom: 30 }}>{h}</th>)}</tr></thead>
       <tbody>{rows.map(([n, a, b]) => <tr key={n} style={{ borderTop: "2px solid #fff" }}><th style={{ textAlign: "left", font: `400 80px/1 ${serif}`, padding: "44px 0" }}>{n}</th>
-        <td>{n0(a.tokens_per_run)} to {n0(b.tokens_per_run)}</td><td>{a.tool_failures} to {b.tool_failures}</td><td>{a.wrong} to {b.wrong}</td></tr>)}</tbody>
+        <td>{a[0]} to {a[1]}</td><td style={{ color: b[1] > b[0] ? RED : "#fff" }}>{b[0]} to {b[1]}</td></tr>)}</tbody>
     </table>
   </AbsoluteFill>;
 }
