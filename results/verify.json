@@ -1,39 +1,96 @@
 {
- "generated_at": "2026-12-24T08:51:33Z",
+ "generated_at": "2026-12-24T16:34:19Z",
  "groups": {
   "matrix": {
-   "calls": 835,
-   "found": 835,
-   "exact": 835,
+   "calls": 928,
+   "found": 920,
+   "exact": 920,
    "fields": {
     "gen_ai.usage.input_tokens": {
-     "match": 835
+     "match": 920
     },
     "gen_ai.usage.output_tokens": {
-     "match": 835
+     "match": 920
     },
     "gen_ai.usage.total_tokens": {
-     "match": 835
+     "match": 920
     },
     "gen_ai.usage.cache_read.input_tokens": {
-     "match": 835
+     "match": 920
     },
     "gen_ai.usage.reasoning.output_tokens": {
-     "match": 835
+     "match": 920
     },
     "gen_ai.response.model": {
-     "match": 835
+     "match": 920
     }
    }
   }
  },
- "calls": 835,
- "found": 835,
- "exact": 835,
- "differences": [],
+ "calls": 928,
+ "found": 920,
+ "exact": 920,
+ "differences": [
+  {
+   "span_id": "8834931fa2d2bd11",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "9b0e8757f3e694fe",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "9e1805370d1b490e",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "b5c6b3936cea3e39",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "8261c18d14f8b80c",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "84f01a8c49f42a4e",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "bb14739359445bb4",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  },
+  {
+   "span_id": "82f8e144a89ec23a",
+   "mode": "matrix",
+   "field": "span",
+   "raw": "sent",
+   "sentry": null
+  }
+ ],
  "tools": {
-  "conversations": 291,
-  "calls_match": 291,
-  "failures_match": 291
+  "conversations": 326,
+  "calls_match": 326,
+  "failures_match": 326
  }
 }
