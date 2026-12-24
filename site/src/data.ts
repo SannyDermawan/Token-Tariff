@@ -30,6 +30,7 @@ export type Summary = {
   generated_at: string; status: "empty" | "partial" | "complete"; runs_done: number; runs_planned: number; tasks: number;
   first_run?: string; last_run?: string; plan: { versions: string[]; models: string[]; repeats: number };
   prices: { source: string; read_on: string }; versions: Record<string, Version>;
+  matched?: Record<"en" | "id", { runs: number; wrong: [number, number]; slips: [number, number] }> | null;
 };
 export type Verify = {
   generated_at: string; calls: number; found: number; exact: number;

@@ -163,6 +163,21 @@ def grid(rows: list[dict]) -> list[list]:
     return [[t, m, p["en"], p["id"]] for (t, m, _), p in sorted(by.items()) if len(p) == 2]
 
 
+def matched(runs: list[dict], a: str = "v1", b: str = "v2") -> dict | None:
+    """Before and after on the conversations both versions have run: same task, language and model.
+    "slips" are conversations with at least one reply in the other language than the user's."""
+    by: dict = {}
+    for r in runs:
+        by.setdefault((r["task_id"], r["model"], r["lang"], r["repeat"]), {})[r["prompt_version"]] = r
+    out = {}
+    for lang in ("en", "id"):
+        rows = [p for k, p in by.items() if k[2] == lang and a in p and b in p]
+        slip = lambda r: wrong_language_replies(r["messages"], r["lang"]) > 0  # noqa: E731
+        out[lang] = {"runs": len(rows), "wrong": [sum(not p[v]["correct"] for p in rows) for v in (a, b)],
+                     "slips": [sum(slip(p[v]) for p in rows) for v in (a, b)]}
+    return out if out["en"]["runs"] and out["id"]["runs"] else None
+
+
 def steps(r: dict, spans: list[dict]) -> list[dict]:
     """The steps of one conversation in order. Durations are the ones Sentry stored."""
     chats = sorted((s for s in spans if s["trace"] == r["trace_id"]), key=lambda s: (s["timestamp"], s["gen_ai.usage.input_tokens"]))
@@ -194,6 +209,7 @@ def summarize(runs: list[dict], plan: dict, tasks: list[dict], spans: list[dict]
                             for k in sorted({r["category"] for r in rows})},
             "tools": breakdown(rows), "showcase": showcase(rows), "quiet_mistake": quiet_mistake(rows, spans or []),
             "grid": grid(rows)}
+    out["matched"] = matched(runs)
     return out
 
 

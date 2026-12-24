@@ -20,7 +20,7 @@
     <img alt="Sentry Agent Tracing" src="https://img.shields.io/badge/Sentry-Agent_Tracing-362D59?style=for-the-badge&logo=sentry&logoColor=white">
     <img alt="Python 3.11+" src="https://img.shields.io/badge/Python_3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white">
     <img alt="Groq, 3 open models" src="https://img.shields.io/badge/Groq-3_open_models-1E1E1E?style=for-the-badge">
-    <img alt="92 Python tests" src="https://img.shields.io/badge/pytest_92_tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white">
+    <img alt="93 Python tests" src="https://img.shields.io/badge/pytest_93_tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white">
     <img alt="React 19" src="https://img.shields.io/badge/React_19-1E1E1E?style=for-the-badge&logo=react&logoColor=61DAFB">
     <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white">
     <img alt="Blender" src="https://img.shields.io/badge/Blender-E87D0D?style=for-the-badge&logo=blender&logoColor=white">
@@ -154,6 +154,18 @@ The traces showed tool calls that came back `ok` with something missing. So the 
 | "The day after tomorrow" | The model works out the date | The model passes the user's words and the tool works it out |
 | Prompt ([v1](agent/prompts/v1.md), [v2](agent/prompts/v2.md)) | Answer in the user's language | Also: compare what the tool used with what the user asked |
 
+<!-- fix:start -->
+The same conversations in both versions (55 in English, 56 in Indonesian so far):
+
+| | v1 | v2 |
+|---|---|---|
+| Wrong answers, English | 1 | 0 |
+| Wrong answers, Indonesian | 6 | 1 |
+| Asked in English, answered in Indonesian | 9 | 21 |
+
+The answers got better and the language of the replies got worse. The numbers in a reply can be right while the user cannot read it.
+<!-- fix:end -->
+
 v2 was written after reading 131 of the 180 v1 conversations and runs on the same 30 tasks. It shows whether the fix works on mistakes that were already seen, not on new ones.
 
 ## Architecture
@@ -206,8 +218,8 @@ cd site && npm install && npm run dev
 
 | Suite | Command | Result |
 |---|---|---|
-| Parsers, answer keys, fair pairs, tracing, quota, summary | `make test` | 92 passed |
-| The site shows exactly what the result files say, and only English | `cd site && npm test` | 4 passed |
+| Parsers, answer keys, fair pairs, tracing, quota, summary | `make test` | 93 passed |
+| The site shows exactly what the result files say, and only English | `cd site && npm test` | 5 passed |
 
 ## Environment
 
@@ -228,7 +240,7 @@ cd site && npm install && npm run dev
 | [`site/`](site/) | The demo site: React, Vite, WebGL |
 | [`video/`](video/) | The demo video in Remotion |
 | [`assets/source/`](assets/source/) | The 3D scene, written in Python for Blender |
-| [`tests/`](tests/) | 92 tests and the fake provider |
+| [`tests/`](tests/) | 93 tests and the fake provider |
 
 ## Limitations and roadmap
 

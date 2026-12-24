@@ -184,3 +184,16 @@ def test_readme_blocks_come_from_the_result_files():
     assert "The token tariff" in g and "+7.0%" in g and "8 of 9 model calls" in g and "Preliminary" in g
     assert "| Streaming | 9 | 9 | 8 | 0 | 0 | 0 | **8 of 9** |" in readme.verify_block(v)
     assert readme.block({"versions": {}}).startswith("**No runs yet.**")
+
+
+def test_before_and_after_uses_the_same_conversations():
+    from harness import readme
+    say = lambda t: [{"role": "user", "content": "q"}, {"role": "assistant", "content": t}]  # noqa: E731
+    en, idn = "The fee is 5 and you will have change for the day", "Biaya yang harus Anda bayar untuk layanan ini adalah 5"
+    r = lambda v, t, lang, ok, msg: {"prompt_version": v, "task_id": t, "model": "m", "lang": lang, "repeat": 1, "correct": ok, "messages": say(msg)}  # noqa: E731
+    runs = [r("v1", "a", "en", False, en), r("v2", "a", "en", True, idn), r("v1", "a", "id", False, idn), r("v2", "a", "id", True, idn),
+            r("v1", "b", "en", False, idn)]  # b has not run in v2, so it must not count
+    m = summarize.matched(runs)
+    assert m == {"en": {"runs": 1, "wrong": [1, 0], "slips": [0, 1]}, "id": {"runs": 1, "wrong": [1, 0], "slips": [0, 0]}}
+    assert "| Asked in English, answered in Indonesian | 0 | 1 |" in readme.fix_block({"status": "partial", "matched": m})
+    assert summarize.matched(runs[:1]) is None

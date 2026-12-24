@@ -52,3 +52,11 @@ test("the page has no Indonesian text outside the screenshots", () => {
   const text = html.replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(text, /\b(saya|berapa|tidak|dengan|untuk|yang|salah|benar|gosok|struk)\b/i);
 });
+
+test("the fix section also shows what the fix did to the language of the replies", () => {
+  const text = part("fix"), m = summary.matched;
+  if (!m) return assert.doesNotMatch(text, /answered in Indonesian/);
+  const { runs, slips: [a, b] } = m.en;
+  assert.ok(text.includes(`${a} of ${runs}`) && text.includes(`${b} of ${runs}`));
+  assert.equal(/got\s+worse/.test(text), b > a);
+});

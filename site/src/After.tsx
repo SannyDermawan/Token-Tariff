@@ -253,6 +253,22 @@ const FIX: [string, string, string, string][] = [
   ["Tool reply", "total", "total, and what it charged for", "A gap becomes visible"],
   ["Day after tomorrow", "the model works it out", "the tool works it out", "In any language"],
 ];
+/** What the fix did to the language of the replies. Shown whichever way it went. */
+function Slips() {
+  const m = summary.matched, ref = useSeen<HTMLDivElement>();
+  if (!m) return null;
+  const { runs, slips: [a, b] } = m.en;
+  return (
+    <div className="slips-lang" ref={ref}>
+      <div><h3>{b > a ? <>One thing got <em>worse</em></> : b < a ? <>Replies in the right <em>language</em></> : <>One thing did not <em>change</em></>}</h3>
+        <p>Asked in English, answered in Indonesian</p></div>
+      <div className="slip-bars">{([["Before", a], ["After", b]] as const).map(([n, x]) => (
+        <div key={n} className={n === "After" ? "vs id" : "vs"}><span>{n}</span><i style={{ "--w": x / runs } as CSSProperties} /><b>{x} of {runs}</b></div>))}
+      </div>
+    </div>
+  );
+}
+
 function Fix() {
   const ref = useSeen<HTMLDivElement>();
   const a = prompt("v1")?.trim().split("\n"), b = prompt("v2")?.trim().split("\n");
@@ -274,6 +290,7 @@ function Fix() {
           <p className="key"><i className="bad" /> wrong answer <i className="todo" /> not run yet {v2 && done < planned && <em>Preliminary: {done} of {planned} pairs</em>}</p>
         </div>
       )}
+      {v2 && <Slips />}
       {v1 && v2 && (
         <More label="Before and after in numbers">
           <div className="scroller"><table>

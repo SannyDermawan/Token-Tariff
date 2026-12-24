@@ -42,6 +42,23 @@ def glance(s: dict, v: dict | None) -> str:
         f"| {t['tokens_pct']:+.1f}% for the Indonesian side{span} | {checked} |"])
 
 
+def fix_block(s: dict) -> str:
+    """Before and after on the same conversations, with what got worse as well."""
+    m = s.get("matched")
+    if not m:
+        return "The comparison appears here after v2 has run."
+    out = [f"The same conversations in both versions ({m['en']['runs']} in English, {m['id']['runs']} in Indonesian so far):" if s["status"] != "complete"
+           else f"The same conversations in both versions ({m['en']['runs']} in English, {m['id']['runs']} in Indonesian):", "",
+           "| | v1 | v2 |", "|---|---|---|"]
+    for lang, name in (("en", "English"), ("id", "Indonesian")):
+        out.append(f"| Wrong answers, {name} | {m[lang]['wrong'][0]} | {m[lang]['wrong'][1]} |")
+    a, b = m["en"]["slips"]
+    out.append(f"| Asked in English, answered in Indonesian | {a} | {b} |")
+    if b > a:
+        out += ["", "The answers got better and the language of the replies got worse. The numbers in a reply can be right while the user cannot read it."]
+    return "\n".join(out)
+
+
 def verify_block(v: dict | None) -> str:
     if not v or not v.get("calls"):
         return "The comparison runs after the first real calls are in Sentry."
@@ -66,7 +83,7 @@ def main() -> None:
     s = json.loads((res / "summary.json").read_text())
     v = json.loads((res / "verify.json").read_text()) if (res / "verify.json").exists() else None
     t = p.read_text(encoding="utf-8")
-    for name, body in (("glance", glance(s, v)), ("results", block(s)), ("verify", verify_block(v))):
+    for name, body in (("glance", glance(s, v)), ("results", block(s)), ("verify", verify_block(v)), ("fix", fix_block(s))):
         t = fill(t, name, body)
     p.write_text(t, encoding="utf-8")
 
