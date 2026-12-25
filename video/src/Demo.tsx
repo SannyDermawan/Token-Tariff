@@ -91,7 +91,7 @@ const Card = ({ tone, head, big, body }: { tone: string; head: ReactNode; big?: 
   const f = useCurrentFrame();
   return <AbsoluteFill style={{ background: tone, color: BONE, padding: "110px 100px" }}>
     <div style={{ font: `400 150px/1 ${serif}`, letterSpacing: "-.025em" }}>{head}</div>
-    {big && <div style={{ font: `600 250px/1 ${mono}`, letterSpacing: "-.07em", marginTop: 90, opacity: ease(f, 20, 45) }}>{big}</div>}
+    {big && <div style={{ font: `600 210px/1 ${mono}`, letterSpacing: "-.07em", whiteSpace: "nowrap", marginTop: 90, opacity: ease(f, 20, 45) }}>{big}</div>}
     <div style={{ font: `500 44px/1.4 ${sans}`, marginTop: 50, maxWidth: 1400, opacity: ease(f, 45, 70) }}>{body}</div>
   </AbsoluteFill>;
 };
@@ -117,10 +117,10 @@ export function Demo() {
     {part("ask", <Ask />)}
     {part("film", <FilmPart />)}
     {part("traces", <Traces />)}
-    {part("meter", <Card tone={INK} head={<>Can you trust <em>the meter?</em></>} big={verify?.calls ? `${n0(verify.exact)} / ${n0(verify.calls)}` : undefined}
+    {part("meter", <Card tone={INK} head={<>Can you trust <em>the meter?</em></>} big={verify?.calls ? `${n0(verify.exact)}/${n0(verify.calls)}` : undefined}
       body={verify?.calls ? <>model calls where every number in Sentry equals the number the provider sent.{blind.length > 0 && <><br /><span style={{ color: RED }}>The blind spot: {blind.join(", ")}, where no tokens arrive.</span></>}</> : "Filled in after verification has run."} />)}
     {part("fix", <Fix />)}
     {part("end", <AbsoluteFill style={{ background: RED }}><div style={{ position: "absolute", left: 100, top: 110, color: "#fff", font: `500 48px/1.45 ${sans}` }}>
-      {v1 ? `Wrong answers: ${v1.overall.en.wrong} of ${v1.overall.en.runs} in English, ${v1.overall.id.wrong} of ${v1.overall.id.runs} in Indonesian.` : "The same question, in two languages."}<br />token-tariff.vercel.app</div><Giant size={420}>Token <em>Tariff</em></Giant></AbsoluteFill>)}
+      {v1 ? `${v1.overall.en.silent_wrong + v1.overall.id.silent_wrong} of ${v1.overall.en.wrong + v1.overall.id.wrong} wrong answers showed no error. The traces did.` : "The same question, in two languages."}<br />token-tariff.vercel.app</div><Giant size={420}>Token <em>Tariff</em></Giant></AbsoluteFill>)}
   </AbsoluteFill>;
 }

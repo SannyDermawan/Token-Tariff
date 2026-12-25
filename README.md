@@ -179,7 +179,7 @@ v2 was written after reading 131 of the 180 v1 conversations and runs on the sam
 
 ```mermaid
 flowchart LR
-  subgraph Actions["GitHub Actions, every hour"]
+  subgraph Actions["GitHub Actions"]
     M[run_matrix] --> A[Loket agent]
     A --> P[Raw usage probe]
     V[verify] --> R[("results/*.json")]

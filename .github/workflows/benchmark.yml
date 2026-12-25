@@ -1,6 +1,7 @@
 # Runs the benchmark in the cloud and commits the results.
 # It never runs on pull requests or forks, and it stops by itself when the plan is complete
-# or when Groq's free daily quota is used up. The next scheduled run continues from there.
+# or when Groq's free daily quota is used up. The next run continues from there.
+# It ran on an hourly schedule until all 360 conversations were done, and is started by hand since.
 name: benchmark
 on:
   workflow_dispatch:
@@ -10,8 +11,6 @@ on:
         type: choice
         options: [matrix, smoke, probe, verify, keys]
         default: matrix
-  schedule:
-    - cron: "17 * * * *"
 permissions:
   contents: write
 concurrency:
