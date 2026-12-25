@@ -35,7 +35,7 @@
 <!-- glance:start -->
 | Wrong answers | No clear difference in tokens | Sentry against the provider |
 |---|---|---|
-| **10 of 90** in English, **14 of 90** in Indonesian. A gap this small can still be chance. 21 of those 24 show no error in the trace. Preliminary, 90 pairs. | +2.9% for the Indonesian side (95% interval -1.3% to +7.8%) | 1110 of 1112 model calls match the provider. The rest used `with_raw_response`, where Sentry gets no tokens |
+| **10 of 90** in English, **14 of 90** in Indonesian. A gap this small can still be chance. 21 of those 24 show no error in the trace. | +2.9% for the Indonesian side (95% interval -1.3% to +7.8%) | 1116 of 1118 model calls match the provider. The rest used `with_raw_response`, where Sentry gets no tokens |
 <!-- glance:end -->
 
 | At a glance | |
@@ -84,14 +84,14 @@ Two people walk up to the same counter and ask for the same thing.
 ## Results
 
 <!-- results:start -->
-**Preliminary:** 359 of 360 conversations, 2026-12-22 to 2026-12-25.
+**Final:** 360 of 360 conversations, 2026-12-22 to 2026-12-25.
 
 | Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers | Wrong with no error |
 |---|---|---|---|---|---|---|---|
 | v1 | English | 90 | 2,032 | 2 of 128 | 5 | **10 of 90** | 9 |
 | v1 | Indonesian | 90 | 2,090 | 1 of 130 | 6 | **14 of 90** | 12 |
-| v2 | English | 89 | 2,642 | 1 of 128 | 0 | **1 of 89** | 1 |
-| v2 | Indonesian | 89 | 2,661 | 1 of 129 | 3 | **4 of 89** | 3 |
+| v2 | English | 90 | 2,680 | 1 of 131 | 0 | **1 of 90** | 1 |
+| v2 | Indonesian | 90 | 2,714 | 2 of 133 | 3 | **4 of 90** | 3 |
 <!-- results:end -->
 
 Tokens per run come from the provider's own usage. A misread is a tool call that succeeded on a wrong value. The full numbers per model are in [`summary.md`](results/summary.md) and on the [site](https://token-tariff.vercel.app/?skip#results).
@@ -108,7 +108,7 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 <!-- verify:start -->
 | How the model was called | Calls | Found in Sentry | Input | Output | Total | Model | All fields match |
 |---|---|---|---|---|---|---|---|
-| Benchmark runs | 1101 | 1101 | 1101 | 1101 | 1101 | 1101 | **1101 of 1101** |
+| Benchmark runs | 1107 | 1107 | 1107 | 1107 | 1107 | 1107 | **1107 of 1107** |
 | Plain call | 3 | 3 | 3 | 3 | 3 | 3 | **3 of 3** |
 | Streaming | 3 | 3 | 3 | 3 | 3 | 3 | **3 of 3** |
 | Streaming, usage requested | 3 | 3 | 3 | 3 | 3 | 3 | **3 of 3** |
@@ -116,7 +116,7 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 
 **One blind spot:** through `with_raw_response` Sentry stores the span without any token count, although the provider sent one.
 
-Tool calls: Sentry and our own log agree in 359 of 359 conversations.
+Tool calls: Sentry and our own log agree in 360 of 360 conversations.
 <!-- verify:end -->
 
 ## How it works
@@ -161,16 +161,16 @@ The traces showed tool calls that came back `ok` with something missing. So the 
 | Prompt ([v1](agent/prompts/v1.md), [v2](agent/prompts/v2.md)) | Answer in the user's language | Also: compare what the tool used with what the user asked |
 
 <!-- fix:start -->
-The same conversations in both versions (89 in English, 90 in Indonesian so far):
+The same conversations in both versions (90 in English, 90 in Indonesian):
 
 | | v1 | v2 |
 |---|---|---|
-| Wrong answers, English | 9 | 1 |
+| Wrong answers, English | 10 | 1 |
 | Wrong answers, Indonesian | 14 | 4 |
-| Asked in English, answered in Indonesian | 13 | 32 |
-| Tokens per conversation | 2,040 | 2,678 (+31%) |
+| Asked in English, answered in Indonesian | 14 | 33 |
+| Tokens per conversation | 2,061 | 2,697 (+31%) |
 
-19 wrong answers became right and 1 went the other way. But two of the three models now answer English users in Indonesian more often. The numbers in such a reply can be right while the user cannot read it. The longer instructions also cost more tokens.
+20 wrong answers became right and 1 went the other way. But two of the three models now answer English users in Indonesian more often. The numbers in such a reply can be right while the user cannot read it. The longer instructions also cost more tokens.
 <!-- fix:end -->
 
 v2 was written after reading 131 of the 180 v1 conversations and runs on the same 30 tasks. It shows whether the fix works on mistakes that were already seen, not on new ones.
