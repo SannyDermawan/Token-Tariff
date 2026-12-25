@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T06:03:58Z",
+ "generated_at": "2026-12-25T06:07:07Z",
  "groups": {
   "matrix": {
    "calls": 1101,
@@ -25,12 +25,177 @@
      "match": 1101
     }
    }
+  },
+  "plain": {
+   "calls": 3,
+   "found": 3,
+   "exact": 3,
+   "fields": {
+    "gen_ai.usage.input_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.output_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.total_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.cache_read.input_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.reasoning.output_tokens": {
+     "match": 3
+    },
+    "gen_ai.response.model": {
+     "match": 3
+    }
+   }
+  },
+  "stream": {
+   "calls": 3,
+   "found": 3,
+   "exact": 3,
+   "fields": {
+    "gen_ai.usage.input_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.output_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.total_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.cache_read.input_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.reasoning.output_tokens": {
+     "match": 3
+    },
+    "gen_ai.response.model": {
+     "match": 3
+    }
+   }
+  },
+  "stream_include_usage": {
+   "calls": 3,
+   "found": 3,
+   "exact": 3,
+   "fields": {
+    "gen_ai.usage.input_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.output_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.total_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.cache_read.input_tokens": {
+     "match": 3
+    },
+    "gen_ai.usage.reasoning.output_tokens": {
+     "match": 3
+    },
+    "gen_ai.response.model": {
+     "match": 3
+    }
+   }
+  },
+  "with_raw_response": {
+   "calls": 2,
+   "found": 2,
+   "exact": 0,
+   "fields": {
+    "gen_ai.usage.input_tokens": {
+     "missing": 2
+    },
+    "gen_ai.usage.output_tokens": {
+     "missing": 2
+    },
+    "gen_ai.usage.total_tokens": {
+     "missing": 2
+    },
+    "gen_ai.usage.cache_read.input_tokens": {
+     "match": 2
+    },
+    "gen_ai.usage.reasoning.output_tokens": {
+     "differs": 2
+    },
+    "gen_ai.response.model": {
+     "match": 2
+    }
+   }
   }
  },
- "calls": 1101,
- "found": 1101,
- "exact": 1101,
- "differences": [],
+ "calls": 1112,
+ "found": 1112,
+ "exact": 1110,
+ "differences": [
+  {
+   "span_id": "8776a82122535cc3",
+   "trace_id": "bec8ea10d94c4dc88bc00e894aa3ecb0",
+   "mode": "with_raw_response",
+   "field": "gen_ai.usage.input_tokens",
+   "raw": 458,
+   "sentry": null
+  },
+  {
+   "span_id": "8776a82122535cc3",
+   "trace_id": "bec8ea10d94c4dc88bc00e894aa3ecb0",
+   "mode": "with_raw_response",
+   "field": "gen_ai.usage.output_tokens",
+   "raw": 35,
+   "sentry": null
+  },
+  {
+   "span_id": "8776a82122535cc3",
+   "trace_id": "bec8ea10d94c4dc88bc00e894aa3ecb0",
+   "mode": "with_raw_response",
+   "field": "gen_ai.usage.total_tokens",
+   "raw": 493,
+   "sentry": null
+  },
+  {
+   "span_id": "8776a82122535cc3",
+   "trace_id": "bec8ea10d94c4dc88bc00e894aa3ecb0",
+   "mode": "with_raw_response",
+   "field": "gen_ai.usage.reasoning.output_tokens",
+   "raw": 8,
+   "sentry": 0
+  },
+  {
+   "span_id": "876b40a4661b4e8c",
+   "trace_id": "d126d809c78e47bd81f59ffe96e61d63",
+   "mode": "with_raw_response",
+   "field": "gen_ai.usage.input_tokens",
+   "raw": 455,
+   "sentry": null
+  },
+  {
+   "span_id": "876b40a4661b4e8c",
+   "trace_id": "d126d809c78e47bd81f59ffe96e61d63",
+   "mode": "with_raw_response",
+   "field": "gen_ai.usage.output_tokens",
+   "raw": 37,
+   "sentry": null
+  },
+  {
+   "span_id": "876b40a4661b4e8c",
+   "trace_id": "d126d809c78e47bd81f59ffe96e61d63",
+   "mode": "with_raw_response",
+   "field": "gen_ai.usage.total_tokens",
+   "raw": 492,
+   "sentry": null
+  },
+  {
+   "span_id": "876b40a4661b4e8c",
+   "trace_id": "d126d809c78e47bd81f59ffe96e61d63",
+   "mode": "with_raw_response",
+   "field": "gen_ai.usage.reasoning.output_tokens",
+   "raw": 11,
+   "sentry": 0
+  }
+ ],
  "tools": {
   "conversations": 359,
   "calls_match": 359,

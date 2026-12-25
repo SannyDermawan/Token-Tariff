@@ -35,7 +35,7 @@
 <!-- glance:start -->
 | Wrong answers | No clear difference in tokens | Sentry against the provider |
 |---|---|---|
-| **10 of 90** in English, **14 of 90** in Indonesian. 12 of those 14 raised no error at all. Preliminary, 90 pairs. | +2.9% for the Indonesian side (95% interval -1.3% to +7.8%) | 1101 of 1101 model calls match the provider on every field |
+| **10 of 90** in English, **14 of 90** in Indonesian. 12 of those 14 raised no error at all. Preliminary, 90 pairs. | +2.9% for the Indonesian side (95% interval -1.3% to +7.8%) | 1110 of 1112 model calls match the provider on every field |
 <!-- glance:end -->
 
 | At a glance | |
@@ -109,6 +109,10 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 | How the model was called | Calls | Found in Sentry | Input | Output | Total | Model | All fields match |
 |---|---|---|---|---|---|---|---|
 | Benchmark runs | 1101 | 1101 | 1101 | 1101 | 1101 | 1101 | **1101 of 1101** |
+| Plain call | 3 | 3 | 3 | 3 | 3 | 3 | **3 of 3** |
+| Streaming | 3 | 3 | 3 | 3 | 3 | 3 | **3 of 3** |
+| Streaming, usage requested | 3 | 3 | 3 | 3 | 3 | 3 | **3 of 3** |
+| with_raw_response | 2 | 2 | 0 | 0 | 0 | 2 | **0 of 2** |
 
 Tool calls: Sentry and our own log agree in 359 of 359 conversations.
 <!-- verify:end -->
