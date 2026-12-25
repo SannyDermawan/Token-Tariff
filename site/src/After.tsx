@@ -293,7 +293,7 @@ function Fix() {
               <div className="ba-row"><span>Before</span><Dots marks={(v1.grid ?? []).map((g) => g[l === "en" ? 2 : 3])} /><b>{v1.overall[l].wrong}</b></div>
               <div className="ba-row"><span>After</span><Dots marks={(v2?.grid ?? []).map((g) => g[l === "en" ? 2 : 3])} total={v2 ? undefined : v1.grid?.length} /><b>{v2 ? v2.overall[l].wrong : "?"}</b></div>
             </div>))}
-          <p className="key"><i className="bad" /> wrong answer <i className="todo" /> not run yet {v2 && done < planned && <em>Preliminary: {done} of {planned} pairs</em>}</p>
+          <p className="key"><i className="bad" /> wrong answer {done < planned ? <><i className="todo" /> not run yet {v2 && <em>Preliminary: {done} of {planned} pairs</em>}</> : <><i className="good" /> right answer</>}</p>
         </div>
       )}
       {v2 && <Slips />}
@@ -315,7 +315,7 @@ function Method() {
   const ref = useSeen<HTMLOListElement>();
   const flow: [string, ReactNode, string][] = [
     ["ask", summary.tasks, "questions"], ["globe", 2, "languages"], ["chip", summary.plan.models.length, "open models"],
-    ["eye", summary.tasks * 2 * summary.plan.models.length * summary.plan.repeats, "traced conversations"], ["check", 0, "AI judges. Code checks every answer"]];
+    ["eye", summary.tasks * 2 * summary.plan.models.length * summary.plan.repeats, "conversations per version"], ["check", 0, "AI judges. Code checks every answer"]];
   return (
     <Section id="method" soft title={<>How it was <em>measured</em></>}>
       <ol className="flow" ref={ref}>{flow.map(([ico, n, label], i) => <li key={label} style={{ "--i": i } as CSSProperties}><Icon name={ico} /><strong>{n}</strong><span>{label}</span></li>)}</ol>
