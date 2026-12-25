@@ -30,17 +30,24 @@ export type Summary = {
   generated_at: string; status: "empty" | "partial" | "complete"; runs_done: number; runs_planned: number; tasks: number;
   first_run?: string; last_run?: string; plan: { versions: string[]; models: string[]; repeats: number };
   prices: { source: string; read_on: string }; versions: Record<string, Version>;
-  matched?: Record<"en" | "id", { runs: number; wrong: [number, number]; slips: [number, number] }> | null;
+  matched?: Record<"en" | "id", { runs: number; wrong: [number, number]; slips: [number, number] }> & {
+    all: { runs: number; fixed: number; broke: number; sign_test_p: number | null; tokens_per_run: [number, number]; tokens_pct: number } } | null;
 };
 export type Verify = {
   generated_at: string; calls: number; found: number; exact: number;
   groups: Record<string, { calls: number; found: number; exact: number; fields: Record<string, Record<string, number>> }>;
   tools?: { conversations: number; calls_match: number; failures_match: number };
+  differences?: { span_id: string; mode: string; field: string; raw: number | string | null; sentry: number | string | null }[];
 };
 
 export const summary = summaryJson as unknown as Summary;
 const extra = import.meta.glob("../../results/verify.json", { eager: true, import: "default" }) as Record<string, Verify>;
 export const verify: Verify | null = Object.values(extra)[0] ?? null;
+/** Ways of calling the model where Sentry stored the span but no token count, with one real example each. */
+export const blind = Object.entries(verify?.groups ?? {}).flatMap(([mode, g]) => {
+  const gone = verify!.differences?.find((d) => d.mode === mode && d.field === "gen_ai.usage.total_tokens" && d.sentry === null);
+  return g.found && g.fields["gen_ai.usage.total_tokens"]?.missing === g.found && gone ? [{ mode, calls: g.calls, sent: Number(gone.raw) }] : [];
+});
 const shots = import.meta.glob("../../results/screens/*.{png,jpg,webp}", { eager: true, import: "default", query: "?url" }) as Record<string, string>;
 type Shot = { caption: string; size: [number, number]; focus: [number, number, number, number]; span: number };
 const notes = import.meta.glob("../../results/screens/captions.json", { eager: true, import: "default" }) as Record<string, Record<string, Shot>>;

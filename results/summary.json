@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T06:05:57Z",
+ "generated_at": "2026-12-25T06:07:25Z",
  "status": "partial",
  "runs_done": 359,
  "runs_planned": 360,
@@ -2919,6 +2919,17 @@
     0,
     0
    ]
+  },
+  "all": {
+   "runs": 179,
+   "fixed": 19,
+   "broke": 1,
+   "sign_test_p": 0.0,
+   "tokens_per_run": [
+    2039.6,
+    2677.9
+   ],
+   "tokens_pct": 31.3
   }
  }
 }

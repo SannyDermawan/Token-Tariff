@@ -9,7 +9,7 @@ import { useFit } from "./useFit.ts";
 const all = v1Done ? v1!.overall : null, low = all?.tariff.tokens_pct_ci95?.[0] ?? 0;
 const dearer = !!all && low > 0, wronger = !!all && all.id.wrong > all.en.wrong;
 const quiet = !!all && (all.id.silent_wrong + all.en.silent_wrong) * 2 > all.id.wrong + all.en.wrong;
-const ending = dearer ? "The second one cost more." : wronger ? "The second one came back wrong more often." : "What does the second one cost?";
+const ending = dearer ? "The second one cost more." : wronger ? `The second one came back wrong ${(all!.tariff.sign_test_p ?? 1) < 0.05 ? "more" : "a little more"} often.` : "What does the second one cost?";
 const CHAPTERS = [
   { a: "The Language", b: "Tax", text: `Same question, asked twice. Once in English, once in Indonesian. ${ending}` },
   { a: "The", b: "Question", text: "Thirty questions about passports, IDs and fees. Each one written twice, meaning for meaning." },

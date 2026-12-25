@@ -13,6 +13,7 @@ type S = any;
 const s = summary as S, v1 = s.versions?.v1, v2 = s.versions?.v2;
 const verifyCtx = (require as any).context("../../results", false, /^\.\/verify\.json$/);
 const verify: S = verifyCtx.keys().length ? verifyCtx(verifyCtx.keys()[0]) : null;
+const blind = Object.entries<S>(verify?.groups ?? {}).filter(([, g]) => g.found && g.fields["gen_ai.usage.total_tokens"]?.missing === g.found).map(([k]) => k);
 const shotCtx = (require as any).context("../../results", true, /screens\/.*\.(png|jpg|webp)$/);
 
 const capCtx = (require as any).context("../../results", true, /screens\/captions\.json$/);
@@ -105,6 +106,7 @@ function Fix() {
       <tbody>{rows.map(([n, a, b]) => <tr key={n} style={{ borderTop: "2px solid #fff" }}><th style={{ textAlign: "left", font: `400 80px/1 ${serif}`, padding: "44px 0" }}>{n}</th>
         <td>{a[0]} to {a[1]}</td><td style={{ color: b[1] > b[0] ? RED : "#fff" }}>{b[0]} to {b[1]}</td></tr>)}</tbody>
     </table>
+    <div style={{ marginTop: 40, font: `500 44px/1.4 ${sans}` }}>Tokens per conversation: {n0(s.matched.all.tokens_per_run[0])} to {n0(s.matched.all.tokens_per_run[1])}</div>
   </AbsoluteFill>;
 }
 
@@ -116,7 +118,7 @@ export function Demo() {
     {part("film", <FilmPart />)}
     {part("traces", <Traces />)}
     {part("meter", <Card tone={INK} head={<>Can you trust <em>the meter?</em></>} big={verify?.calls ? `${n0(verify.exact)} / ${n0(verify.calls)}` : undefined}
-      body={verify?.calls ? "model calls where every number in Sentry equals the number the provider sent." : "Filled in after verification has run."} />)}
+      body={verify?.calls ? <>model calls where every number in Sentry equals the number the provider sent.{blind.length > 0 && <><br /><span style={{ color: RED }}>The blind spot: {blind.join(", ")}, where no tokens arrive.</span></>}</> : "Filled in after verification has run."} />)}
     {part("fix", <Fix />)}
     {part("end", <AbsoluteFill style={{ background: RED }}><div style={{ position: "absolute", left: 100, top: 110, color: "#fff", font: `500 48px/1.45 ${sans}` }}>
       {v1 ? `Wrong answers: ${v1.overall.en.wrong} of ${v1.overall.en.runs} in English, ${v1.overall.id.wrong} of ${v1.overall.id.runs} in Indonesian.` : "The same question, in two languages."}<br />token-tariff.vercel.app</div><Giant size={420}>Token <em>Tariff</em></Giant></AbsoluteFill>)}

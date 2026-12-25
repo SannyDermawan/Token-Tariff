@@ -30,7 +30,7 @@ test("results section matches summary.json", () => {
     assert.ok(text.includes(`$${c[l].est_cost_usd_per_1000_runs.toFixed(2)}`), `cost ${l}`);
   }
   for (const l of ["en", "id"]) assert.ok(text.includes(`${v1.overall[l].silent_wrong} of ${v1.overall[l].wrong}`), `silent ${l}`);
-  assert.equal(text.includes("Preliminary"), summary.status === "partial");
+  assert.equal(text.includes("Preliminary"), v1.overall.pairs < summary.tasks * summary.plan.models.length * summary.plan.repeats);
 });
 
 test("verification section matches verify.json", () => {
@@ -38,6 +38,9 @@ test("verification section matches verify.json", () => {
   if (!verify?.calls) return assert.match(text, /after the first real calls/);
   assert.ok(text.includes(`${n0(verify.exact)} of ${n0(verify.calls)} match`));
   for (const g of Object.values(verify.groups)) assert.ok(text.includes(`${g.exact} / ${g.calls}`));
+  const lost = verify.differences.find((d) => d.field === "gen_ai.usage.total_tokens" && d.sentry === null);
+  assert.equal(text.includes("blind spot"), !!lost);
+  if (lost) assert.ok(text.includes(lost.mode) && text.includes(n0(lost.raw)));
 });
 
 test("before and after shows what each run says, and a question mark until it ran", () => {
@@ -53,10 +56,12 @@ test("the page has no Indonesian text outside the screenshots", () => {
   assert.doesNotMatch(text, /\b(saya|berapa|tidak|dengan|untuk|yang|salah|benar|gosok|struk)\b/i);
 });
 
-test("the fix section also shows what the fix did to the language of the replies", () => {
+test("the fix section also shows what got worse: the language of the replies and the tokens", () => {
   const text = part("fix"), m = summary.matched;
   if (!m) return assert.doesNotMatch(text, /answered in Indonesian/);
   const { runs, slips: [a, b] } = m.en;
   assert.ok(text.includes(`${a} of ${runs}`) && text.includes(`${b} of ${runs}`));
-  assert.equal(/got\s+worse/.test(text), b > a);
+  const [ta, tb] = m.all.tokens_per_run;
+  assert.ok(text.includes(n0(ta)) && text.includes(n0(tb)));
+  assert.equal(/got\s+worse/.test(text), b > a || tb > ta);
 });

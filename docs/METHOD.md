@@ -6,11 +6,13 @@
 
 **Fairness.** Both sides of a pair use the same form: digits against digits, words against words, each in its own convention (`Rp500,000` and `Rp500.000`, `02/15/2027` and `15/02/2027`). Dates in digits always have a day above 12, so each has one possible reading. `tests/test_tasks_and_check.py` enforces this.
 
-**Runs.** Each conversation is one Sentry trace and one Sentry conversation. English and Indonesian versions of a task run back to back, and the language that goes first alternates. Temperature is 0. Only complete pairs are compared.
+**Runs.** Each conversation is one Sentry trace and one Sentry conversation. English and Indonesian versions of a task run back to back, and the language that goes first alternates. Temperature is 0. Only complete pairs are compared. The gap in wrong answers between the languages is tested on the pairs where only one side was wrong (two-sided sign test, `sign_test_p` in `summary.json`). When it is above 0.05, the site and this repo say that the gap could be chance.
 
 **Metrics.** Tokens come from the provider's `usage` object. Latency is the sum of model call times and leaves out waiting for the free quota, which has its own span. A failed tool call is one that returned an error. A misread is a tool call that succeeded on a wrong value, such as `350.000` read as 350. A run is wrong when any requested field in its RESULT line differs from the key.
 
 **Verification.** `agent/tracing.py` reads the HTTP body below both the OpenAI SDK and Sentry. `harness/verify.py` reads the stored spans back from Sentry and compares them call by call.
+
+The probe run repeats a small question in four ways of calling the model: plain, streaming, streaming with usage requested, and `with_raw_response`. In `sentry-sdk` 3.1.0 with the OpenAI integration, the last one produced spans without token counts. This rests on a few calls per mode, and the counts are in `results/verify.json`.
 
 ## Limitations
 

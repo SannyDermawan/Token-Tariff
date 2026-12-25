@@ -32,13 +32,17 @@ def glance(s: dict, v: dict | None) -> str:
     en, i, t = d["en"], d["id"], d["tariff"]
     ci = t.get("tokens_pct_ci95")
     note = "" if s["status"] == "complete" else f" Preliminary, {d['pairs']} pairs."
+    p = t.get("sign_test_p")
+    gap = " A gap this small can still be chance." if p is not None and p > 0.05 and en["wrong"] != i["wrong"] else ""
     same = "No clear difference in tokens" if ci and ci[0] < 0 < ci[1] else "The token tariff"
     span = f" (95% interval {ci[0]:+.1f}% to {ci[1]:+.1f}%)" if ci else ""
     checked = f"{v['exact']} of {v['calls']} model calls match the provider on every field" if v and v.get("calls") else "Not run yet"
+    if v and v.get("calls") and blind_modes(v):
+        checked = checked.replace(" on every field", "") + f". The rest used `{'`, `'.join(blind_modes(v))}`, where Sentry gets no tokens"
     return "\n".join([
         f"| Wrong answers | {same} | Sentry against the provider |", "|---|---|---|",
-        f"| **{en['wrong']} of {en['runs']}** in English, **{i['wrong']} of {i['runs']}** in Indonesian. "
-        f"{i['silent_wrong']} of those {i['wrong']} raised no error at all.{note} "
+        f"| **{en['wrong']} of {en['runs']}** in English, **{i['wrong']} of {i['runs']}** in Indonesian.{gap} "
+        f"{en['silent_wrong'] + i['silent_wrong']} of those {en['wrong'] + i['wrong']} show no error in the trace.{note} "
         f"| {t['tokens_pct']:+.1f}% for the Indonesian side{span} | {checked} |"])
 
 
@@ -54,9 +58,19 @@ def fix_block(s: dict) -> str:
         out.append(f"| Wrong answers, {name} | {m[lang]['wrong'][0]} | {m[lang]['wrong'][1]} |")
     a, b = m["en"]["slips"]
     out.append(f"| Asked in English, answered in Indonesian | {a} | {b} |")
+    t = m["all"]
+    out.append(f"| Tokens per conversation | {t['tokens_per_run'][0]:,.0f} | {t['tokens_per_run'][1]:,.0f} ({t['tokens_pct']:+.0f}%) |")
+    out += ["", f"{t['fixed']} wrong answers became right and {t['broke']} went the other way."]
     if b > a:
-        out += ["", "The answers got better and the language of the replies got worse. The numbers in a reply can be right while the user cannot read it."]
+        out[-1] += " But two of the three models now answer English users in Indonesian more often. The numbers in such a reply can be right while the user cannot read it."
+    if t["tokens_pct"] > 0:
+        out[-1] += " The longer instructions also cost more tokens."
     return "\n".join(out)
+
+
+def blind_modes(v: dict) -> list[str]:
+    """Ways of calling the model where every span was found and none carried a token count."""
+    return [k for k, g in v["groups"].items() if g["found"] and g["fields"].get("gen_ai.usage.total_tokens", {}).get("missing") == g["found"]]
 
 
 def verify_block(v: dict | None) -> str:
@@ -69,6 +83,8 @@ def verify_block(v: dict | None) -> str:
     for k, g in v["groups"].items():
         cells = " | ".join(f"{g['fields'].get(x, {}).get('match', 0)}" for x, _ in f)
         out.append(f"| {MODE.get(k, k)} | {g['calls']} | {g['found']} | {cells} | **{g['exact']} of {g['calls']}** |")
+    for k in blind_modes(v):
+        out += ["", f"**One blind spot:** through `{k}` Sentry stores the span without any token count, although the provider sent one."]
     if v.get("tools"):
         out += ["", f"Tool calls: Sentry and our own log agree in {v['tools']['calls_match']} of {v['tools']['conversations']} conversations."]
     return "\n".join(out)

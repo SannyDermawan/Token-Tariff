@@ -73,13 +73,17 @@ def bootstrap(pairs: list[tuple[dict, dict]], f, n: int = 2000) -> list[float] |
     return [round(out[int(len(out) * q)], 1) for q in (0.025, 0.975)] if out else None
 
 
+def sign_p(a: int, b: int) -> float | None:
+    """How often a split at least this uneven happens if both directions are equally likely."""
+    n = a + b
+    return round(min(1.0, 2 * sum(math.comb(n, k) for k in range(min(a, b) + 1)) / 2 ** n), 4) if n else None
+
+
 def sign_test(pairs: list[tuple[dict, dict]]) -> dict:
     """Pairs where only one side was wrong, and how surprising the split is if language made no difference."""
     a = sum(not e["correct"] and i["correct"] for e, i in pairs)
     b = sum(e["correct"] and not i["correct"] for e, i in pairs)
-    n = a + b
-    p = min(1.0, 2 * sum(math.comb(n, k) for k in range(min(a, b) + 1)) / 2 ** n) if n else None
-    return {"only_en_wrong": a, "only_id_wrong": b, "sign_test_p": None if p is None else round(p, 4)}
+    return {"only_en_wrong": a, "only_id_wrong": b, "sign_test_p": sign_p(a, b)}
 
 
 def compare(rows: list[dict]) -> dict | None:
@@ -169,13 +173,20 @@ def matched(runs: list[dict], a: str = "v1", b: str = "v2") -> dict | None:
     by: dict = {}
     for r in runs:
         by.setdefault((r["task_id"], r["model"], r["lang"], r["repeat"]), {})[r["prompt_version"]] = r
-    out = {}
+    out, both = {}, [p for p in by.values() if a in p and b in p]
     for lang in ("en", "id"):
-        rows = [p for k, p in by.items() if k[2] == lang and a in p and b in p]
+        rows = [p for p in both if p[a]["lang"] == lang]
         slip = lambda r: wrong_language_replies(r["messages"], r["lang"]) > 0  # noqa: E731
         out[lang] = {"runs": len(rows), "wrong": [sum(not p[v]["correct"] for p in rows) for v in (a, b)],
                      "slips": [sum(slip(p[v]) for p in rows) for v in (a, b)]}
-    return out if out["en"]["runs"] and out["id"]["runs"] else None
+    if not (out["en"]["runs"] and out["id"]["runs"]):
+        return None
+    fixed = sum(not p[a]["correct"] and p[b]["correct"] for p in both)
+    broke = sum(p[a]["correct"] and not p[b]["correct"] for p in both)
+    tok = [round(sum(p[v]["input_tokens"] + p[v]["output_tokens"] for p in both) / len(both), 1) for v in (a, b)]
+    out["all"] = {"runs": len(both), "fixed": fixed, "broke": broke, "sign_test_p": sign_p(fixed, broke),
+                  "tokens_per_run": tok, "tokens_pct": pct(*tok)}
+    return out
 
 
 def steps(r: dict, spans: list[dict]) -> list[dict]:

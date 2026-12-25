@@ -217,9 +217,18 @@ dialog::backdrop { background: rgba(0,0,0,.86); }
 .ba-row b { text-align: right; font: 700 48px/1 var(--mono); letter-spacing: -.07em; }
 .ba .dots { gap: 4px; } .ba .dots i { width: 12px; border-radius: 3px; }
 .ba .key { grid-column: 1 / -1; }
-.slips-lang { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px 48px; align-items: center; margin-top: 48px; padding: 32px 36px; border-radius: 14px; background: #1c1817; }
+.slips-lang { display: grid; grid-template-columns: .8fr 1fr 1fr; gap: 24px 48px; align-items: center; margin-top: 48px; padding: 32px 36px; border-radius: 14px; background: #1c1817; }
+.blind { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; align-items: center; max-width: 960px; margin: 48px auto 0; padding: 32px 36px; border-radius: 14px; background: #0b0b0b; }
+.blind h3 { font: 400 40px/1.1 var(--serif); letter-spacing: -.02em; }
+.blind p { margin-top: 10px; color: var(--mute); }
+.blind code { font: 500 .92em var(--mono); color: #fff; }
+.blind dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.blind dl div { padding: 18px 20px; border-radius: 10px; background: #1c1817; }
+.blind dt { font-size: 15px; color: var(--mute); }
+.blind dd { margin-top: 8px; font: 600 30px/1 var(--mono); letter-spacing: -.05em; }
+.blind .gone dd { color: var(--red); }
 .slips-lang h3 { font: 400 40px/1.1 var(--serif); letter-spacing: -.02em; }
-.slips-lang p { margin-top: 10px; color: var(--mute); }
+.slips-lang p { color: var(--mute); font-size: 15px; }
 .slip-bars { display: grid; gap: 10px; }
 .slip-bars .vs { grid-template-columns: 62px 1fr 96px; }
 .diff { margin-top: 32px; padding: 28px; border-radius: 12px; background: #1c1817; font: 500 14px/1.65 var(--mono); white-space: pre-wrap; }
@@ -278,6 +287,7 @@ dialog::backdrop { background: rgba(0,0,0,.86); }
   .slips .slip-shadow { width: 100%; max-width: 420px; }
   .links { grid-template-columns: 1fr 1fr; }
   .cards { max-width: 460px; }
+  .blind { grid-template-columns: 1fr; padding: 26px 22px; }
   .slips-lang { grid-template-columns: 1fr; padding: 26px 22px; }
   .wall figure { grid-column: 1 / -1; }
   .fall-head span:last-child { white-space: nowrap; }

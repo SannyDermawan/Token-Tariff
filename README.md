@@ -35,7 +35,7 @@
 <!-- glance:start -->
 | Wrong answers | No clear difference in tokens | Sentry against the provider |
 |---|---|---|
-| **10 of 90** in English, **14 of 90** in Indonesian. 12 of those 14 raised no error at all. Preliminary, 90 pairs. | +2.9% for the Indonesian side (95% interval -1.3% to +7.8%) | 1110 of 1112 model calls match the provider on every field |
+| **10 of 90** in English, **14 of 90** in Indonesian. A gap this small can still be chance. 21 of those 24 show no error in the trace. Preliminary, 90 pairs. | +2.9% for the Indonesian side (95% interval -1.3% to +7.8%) | 1110 of 1112 model calls match the provider. The rest used `with_raw_response`, where Sentry gets no tokens |
 <!-- glance:end -->
 
 | At a glance | |
@@ -114,6 +114,8 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 | Streaming, usage requested | 3 | 3 | 3 | 3 | 3 | 3 | **3 of 3** |
 | with_raw_response | 2 | 2 | 0 | 0 | 0 | 2 | **0 of 2** |
 
+**One blind spot:** through `with_raw_response` Sentry stores the span without any token count, although the provider sent one.
+
 Tool calls: Sentry and our own log agree in 359 of 359 conversations.
 <!-- verify:end -->
 
@@ -166,8 +168,9 @@ The same conversations in both versions (89 in English, 90 in Indonesian so far)
 | Wrong answers, English | 9 | 1 |
 | Wrong answers, Indonesian | 14 | 4 |
 | Asked in English, answered in Indonesian | 13 | 32 |
+| Tokens per conversation | 2,040 | 2,678 (+31%) |
 
-The answers got better and the language of the replies got worse. The numbers in a reply can be right while the user cannot read it.
+19 wrong answers became right and 1 went the other way. But two of the three models now answer English users in Indonesian more often. The numbers in such a reply can be right while the user cannot read it. The longer instructions also cost more tokens.
 <!-- fix:end -->
 
 v2 was written after reading 131 of the 180 v1 conversations and runs on the same 30 tasks. It shows whether the fix works on mistakes that were already seen, not on new ones.
