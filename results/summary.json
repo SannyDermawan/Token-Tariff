@@ -1,7 +1,7 @@
 {
- "generated_at": "2026-12-24T22:08:32Z",
+ "generated_at": "2026-12-25T02:34:36Z",
  "status": "partial",
- "runs_done": 348,
+ "runs_done": 356,
  "runs_planned": 360,
  "tasks": 30,
  "plan": {
@@ -1414,74 +1414,74 @@
   },
   "v2": {
    "overall": {
-    "pairs": 84,
+    "pairs": 87,
     "en": {
-     "runs": 84,
-     "input_tokens": 186442,
-     "output_tokens": 16782,
-     "reasoning_tokens": 2808,
-     "cached_tokens": 38656,
-     "tokens": 203224,
-     "tokens_per_run": 2419.3,
-     "output_tokens_per_run": 199.8,
-     "model_calls": 219,
-     "model_calls_per_run": 2.61,
-     "median_model_latency_s": 0.763,
-     "mean_model_latency_s": 1.115,
-     "tool_calls": 112,
+     "runs": 87,
+     "input_tokens": 204939,
+     "output_tokens": 18302,
+     "reasoning_tokens": 3003,
+     "cached_tokens": 41472,
+     "tokens": 223241,
+     "tokens_per_run": 2566.0,
+     "output_tokens_per_run": 210.4,
+     "model_calls": 238,
+     "model_calls_per_run": 2.74,
+     "median_model_latency_s": 0.79,
+     "mean_model_latency_s": 1.149,
+     "tool_calls": 122,
      "tool_failures": 1,
-     "tool_failure_rate": 0.0089,
+     "tool_failure_rate": 0.0082,
      "retries": 0,
      "bad_generations": 2,
      "misread_calls": 0,
      "runs_with_misread": 0,
-     "correct": 83,
+     "correct": 86,
      "wrong": 1,
-     "wrong_rate": 0.0119,
+     "wrong_rate": 0.0115,
      "silent_wrong": 1,
      "missing_result_line": 0,
-     "wrong_language_replies": 36,
-     "est_cost_usd": 0.115035,
-     "est_cost_usd_per_1000_runs": 1.3695
+     "wrong_language_replies": 39,
+     "est_cost_usd": 0.125919,
+     "est_cost_usd_per_1000_runs": 1.4473
     },
     "id": {
-     "runs": 84,
-     "input_tokens": 187427,
-     "output_tokens": 17715,
-     "reasoning_tokens": 3197,
-     "cached_tokens": 45312,
-     "tokens": 205142,
-     "tokens_per_run": 2442.2,
-     "output_tokens_per_run": 210.9,
-     "model_calls": 225,
-     "model_calls_per_run": 2.68,
-     "median_model_latency_s": 0.805,
-     "mean_model_latency_s": 1.079,
-     "tool_calls": 113,
+     "runs": 87,
+     "input_tokens": 206046,
+     "output_tokens": 19275,
+     "reasoning_tokens": 3404,
+     "cached_tokens": 52480,
+     "tokens": 225321,
+     "tokens_per_run": 2589.9,
+     "output_tokens_per_run": 221.6,
+     "model_calls": 244,
+     "model_calls_per_run": 2.8,
+     "median_model_latency_s": 0.811,
+     "mean_model_latency_s": 1.116,
+     "tool_calls": 123,
      "tool_failures": 1,
-     "tool_failure_rate": 0.0088,
+     "tool_failure_rate": 0.0081,
      "retries": 7,
      "bad_generations": 8,
      "misread_calls": 3,
      "runs_with_misread": 3,
-     "correct": 80,
+     "correct": 83,
      "wrong": 4,
-     "wrong_rate": 0.0476,
+     "wrong_rate": 0.046,
      "silent_wrong": 3,
      "missing_result_line": 1,
      "wrong_language_replies": 0,
-     "est_cost_usd": 0.115936,
-     "est_cost_usd_per_1000_runs": 1.3802
+     "est_cost_usd": 0.12676,
+     "est_cost_usd_per_1000_runs": 1.457
     },
     "tariff": {
      "tokens_pct": 0.9,
      "tokens_pct_ci95": [
-      -2.1,
-      4.2
+      -2.4,
+      4.3
      ],
-     "output_tokens_pct": 5.6,
-     "latency_pct": -3.2,
-     "cost_pct": 0.8,
+     "output_tokens_pct": 5.3,
+     "latency_pct": -2.9,
+     "cost_pct": 0.7,
      "tool_failures_en": 1,
      "tool_failures_id": 1,
      "wrong_en": 1,
@@ -1493,74 +1493,74 @@
    },
    "by_model": {
     "openai/gpt-oss-120b": {
-     "pairs": 27,
+     "pairs": 28,
      "en": {
-      "runs": 27,
-      "input_tokens": 49170,
-      "output_tokens": 5834,
-      "reasoning_tokens": 1315,
-      "cached_tokens": 15872,
-      "tokens": 55004,
-      "tokens_per_run": 2037.2,
-      "output_tokens_per_run": 216.1,
-      "model_calls": 68,
-      "model_calls_per_run": 2.52,
-      "median_model_latency_s": 0.702,
-      "mean_model_latency_s": 0.836,
-      "tool_calls": 34,
+      "runs": 28,
+      "input_tokens": 54221,
+      "output_tokens": 6316,
+      "reasoning_tokens": 1394,
+      "cached_tokens": 17920,
+      "tokens": 60537,
+      "tokens_per_run": 2162.0,
+      "output_tokens_per_run": 225.6,
+      "model_calls": 74,
+      "model_calls_per_run": 2.64,
+      "median_model_latency_s": 0.712,
+      "mean_model_latency_s": 0.868,
+      "tool_calls": 37,
       "tool_failures": 0,
       "tool_failure_rate": 0.0,
       "retries": 0,
       "bad_generations": 2,
       "misread_calls": 0,
       "runs_with_misread": 0,
-      "correct": 27,
+      "correct": 28,
       "wrong": 0,
       "wrong_rate": 0.0,
       "silent_wrong": 0,
       "missing_result_line": 0,
-      "wrong_language_replies": 16,
-      "est_cost_usd": 0.020368,
-      "est_cost_usd_per_1000_runs": 0.7544
+      "wrong_language_replies": 19,
+      "est_cost_usd": 0.022377,
+      "est_cost_usd_per_1000_runs": 0.7992
      },
      "id": {
-      "runs": 27,
-      "input_tokens": 49931,
-      "output_tokens": 6379,
-      "reasoning_tokens": 1777,
-      "cached_tokens": 21248,
-      "tokens": 56310,
-      "tokens_per_run": 2085.6,
-      "output_tokens_per_run": 236.3,
-      "model_calls": 74,
-      "model_calls_per_run": 2.74,
-      "median_model_latency_s": 0.757,
-      "mean_model_latency_s": 0.947,
-      "tool_calls": 35,
+      "runs": 28,
+      "input_tokens": 53920,
+      "output_tokens": 6852,
+      "reasoning_tokens": 1870,
+      "cached_tokens": 23040,
+      "tokens": 60772,
+      "tokens_per_run": 2170.4,
+      "output_tokens_per_run": 244.7,
+      "model_calls": 79,
+      "model_calls_per_run": 2.82,
+      "median_model_latency_s": 0.783,
+      "mean_model_latency_s": 0.973,
+      "tool_calls": 37,
       "tool_failures": 0,
       "tool_failure_rate": 0.0,
       "retries": 6,
       "bad_generations": 8,
       "misread_calls": 1,
       "runs_with_misread": 1,
-      "correct": 25,
+      "correct": 26,
       "wrong": 2,
-      "wrong_rate": 0.0741,
+      "wrong_rate": 0.0714,
       "silent_wrong": 1,
       "missing_result_line": 1,
       "wrong_language_replies": 0,
-      "est_cost_usd": 0.021006,
-      "est_cost_usd_per_1000_runs": 0.778
+      "est_cost_usd": 0.022659,
+      "est_cost_usd_per_1000_runs": 0.8092
      },
      "tariff": {
-      "tokens_pct": 2.4,
+      "tokens_pct": 0.4,
       "tokens_pct_ci95": [
-       -6.3,
-       9.6
+       -7.8,
+       7.9
       ],
-      "output_tokens_pct": 9.3,
-      "latency_pct": 13.3,
-      "cost_pct": 3.1,
+      "output_tokens_pct": 8.5,
+      "latency_pct": 12.1,
+      "cost_pct": 1.3,
       "tool_failures_en": 0,
       "tool_failures_id": 0,
       "wrong_en": 0,
@@ -1571,74 +1571,74 @@
      }
     },
     "openai/gpt-oss-20b": {
-     "pairs": 28,
+     "pairs": 29,
      "en": {
-      "runs": 28,
-      "input_tokens": 57686,
-      "output_tokens": 6209,
-      "reasoning_tokens": 1493,
-      "cached_tokens": 22784,
-      "tokens": 63895,
-      "tokens_per_run": 2282.0,
-      "output_tokens_per_run": 221.8,
-      "model_calls": 77,
-      "model_calls_per_run": 2.75,
-      "median_model_latency_s": 0.678,
-      "mean_model_latency_s": 0.742,
-      "tool_calls": 42,
+      "runs": 29,
+      "input_tokens": 63965,
+      "output_tokens": 6780,
+      "reasoning_tokens": 1609,
+      "cached_tokens": 23552,
+      "tokens": 70745,
+      "tokens_per_run": 2439.5,
+      "output_tokens_per_run": 233.8,
+      "model_calls": 84,
+      "model_calls_per_run": 2.9,
+      "median_model_latency_s": 0.7,
+      "mean_model_latency_s": 0.788,
+      "tool_calls": 46,
       "tool_failures": 1,
-      "tool_failure_rate": 0.0238,
+      "tool_failure_rate": 0.0217,
       "retries": 0,
       "bad_generations": 0,
       "misread_calls": 0,
       "runs_with_misread": 0,
-      "correct": 27,
+      "correct": 28,
       "wrong": 1,
-      "wrong_rate": 0.0357,
+      "wrong_rate": 0.0345,
       "silent_wrong": 1,
       "missing_result_line": 0,
       "wrong_language_replies": 20,
-      "est_cost_usd": 0.012042,
-      "est_cost_usd_per_1000_runs": 0.4301
+      "est_cost_usd": 0.013315,
+      "est_cost_usd_per_1000_runs": 0.4591
      },
      "id": {
-      "runs": 28,
-      "input_tokens": 58000,
-      "output_tokens": 6558,
-      "reasoning_tokens": 1420,
-      "cached_tokens": 24064,
-      "tokens": 64558,
-      "tokens_per_run": 2305.6,
-      "output_tokens_per_run": 234.2,
-      "model_calls": 77,
-      "model_calls_per_run": 2.75,
-      "median_model_latency_s": 0.569,
-      "mean_model_latency_s": 0.736,
-      "tool_calls": 42,
+      "runs": 29,
+      "input_tokens": 65489,
+      "output_tokens": 7152,
+      "reasoning_tokens": 1534,
+      "cached_tokens": 28416,
+      "tokens": 72641,
+      "tokens_per_run": 2504.9,
+      "output_tokens_per_run": 246.6,
+      "model_calls": 85,
+      "model_calls_per_run": 2.93,
+      "median_model_latency_s": 0.574,
+      "mean_model_latency_s": 0.781,
+      "tool_calls": 47,
       "tool_failures": 1,
-      "tool_failure_rate": 0.0238,
+      "tool_failure_rate": 0.0213,
       "retries": 1,
       "bad_generations": 0,
       "misread_calls": 2,
       "runs_with_misread": 2,
-      "correct": 26,
+      "correct": 27,
       "wrong": 2,
-      "wrong_rate": 0.0714,
+      "wrong_rate": 0.069,
       "silent_wrong": 2,
       "missing_result_line": 0,
       "wrong_language_replies": 0,
-      "est_cost_usd": 0.012221,
-      "est_cost_usd_per_1000_runs": 0.4365
+      "est_cost_usd": 0.013708,
+      "est_cost_usd_per_1000_runs": 0.4727
      },
      "tariff": {
-      "tokens_pct": 1.0,
+      "tokens_pct": 2.7,
       "tokens_pct_ci95": [
-       -6.3,
-       9.4
+       -4.8,
+       10.6
       ],
-      "output_tokens_pct": 5.6,
-      "latency_pct": -0.8,
-      "cost_pct": 1.5,
+      "output_tokens_pct": 5.5,
+      "latency_pct": -0.9,
+      "cost_pct": 3.0,
       "tool_failures_en": 1,
       "tool_failures_id": 1,
       "wrong_en": 1,
@@ -1649,74 +1649,74 @@
      }
     },
     "qwen/qwen3.8-27b": {
-     "pairs": 29,
+     "pairs": 30,
      "en": {
-      "runs": 29,
-      "input_tokens": 79586,
-      "output_tokens": 4739,
+      "runs": 30,
+      "input_tokens": 86753,
+      "output_tokens": 5206,
       "reasoning_tokens": 0,
       "cached_tokens": 0,
-      "tokens": 84325,
-      "tokens_per_run": 2907.8,
-      "output_tokens_per_run": 163.4,
-      "model_calls": 74,
-      "model_calls_per_run": 2.55,
-      "median_model_latency_s": 0.996,
-      "mean_model_latency_s": 1.737,
-      "tool_calls": 36,
+      "tokens": 91959,
+      "tokens_per_run": 3065.3,
+      "output_tokens_per_run": 173.5,
+      "model_calls": 80,
+      "model_calls_per_run": 2.67,
+      "median_model_latency_s": 1.015,
+      "mean_model_latency_s": 1.761,
+      "tool_calls": 39,
       "tool_failures": 0,
       "tool_failure_rate": 0.0,
       "retries": 0,
       "bad_generations": 0,
       "misread_calls": 0,
       "runs_with_misread": 0,
-      "correct": 29,
+      "correct": 30,
       "wrong": 0,
       "wrong_rate": 0.0,
       "silent_wrong": 0,
       "missing_result_line": 0,
       "wrong_language_replies": 0,
-      "est_cost_usd": 0.082625,
-      "est_cost_usd_per_1000_runs": 2.8491
+      "est_cost_usd": 0.090226,
+      "est_cost_usd_per_1000_runs": 3.0075
      },
      "id": {
-      "runs": 29,
-      "input_tokens": 79496,
-      "output_tokens": 4778,
+      "runs": 30,
+      "input_tokens": 86637,
+      "output_tokens": 5271,
       "reasoning_tokens": 0,
-      "cached_tokens": 0,
-      "tokens": 84274,
-      "tokens_per_run": 2906.0,
-      "output_tokens_per_run": 164.8,
-      "model_calls": 74,
-      "model_calls_per_run": 2.55,
-      "median_model_latency_s": 1.009,
-      "mean_model_latency_s": 1.534,
-      "tool_calls": 36,
+      "cached_tokens": 1024,
+      "tokens": 91908,
+      "tokens_per_run": 3063.6,
+      "output_tokens_per_run": 175.7,
+      "model_calls": 80,
+      "model_calls_per_run": 2.67,
+      "median_model_latency_s": 1.011,
+      "mean_model_latency_s": 1.574,
+      "tool_calls": 39,
       "tool_failures": 0,
       "tool_failure_rate": 0.0,
       "retries": 0,
       "bad_generations": 0,
       "misread_calls": 0,
       "runs_with_misread": 0,
-      "correct": 29,
+      "correct": 30,
       "wrong": 0,
       "wrong_rate": 0.0,
       "silent_wrong": 0,
       "missing_result_line": 0,
       "wrong_language_replies": 0,
-      "est_cost_usd": 0.082709,
-      "est_cost_usd_per_1000_runs": 2.852
+      "est_cost_usd": 0.090394,
+      "est_cost_usd_per_1000_runs": 3.0131
      },
      "tariff": {
       "tokens_pct": -0.1,
       "tokens_pct_ci95": [
        -0.3,
-       0.2
+       0.1
       ],
-      "output_tokens_pct": 0.8,
-      "latency_pct": -11.7,
-      "cost_pct": 0.1,
+      "output_tokens_pct": 1.2,
+      "latency_pct": -10.6,
+      "cost_pct": 0.2,
       "tool_failures_en": 0,
       "tool_failures_id": 0,
       "wrong_en": 0,
@@ -1885,74 +1885,74 @@
      }
     },
     "multi_turn": {
-     "pairs": 9,
+     "pairs": 12,
      "en": {
-      "runs": 9,
-      "input_tokens": 57728,
-      "output_tokens": 4404,
-      "reasoning_tokens": 516,
-      "cached_tokens": 13056,
-      "tokens": 62132,
-      "tokens_per_run": 6903.6,
-      "output_tokens_per_run": 489.3,
-      "model_calls": 57,
+      "runs": 12,
+      "input_tokens": 76225,
+      "output_tokens": 5924,
+      "reasoning_tokens": 711,
+      "cached_tokens": 15872,
+      "tokens": 82149,
+      "tokens_per_run": 6845.8,
+      "output_tokens_per_run": 493.7,
+      "model_calls": 76,
       "model_calls_per_run": 6.33,
-      "median_model_latency_s": 2.633,
-      "mean_model_latency_s": 2.493,
-      "tool_calls": 27,
+      "median_model_latency_s": 2.326,
+      "mean_model_latency_s": 2.393,
+      "tool_calls": 37,
       "tool_failures": 0,
       "tool_failure_rate": 0.0,
       "retries": 0,
       "bad_generations": 0,
       "misread_calls": 0,
       "runs_with_misread": 0,
-      "correct": 8,
+      "correct": 11,
       "wrong": 1,
-      "wrong_rate": 0.1111,
+      "wrong_rate": 0.0833,
       "silent_wrong": 1,
       "missing_result_line": 0,
-      "wrong_language_replies": 9,
-      "est_cost_usd": 0.037885,
-      "est_cost_usd_per_1000_runs": 4.2094
+      "wrong_language_replies": 12,
+      "est_cost_usd": 0.048768,
+      "est_cost_usd_per_1000_runs": 4.064
      },
      "id": {
-      "runs": 9,
-      "input_tokens": 58239,
-      "output_tokens": 4719,
-      "reasoning_tokens": 564,
-      "cached_tokens": 13568,
-      "tokens": 62958,
-      "tokens_per_run": 6995.3,
-      "output_tokens_per_run": 524.3,
-      "model_calls": 57,
+      "runs": 12,
+      "input_tokens": 76858,
+      "output_tokens": 6279,
+      "reasoning_tokens": 771,
+      "cached_tokens": 20736,
+      "tokens": 83137,
+      "tokens_per_run": 6928.1,
+      "output_tokens_per_run": 523.2,
+      "model_calls": 76,
       "model_calls_per_run": 6.33,
-      "median_model_latency_s": 2.563,
-      "mean_model_latency_s": 2.62,
-      "tool_calls": 27,
+      "median_model_latency_s": 2.465,
+      "mean_model_latency_s": 2.501,
+      "tool_calls": 37,
       "tool_failures": 0,
       "tool_failure_rate": 0.0,
       "retries": 0,
       "bad_generations": 0,
       "misread_calls": 0,
       "runs_with_misread": 0,
-      "correct": 8,
+      "correct": 11,
       "wrong": 1,
-      "wrong_rate": 0.1111,
+      "wrong_rate": 0.0833,
       "silent_wrong": 1,
       "missing_result_line": 0,
       "wrong_language_replies": 0,
-      "est_cost_usd": 0.038292,
-      "est_cost_usd_per_1000_runs": 4.2546
+      "est_cost_usd": 0.049116,
+      "est_cost_usd_per_1000_runs": 4.093
      },
      "tariff": {
-      "tokens_pct": 1.3,
+      "tokens_pct": 1.2,
       "tokens_pct_ci95": [
-       0.1,
-       2.6
+       -2.9,
+       5.3
       ],
-      "output_tokens_pct": 7.2,
-      "latency_pct": 5.1,
-      "cost_pct": 1.1,
+      "output_tokens_pct": 6.0,
+      "latency_pct": 4.5,
+      "cost_pct": 0.7,
       "tool_failures_en": 0,
       "tool_failures_id": 0,
       "wrong_en": 1,
@@ -2044,28 +2044,28 @@
    "tools": {
     "get_requirements": {
      "en": {
-      "calls": 42,
+      "calls": 45,
       "failed": 0
      },
      "id": {
-      "calls": 42,
+      "calls": 46,
       "failed": 0
      }
     },
     "calc_fee": {
      "en": {
-      "calls": 45,
+      "calls": 52,
       "failed": 1
      },
      "id": {
-      "calls": 45,
+      "calls": 51,
       "failed": 1
      }
     },
     "unparsable_call": {
      "en": {
-      "calls": 2,
-      "failed": 2
+      "calls": 3,
+      "failed": 3
      },
      "id": {
       "calls": 8,
@@ -2074,11 +2074,11 @@
     },
     "find_slot": {
      "id": {
-      "calls": 26,
+      "calls": 29,
       "failed": 0
      },
      "en": {
-      "calls": 25,
+      "calls": 28,
       "failed": 0
      }
     }
@@ -2173,10 +2173,9 @@
      },
      "steps": [
       {
-       "kind": "tool",
-       "name": "calc_fee",
-       "ok": true,
-       "ms": 0.12
+       "kind": "model",
+       "ms": 210.4,
+       "tokens": 704
       },
       {
        "kind": "tool",
@@ -2185,16 +2184,57 @@
        "ms": 0.12
       },
       {
+       "kind": "model",
+       "ms": 272.2,
+       "tokens": 826
+      },
+      {
        "kind": "tool",
        "name": "calc_fee",
        "ok": true,
        "ms": 0.12
+      },
+      {
+       "kind": "model",
+       "ms": 579.2,
+       "tokens": 829
+      },
+      {
+       "kind": "tool",
+       "name": "calc_fee",
+       "ok": true,
+       "ms": 0.12
+      },
+      {
+       "kind": "model",
+       "ms": 383.0,
+       "tokens": 917
       },
       {
        "kind": "tool",
        "name": "get_requirements",
        "ok": true,
        "ms": 0.12
+      },
+      {
+       "kind": "model",
+       "ms": 164.9,
+       "tokens": 993
+      },
+      {
+       "kind": "model",
+       "ms": 171.6,
+       "tokens": 1106
+      },
+      {
+       "kind": "model",
+       "ms": 124.2,
+       "tokens": 1164
+      },
+      {
+       "kind": "model",
+       "ms": 218.2,
+       "tokens": 1314
       }
      ],
      "conversation_id": "v2-m02-en-gpt-oss-20b-r1-cfd49f"
@@ -2228,10 +2268,9 @@
      },
      "steps": [
       {
-       "kind": "tool",
-       "name": "calc_fee",
-       "ok": true,
-       "ms": 0.12
+       "kind": "model",
+       "ms": 245.4,
+       "tokens": 702
       },
       {
        "kind": "tool",
@@ -2240,16 +2279,57 @@
        "ms": 0.12
       },
       {
+       "kind": "model",
+       "ms": 251.6,
+       "tokens": 807
+      },
+      {
        "kind": "tool",
        "name": "calc_fee",
        "ok": true,
        "ms": 0.12
+      },
+      {
+       "kind": "model",
+       "ms": 349.4,
+       "tokens": 845
+      },
+      {
+       "kind": "tool",
+       "name": "calc_fee",
+       "ok": true,
+       "ms": 0.12
+      },
+      {
+       "kind": "model",
+       "ms": 226.8,
+       "tokens": 945
       },
       {
        "kind": "tool",
        "name": "get_requirements",
        "ok": true,
        "ms": 0.12
+      },
+      {
+       "kind": "model",
+       "ms": 199.9,
+       "tokens": 1015
+      },
+      {
+       "kind": "model",
+       "ms": 476.9,
+       "tokens": 1169
+      },
+      {
+       "kind": "model",
+       "ms": 235.3,
+       "tokens": 1207
+      },
+      {
+       "kind": "model",
+       "ms": 382.1,
+       "tokens": 1417
       }
      ],
      "conversation_id": "v2-m02-id-gpt-oss-20b-r1-5cb0e9"
@@ -2618,6 +2698,12 @@
     ],
     [
      "m03",
+     "openai/gpt-oss-120b",
+     true,
+     true
+    ],
+    [
+     "m03",
      "openai/gpt-oss-20b",
      false,
      true
@@ -2630,6 +2716,18 @@
     ],
     [
      "m04",
+     "openai/gpt-oss-20b",
+     true,
+     true
+    ],
+    [
+     "m04",
+     "qwen/qwen3.8-27b",
+     true,
+     true
+    ],
+    [
+     "m05",
      "qwen/qwen3.8-27b",
      true,
      true
@@ -2764,23 +2862,23 @@
   }
  },
  "first_run": "2026-12-22",
- "last_run": "2026-12-24",
+ "last_run": "2026-12-25",
  "matched": {
   "en": {
-   "runs": 84,
+   "runs": 88,
    "wrong": [
     8,
     1
    ],
    "slips": [
-    12,
-    30
+    13,
+    31
    ]
   },
   "id": {
-   "runs": 84,
+   "runs": 88,
    "wrong": [
-    13,
+    14,
     4
    ],
    "slips": [
