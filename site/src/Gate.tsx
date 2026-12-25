@@ -13,6 +13,18 @@ function Reveal() {
     </>
   );
   const { en, id, tariff } = v1.overall;
+  // A gap that can be chance is not printed as a multiple. The ticket then shows the two counts and the mistakes nobody was warned about.
+  if ((tariff.sign_test_p ?? 1) > 0.05) return (
+    <>
+      <small>LANGUAGE TAX</small>
+      <strong className="pairwise">{id.wrong} vs {en.wrong}</strong>
+      <p>wrong answers, Indonesian against English. That could be chance.</p>
+      <hr />
+      <strong className="second">{en.silent_wrong + id.silent_wrong} of {en.wrong + id.wrong}</strong>
+      <p>wrong answers showed no error at all</p>
+      {summary.status === "partial" && <em>preliminary, {v1.overall.pairs} pairs so far</em>}
+    </>
+  );
   return (
     <>
       <small>LANGUAGE TAX</small>
