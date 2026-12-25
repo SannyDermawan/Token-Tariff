@@ -1,39 +1,39 @@
 {
- "generated_at": "2026-12-25T02:35:47Z",
+ "generated_at": "2026-12-25T06:03:58Z",
  "groups": {
   "matrix": {
-   "calls": 1082,
-   "found": 1082,
-   "exact": 1082,
+   "calls": 1101,
+   "found": 1101,
+   "exact": 1101,
    "fields": {
     "gen_ai.usage.input_tokens": {
-     "match": 1082
+     "match": 1101
     },
     "gen_ai.usage.output_tokens": {
-     "match": 1082
+     "match": 1101
     },
     "gen_ai.usage.total_tokens": {
-     "match": 1082
+     "match": 1101
     },
     "gen_ai.usage.cache_read.input_tokens": {
-     "match": 1082
+     "match": 1101
     },
     "gen_ai.usage.reasoning.output_tokens": {
-     "match": 1082
+     "match": 1101
     },
     "gen_ai.response.model": {
-     "match": 1082
+     "match": 1101
     }
    }
   }
  },
- "calls": 1082,
- "found": 1082,
- "exact": 1082,
+ "calls": 1101,
+ "found": 1101,
+ "exact": 1101,
  "differences": [],
  "tools": {
-  "conversations": 356,
-  "calls_match": 356,
-  "failures_match": 356
+  "conversations": 359,
+  "calls_match": 359,
+  "failures_match": 359
  }
 }

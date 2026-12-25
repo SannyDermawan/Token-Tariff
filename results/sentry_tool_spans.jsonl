@@ -1,3 +1,13 @@
+{"id": "a2b3597bd926ef2e", "trace": "e325c9168f8142c7a381d422bba17870", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-25T06:02:40+00:00", "project.name": "token-tariff"}
+{"id": "ad8f972dcbf66313", "trace": "e325c9168f8142c7a381d422bba17870", "gen_ai.tool.name": "find_slot", "span.status": "error", "timestamp": "2026-12-25T06:02:34+00:00", "project.name": "token-tariff"}
+{"id": "a7efe859fc8a1478", "trace": "e325c9168f8142c7a381d422bba17870", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-25T06:02:21+00:00", "project.name": "token-tariff"}
+{"id": "b664ab13e172a2fb", "trace": "e325c9168f8142c7a381d422bba17870", "gen_ai.tool.name": "get_requirements", "span.status": "ok", "timestamp": "2026-12-25T06:02:09+00:00", "project.name": "token-tariff"}
+{"id": "bcf35a6dd6fc026d", "trace": "f9f9054c9f71475189e10dfc1915955c", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-25T06:01:56+00:00", "project.name": "token-tariff"}
+{"id": "ab4f96cdca4169ea", "trace": "365ffecda6d94c92808032e0d8624854", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-25T06:01:50+00:00", "project.name": "token-tariff"}
+{"id": "a842426fc9a1ec0a", "trace": "f9f9054c9f71475189e10dfc1915955c", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-25T06:01:43+00:00", "project.name": "token-tariff"}
+{"id": "b4ed97ba3e2ad705", "trace": "365ffecda6d94c92808032e0d8624854", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-25T06:01:37+00:00", "project.name": "token-tariff"}
+{"id": "bcb6e5798f2d3deb", "trace": "f9f9054c9f71475189e10dfc1915955c", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-25T06:01:31+00:00", "project.name": "token-tariff"}
+{"id": "b21c798e416a9164", "trace": "365ffecda6d94c92808032e0d8624854", "gen_ai.tool.name": "get_requirements", "span.status": "ok", "timestamp": "2026-12-25T06:01:24+00:00", "project.name": "token-tariff"}
 {"id": "a0eb11aa30b6c6d3", "trace": "e3879b363dcb48c98641932d73a824a1", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-25T02:34:29+00:00", "project.name": "token-tariff"}
 {"id": "964a71f464f6fff1", "trace": "e3879b363dcb48c98641932d73a824a1", "gen_ai.tool.name": "calc_fee", "span.status": "ok", "timestamp": "2026-12-25T02:34:16+00:00", "project.name": "token-tariff"}
 {"id": "820711625bed2d83", "trace": "129ac609c7b445499460a4697125ec14", "gen_ai.tool.name": "find_slot", "span.status": "ok", "timestamp": "2026-12-25T02:34:10+00:00", "project.name": "token-tariff"}

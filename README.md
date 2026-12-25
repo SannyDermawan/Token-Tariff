@@ -35,7 +35,7 @@
 <!-- glance:start -->
 | Wrong answers | No clear difference in tokens | Sentry against the provider |
 |---|---|---|
-| **10 of 90** in English, **14 of 90** in Indonesian. 12 of those 14 raised no error at all. Preliminary, 90 pairs. | +2.9% for the Indonesian side (95% interval -1.3% to +7.8%) | 1082 of 1082 model calls match the provider on every field |
+| **10 of 90** in English, **14 of 90** in Indonesian. 12 of those 14 raised no error at all. Preliminary, 90 pairs. | +2.9% for the Indonesian side (95% interval -1.3% to +7.8%) | 1101 of 1101 model calls match the provider on every field |
 <!-- glance:end -->
 
 | At a glance | |
@@ -84,14 +84,14 @@ Two people walk up to the same counter and ask for the same thing.
 ## Results
 
 <!-- results:start -->
-**Preliminary:** 356 of 360 conversations, 2026-12-22 to 2026-12-25.
+**Preliminary:** 359 of 360 conversations, 2026-12-22 to 2026-12-25.
 
 | Version | Language | Pairs | Tokens / run | Tool calls failed | Misread calls | Wrong answers | Wrong with no error |
 |---|---|---|---|---|---|---|---|
 | v1 | English | 90 | 2,032 | 2 of 128 | 5 | **10 of 90** | 9 |
 | v1 | Indonesian | 90 | 2,090 | 1 of 130 | 6 | **14 of 90** | 12 |
-| v2 | English | 87 | 2,566 | 1 of 122 | 0 | **1 of 87** | 1 |
-| v2 | Indonesian | 87 | 2,590 | 1 of 123 | 3 | **4 of 87** | 3 |
+| v2 | English | 89 | 2,642 | 1 of 128 | 0 | **1 of 89** | 1 |
+| v2 | Indonesian | 89 | 2,661 | 1 of 129 | 3 | **4 of 89** | 3 |
 <!-- results:end -->
 
 Tokens per run come from the provider's own usage. A misread is a tool call that succeeded on a wrong value. The full numbers per model are in [`summary.md`](results/summary.md) and on the [site](https://token-tariff.vercel.app/?skip#results).
@@ -108,9 +108,9 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 <!-- verify:start -->
 | How the model was called | Calls | Found in Sentry | Input | Output | Total | Model | All fields match |
 |---|---|---|---|---|---|---|---|
-| Benchmark runs | 1082 | 1082 | 1082 | 1082 | 1082 | 1082 | **1082 of 1082** |
+| Benchmark runs | 1101 | 1101 | 1101 | 1101 | 1101 | 1101 | **1101 of 1101** |
 
-Tool calls: Sentry and our own log agree in 356 of 356 conversations.
+Tool calls: Sentry and our own log agree in 359 of 359 conversations.
 <!-- verify:end -->
 
 ## How it works
@@ -155,13 +155,13 @@ The traces showed tool calls that came back `ok` with something missing. So the 
 | Prompt ([v1](agent/prompts/v1.md), [v2](agent/prompts/v2.md)) | Answer in the user's language | Also: compare what the tool used with what the user asked |
 
 <!-- fix:start -->
-The same conversations in both versions (88 in English, 88 in Indonesian so far):
+The same conversations in both versions (89 in English, 90 in Indonesian so far):
 
 | | v1 | v2 |
 |---|---|---|
-| Wrong answers, English | 8 | 1 |
+| Wrong answers, English | 9 | 1 |
 | Wrong answers, Indonesian | 14 | 4 |
-| Asked in English, answered in Indonesian | 13 | 31 |
+| Asked in English, answered in Indonesian | 13 | 32 |
 
 The answers got better and the language of the replies got worse. The numbers in a reply can be right while the user cannot read it.
 <!-- fix:end -->
