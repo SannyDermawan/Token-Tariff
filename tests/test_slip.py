@@ -58,6 +58,13 @@ def test_the_answer_is_compared_with_the_tools_and_the_language():
     assert describe([{"field": "express", "asked": True, "used": False}]) == "express: asked yes, got no"
 
 
+def test_an_answer_that_never_looked_anything_up_is_red():
+    sorry = "Maaf, saya tidak dapat menemukan layanan SKCK dalam daftar layanan yang tersedia."
+    assert [d["field"] for d in compare_answer(sorry, [], SLIP)] == ["lookup"]
+    assert compare_answer("Berapa nilai kendaraan Anda?", [], SLIP) == []  # it asks first
+    assert compare_answer("Hello! How can I help you today?", [], {"language": "en", "service": None, "wants": []}) == []
+
+
 def script(copies=None, slip=SLIP):
     def f(m):
         if m[0]["content"] == PROMPT:

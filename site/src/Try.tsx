@@ -15,11 +15,11 @@ const READY = [
   { label: "Day after tomorrow", lang: "Indonesian", means: "I'm going to the Tirtamaya office the day after tomorrow. What's the first open slot?", q: "Lusa saya mau ke kantor Tirtamaya. Slot pertama yang kosong jam berapa?" },
   { label: "Express", lang: "English", means: "", q: "Express small business permit with a capital of Rp120,000,000. If I pay with half a million, how much do I get back?" },
 ];
-const FIELD: Record<string, string> = { service: "Service", office: "Office", copies: "Copies", express: "Express", declared_value: "Value", cash: "Cash", date: "Date", time: "Time", documents: "Documents", total: "Total", language: "Language" };
+const FIELD: Record<string, string> = { service: "Service", office: "Office", copies: "Copies", express: "Express", declared_value: "Value", cash: "Cash", date: "Date", time: "Time", documents: "Documents", total: "Total", language: "Language", lookup: "Lookup" };
 const TOOL: Record<string, string> = { calc_fee: "Fee calculator", get_requirements: "Document list", find_slot: "Appointment finder" };
 const NOTE: Record<string, string> = {
   quota: "Today's free model quota is used up, so this is a recorded run.", not_ready: "The live agent is not reachable right now, so this is a recorded run.",
-  failed: "The live run failed, so this is a recorded run.", busy: "Many people are asking right now, so this is a recorded run.", visitor_limit: "You asked a lot in ten minutes. This is a recorded run. Live questions work again soon.",
+  failed: "The live run failed, so this is a recorded run.", busy: "Many people are asking right now, so this is a recorded run.", visitor_limit: "You have used your share of live questions for now, so this is a recorded run.",
 };
 const nice = (v: unknown): string => typeof v === "boolean" ? (v ? "yes" : "no") : Array.isArray(v) ? v.map(nice).join(", ") : typeof v === "number" ? (v >= 1000 ? `Rp${n0(v)}` : String(v)) : String(v ?? "nothing").replace(/_/g, " ");
 const flat = (s?: string): [string, unknown][] => { try { const a = JSON.parse(s || "{}"); return Object.entries({ ...a, ...(a.options ?? {}) }).filter(([k]) => k !== "options"); } catch { return []; } };
@@ -108,7 +108,7 @@ export function Try() {
               <span className="ok"><Icon name={run.answer_mismatch.length || !run.finished ? "cross" : "check"} /></span>
               <div><p className="what">Answer</p><p className="reply">{run.reply.replace(/\*\*/g, "") || "The agent gave up without an answer."}</p>{!!run.answer_mismatch.length && <Found diffs={run.answer_mismatch} />}</div></li>}
           </ol>}
-          {done && <p className={run.red ? "verdict bad" : "verdict"}>{run.red ? run.steps.some((s) => s.error) ? "Red in Sentry." : "Red in Sentry. Without the check, this run shows no error." : run.slip ? "Green. The tools got what you asked for." : "Not checked. The slip reader gave no usable slip."}</p>}
+          {done && <p className={run.red ? "verdict bad" : run.slip && run.steps.some((s) => s.kind === "tool") ? "verdict" : "verdict plain"}>{run.red ? run.steps.some((s) => s.error) ? "Red in Sentry." : "Red in Sentry. Without the check, this run shows no error." : run.slip ? run.steps.some((s) => s.kind === "tool") ? "Green. The tools got what you asked for." : "No tool ran, so there was nothing to compare." : "Not checked. The slip reader gave no usable slip."}</p>}
           {done && <p className="id">{n0(run.tokens)} tokens · Sentry trace {run.trace_id.slice(0, 8)}</p>}
         </div>
       </div>

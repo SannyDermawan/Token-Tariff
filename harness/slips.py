@@ -82,12 +82,17 @@ def evaluate(results: Path) -> dict:
             waiting += 1
             continue
         recorded.setdefault(r["prompt_version"], []).append(_row(r, diffs))
-    fresh = []
+    fresh, new, changed = [], {t["id"]: t for t in load(FRESH_OUT)}, []
     for r in read_jsonl(d / "fresh.jsonl"):
-        diffs = [x for e in r["tool_log"] for x in e.get("mismatch", [])] + [x for a in r["answer_mismatch"] for x in a["diffs"]]
+        live = [x for e in r["tool_log"] for x in e.get("mismatch", [])] + [x for a in r["answer_mismatch"] for x in a["diffs"]]
+        diffs = replay(r, new[r["task_id"]]["en" if r["lang"] == "en" else "id_text"], slips)
+        if diffs is None:
+            diffs = live
+        elif {x["field"] for x in diffs} != {x["field"] for x in live}:  # the rules were edited after this run
+            changed.append({"id": r["conversation_id"], "then": sorted({x["field"] for x in live}), "now": sorted({x["field"] for x in diffs})})
         fresh.append(_row(r, diffs))
     return {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "reader": READER, "waiting": waiting,
-            "recorded": {v: score(x) for v, x in sorted(recorded.items())}, "fresh": score(fresh) if fresh else None,
+            "recorded": {v: score(x) for v, x in sorted(recorded.items())}, "fresh": score(fresh) if fresh else None, "fresh_changed": changed,
             "fresh_planned": len(load(FRESH_OUT)) * 2 * len(AGENTS)}
 
 

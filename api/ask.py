@@ -31,7 +31,7 @@ from agent.words import leaning  # noqa: E402
 
 loket.SHORT_WAIT_S = 6  # a visitor does not wait a minute for the per-minute limit
 MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
-MAX_CHARS, WINDOW_S, PER_VISITOR, PER_HOUR = 300, 600, 6, 40
+MAX_CHARS, WINDOW_S, PER_VISITOR, PER_VISITOR_DAY, PER_HOUR = 300, 600, 6, 15, 40
 _visits: dict[str, deque] = defaultdict(deque)
 _all: deque = deque()
 _left: dict[str, tuple[int, float]] = {}  # model -> requests left when last seen, and when
@@ -41,11 +41,11 @@ _sentry = {"on": None}
 def allow(visitor: str, now: float) -> str | None:
     """None when this question may run, otherwise which limit it hit."""
     mine = _visits[visitor]
-    while mine and now - mine[0] > WINDOW_S:
+    while mine and now - mine[0] > 86400:
         mine.popleft()
     while _all and now - _all[0] > 3600:
         _all.popleft()
-    if len(mine) >= PER_VISITOR:
+    if sum(now - t <= WINDOW_S for t in mine) >= PER_VISITOR or len(mine) >= PER_VISITOR_DAY:
         return "visitor_limit"
     if len(_all) >= PER_HOUR:
         return "busy"

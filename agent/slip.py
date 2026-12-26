@@ -105,6 +105,9 @@ def compare_answer(reply: str, tool_outputs: list[dict], slip: dict | None) -> l
     wants, res, out = slip.get("wants") or [], parse_result(reply) or {}, []
     docs = next((o["documents"] for o in reversed(tool_outputs) if "documents" in o), None)
     total = next((o["total_idr"] for o in reversed(tool_outputs) if "total_idr" in o), None)
+    need = slip.get("service") if slip.get("service") in SERVICES else slip.get("office")
+    if need and wants and not tool_outputs and "?" not in reply:  # asking the user something first is fine, answering from nothing is not
+        out.append({"field": "lookup", "asked": need, "used": "no tool result"})
     if "documents" in wants:
         said = res.get("documents") or []
         if not said or (docs is not None and sorted(map(str, said)) != sorted(docs)):
