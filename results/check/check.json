@@ -1,0 +1,148 @@
+{
+ "generated_at": "2026-12-26T03:18:45Z",
+ "reader": "qwen/qwen3.8-27b",
+ "waiting": 30,
+ "recorded": {
+  "v1": {
+   "runs": 165,
+   "silent_wrong": 15,
+   "silent_caught": 15,
+   "right": 147,
+   "false_alarms": 2,
+   "other_language": 13,
+   "other_language_caught": 13,
+   "language_false_alarms": 0,
+   "fields": {
+    "service": 1,
+    "documents": 4,
+    "copies": 3,
+    "date": 4,
+    "express": 3
+   },
+   "missed": [],
+   "false_alarm_runs": [
+    {
+     "id": "v1-m03-en-gpt-oss-120b-r1-1a6427",
+     "diffs": [
+      {
+       "field": "documents",
+       "asked": [
+        "id_card",
+        "vehicle_registration"
+       ],
+       "used": "none",
+       "turn": 2,
+       "where": "answer"
+      }
+     ]
+    },
+    {
+     "id": "v1-s06-id-gpt-oss-20b-r1-84eeb1",
+     "diffs": [
+      {
+       "field": "time",
+       "asked": "13:30",
+       "used": "14:30",
+       "turn": 1,
+       "where": "find_slot"
+      }
+     ]
+    }
+   ]
+  },
+  "v2": {
+   "runs": 165,
+   "silent_wrong": 3,
+   "silent_caught": 3,
+   "right": 161,
+   "false_alarms": 4,
+   "other_language": 31,
+   "other_language_caught": 31,
+   "language_false_alarms": 0,
+   "fields": {
+    "date": 2,
+    "documents": 1
+   },
+   "missed": [],
+   "false_alarm_runs": [
+    {
+     "id": "v2-s06-id-gpt-oss-20b-r1-cc1969",
+     "diffs": [
+      {
+       "field": "time",
+       "asked": "13:30",
+       "used": "14:30",
+       "turn": 1,
+       "where": "find_slot"
+      }
+     ]
+    },
+    {
+     "id": "v2-m01-id-gpt-oss-120b-r1-7d189f",
+     "diffs": [
+      {
+       "field": "documents",
+       "asked": [
+        "id_card",
+        "old_passport"
+       ],
+       "used": "none",
+       "turn": 2,
+       "where": "answer"
+      }
+     ]
+    },
+    {
+     "id": "v2-m01-en-gpt-oss-120b-r1-961f5f",
+     "diffs": [
+      {
+       "field": "documents",
+       "asked": [
+        "id_card",
+        "old_passport"
+       ],
+       "used": "none",
+       "turn": 2,
+       "where": "answer"
+      }
+     ]
+    },
+    {
+     "id": "v2-m03-en-gpt-oss-120b-r1-2a3c28",
+     "diffs": [
+      {
+       "field": "documents",
+       "asked": [
+        "id_card",
+        "vehicle_registration"
+       ],
+       "used": "none",
+       "turn": 2,
+       "where": "answer"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "fresh": {
+  "runs": 48,
+  "silent_wrong": 10,
+  "silent_caught": 9,
+  "right": 38,
+  "false_alarms": 0,
+  "other_language": 4,
+  "other_language_caught": 4,
+  "language_false_alarms": 0,
+  "fields": {
+   "copies": 1,
+   "express": 3,
+   "date": 5
+  },
+  "missed": [
+   "v1-x07-id-gpt-oss-120b-r1-6aa937"
+  ],
+  "false_alarm_runs": []
+ },
+ "fresh_planned": 48
+}
