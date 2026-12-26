@@ -1,23 +1,23 @@
 {
- "generated_at": "2026-12-26T03:20:07Z",
+ "generated_at": "2026-12-26T05:51:39Z",
  "reader": "qwen/qwen3.8-27b",
- "waiting": 30,
+ "waiting": 12,
  "recorded": {
   "v1": {
-   "runs": 165,
-   "silent_wrong": 15,
-   "silent_caught": 15,
-   "right": 147,
-   "false_alarms": 2,
-   "other_language": 13,
-   "other_language_caught": 13,
+   "runs": 174,
+   "silent_wrong": 18,
+   "silent_caught": 18,
+   "right": 153,
+   "false_alarms": 3,
+   "other_language": 14,
+   "other_language_caught": 14,
    "language_false_alarms": 0,
    "fields": {
     "service": 1,
     "lookup": 1,
-    "documents": 4,
+    "documents": 5,
     "copies": 3,
-    "date": 4,
+    "date": 7,
     "express": 3
    },
    "missed": [],
@@ -48,17 +48,32 @@
        "where": "find_slot"
       }
      ]
+    },
+    {
+     "id": "v1-m05-id-gpt-oss-120b-r1-ae8ef9",
+     "diffs": [
+      {
+       "field": "documents",
+       "asked": [
+        "family_card",
+        "police_report"
+       ],
+       "used": "none",
+       "turn": 2,
+       "where": "answer"
+      }
+     ]
     }
    ]
   },
   "v2": {
-   "runs": 165,
+   "runs": 174,
    "silent_wrong": 3,
    "silent_caught": 3,
-   "right": 161,
-   "false_alarms": 4,
-   "other_language": 31,
-   "other_language_caught": 31,
+   "right": 170,
+   "false_alarms": 6,
+   "other_language": 33,
+   "other_language_caught": 33,
    "language_false_alarms": 0,
    "fields": {
     "date": 2,
@@ -116,6 +131,36 @@
        "asked": [
         "id_card",
         "vehicle_registration"
+       ],
+       "used": "none",
+       "turn": 2,
+       "where": "answer"
+      }
+     ]
+    },
+    {
+     "id": "v2-m05-id-gpt-oss-120b-r1-5af65d",
+     "diffs": [
+      {
+       "field": "documents",
+       "asked": [
+        "family_card",
+        "police_report"
+       ],
+       "used": "none",
+       "turn": 2,
+       "where": "answer"
+      }
+     ]
+    },
+    {
+     "id": "v2-m05-en-gpt-oss-120b-r1-2cb7e1",
+     "diffs": [
+      {
+       "field": "documents",
+       "asked": [
+        "family_card",
+        "police_report"
        ],
        "used": "none",
        "turn": 2,
