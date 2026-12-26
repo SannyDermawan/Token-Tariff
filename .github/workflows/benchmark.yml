@@ -52,7 +52,7 @@ jobs:
             matrix) python -m harness.run_matrix --max-minutes 40 ;;
             smoke)  python -m harness.run_matrix --max-minutes 10 --limit 2 ;;
             probe)  python -m harness.probe ;;
-            slips)  python -m harness.slips --patient 3.5 ;;
+            slips)  python -m harness.slips --patient 3.5 && python -m harness.readme ;;
             keys)   python -m harness.keys ;;
             verify) echo "verification only" ;;
           esac

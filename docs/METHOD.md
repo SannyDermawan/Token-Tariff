@@ -14,6 +14,18 @@
 
 The probe run repeats a small question in four ways of calling the model: plain, streaming, streaming with usage requested, and `with_raw_response`. In `sentry-sdk` 3.1.0 with the OpenAI integration, the last one produced spans without token counts. This rests on a few calls per mode, and the counts are in `results/verify.json`.
 
+**Slip check.** `agent/slip.py` asks a separate model (`qwen3.8-27b`) to fill in an order slip from the user's words alone, and code compares the slip with the arguments of every successful tool call and with the final answer. A difference marks the span as an error and opens an issue. It is measured in two ways. First, the unchanged v1 agent answered 12 new task pairs (`tasks/fresh.jsonl`) on two models, 48 conversations, with the check running. Second, the 360 recorded conversations are replayed against slips of the same user messages. Every slip and every result is in `results/check/`.
+
+What to know about these numbers:
+
+- The check was built after reading the recorded mistakes, so the replay shows that it covers known mistakes. The new tasks are the fair test, and they are few.
+- One rule was added after the new tasks had started to run, and before anyone read their results: an answer given without a single tool result is an error. It came from a question on the live demo. It changes nothing in the 48 new conversations.
+- The new pair x08 was set aside after reading the results. Today is a Tuesday in these tasks, so "next Thursday" can mean two dates, and the check and the answer key both take the later one. All four of its runs count as wrong and caught, so leaving it in would flatter the check.
+- The one miss on the new tasks (x07) told the user the right time in the text and left the RESULT line empty. The answer check counts that as wrong.
+- A false alarm in the replay is usually an agent that did not repeat a document list in the middle of a longer conversation.
+
+**Live demo.** `api/ask.py` runs the same agent and the same check on Vercel, for one question at a time. Visitors share the free quota, so there is a limit per visitor and per hour. After that the page plays recorded runs from `results/`, labelled as recorded.
+
 ## Limitations
 
 - The service data is fictional.

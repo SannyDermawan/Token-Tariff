@@ -43,6 +43,14 @@ test("verification section matches verify.json", () => {
   if (lost) assert.ok(text.includes(lost.mode) && text.includes(n0(lost.raw)));
 });
 
+test("the slip check section matches check.json", () => {
+  const c = read("../../results/check/check.json"), text = part("check");
+  assert.ok(text.includes(`${c.fresh.silent_caught} of ${c.fresh.silent_wrong} caught`));
+  assert.ok(text.includes(`${c.fresh.false_alarms} false alarms in ${c.fresh.right}`));
+  if (!c.waiting) for (const s of Object.values(c.recorded)) assert.ok(text.includes(`${s.silent_caught} of ${s.silent_wrong} caught, ${s.false_alarms} false alarms in ${s.right} right`));
+  else assert.doesNotMatch(text, /Replayed over/); // never show a half-finished count
+});
+
 test("before and after shows what each run says, and a question mark until it ran", () => {
   const text = part("fix"), { v1, v2 } = summary.versions;
   assert.equal(text.includes("The second run is next"), !v2);

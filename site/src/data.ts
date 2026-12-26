@@ -43,6 +43,11 @@ export type Verify = {
 export const summary = summaryJson as unknown as Summary;
 const extra = import.meta.glob("../../results/verify.json", { eager: true, import: "default" }) as Record<string, Verify>;
 export const verify: Verify | null = Object.values(extra)[0] ?? null;
+export type Score = { runs: number; silent_wrong: number; silent_caught: number; right: number; false_alarms: number; other_language: number; other_language_caught: number };
+export type Check = { reader: string; waiting: number; recorded: Record<string, Score>; fresh: Score | null; fresh_planned: number; set_aside?: Record<string, string> };
+const slipFile = import.meta.glob("../../results/check/check.json", { eager: true, import: "default" }) as Record<string, Check>;
+/** How the slip check did: on new tasks, and on the recorded conversations once every slip has been read. */
+export const check: Check | null = Object.values(slipFile)[0] ?? null;
 /** Ways of calling the model where Sentry stored the span but no token count, with one real example each. */
 export const blind = Object.entries(verify?.groups ?? {}).flatMap(([mode, g]) => {
   const gone = verify!.differences?.find((d) => d.mode === mode && d.field === "gen_ai.usage.total_tokens" && d.sentry === null);
@@ -59,6 +64,7 @@ const every = Object.entries(Object.values(notes)[0] ?? {}).flatMap(([name, n]) 
 /** "of" names the section a screenshot belongs to. Without it, it hangs on the wall of traces. */
 export const screens = every.filter((s) => !s.of);
 export const proof = every.filter((s) => s.of === "verify");
+export const redProof = every.filter((s) => s.of === "check");
 const prompts = import.meta.glob("../../agent/prompts/*.md", { eager: true, import: "default", query: "?raw" }) as Record<string, string>;
 export const prompt = (v: string) => Object.entries(prompts).find(([p]) => p.endsWith(`/${v}.md`))?.[1] ?? null;
 

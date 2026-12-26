@@ -1,10 +1,10 @@
 <div align="center">
   <img src="docs/readme/icon.svg" alt="Token Tariff" width="84">
   <h1>Token Tariff</h1>
-  <p><strong>Same question. Two languages. Two bills.</strong></p>
-  <p>One AI agent answers the same 30 questions in English and in Indonesian. Sentry traces every model call and tool call, code checks every answer, and the difference is the tariff.</p>
+  <p><strong>Green dashboard, wrong answers.</strong></p>
+  <p>One AI agent answers the same 30 questions in English and in Indonesian, traced with Sentry. The tokens come out nearly the same. 21 of the 24 wrong answers show no error at all, so this repo adds a check that turns them red.</p>
   <p>
-    <a href="https://token-tariff.vercel.app"><strong>Live demo</strong></a>
+    <a href="https://token-tariff.vercel.app/?skip#try"><strong>Ask the agent live</strong></a>
     &nbsp;|&nbsp;
     <a href="#results"><strong>Results</strong></a>
     &nbsp;|&nbsp;
@@ -20,7 +20,7 @@
     <img alt="Sentry Agent Tracing" src="https://img.shields.io/badge/Sentry-Agent_Tracing-362D59?style=for-the-badge&logo=sentry&logoColor=white">
     <img alt="Python 3.11+" src="https://img.shields.io/badge/Python_3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white">
     <img alt="Groq, 3 open models" src="https://img.shields.io/badge/Groq-3_open_models-1E1E1E?style=for-the-badge">
-    <img alt="93 Python tests" src="https://img.shields.io/badge/pytest_93_tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white">
+    <img alt="114 Python tests" src="https://img.shields.io/badge/pytest_114_tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white">
     <img alt="React 19" src="https://img.shields.io/badge/React_19-1E1E1E?style=for-the-badge&logo=react&logoColor=61DAFB">
     <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white">
     <img alt="Blender" src="https://img.shields.io/badge/Blender-E87D0D?style=for-the-badge&logo=blender&logoColor=white">
@@ -40,7 +40,7 @@
 
 | At a glance | |
 |---|---|
-| Live demo | https://token-tariff.vercel.app |
+| Live demo | [Ask the real agent](https://token-tariff.vercel.app/?skip#try) and see every step. Each question is traced in Sentry. When the free quota is used up, it plays a recorded run and says so |
 | Agent | "Loket", a paperwork assistant with three tools over **fictional** office data |
 | Models | `gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b` on Groq's free plan, temperature 0 |
 | Tracing | `sentry-sdk` 3.1, one Sentry conversation per run, tagged with language, model, prompt version and task |
@@ -80,6 +80,7 @@ Two people walk up to the same counter and ask for the same thing.
 | Where did it go wrong? | Every conversation is one Sentry trace, so a wrong answer leads to the tool call that caused it |
 | Can I trust the numbers? | A probe below the SDK saves the provider's own usage, and each call is compared with the span Sentry stored |
 | Can it be fixed? | The fix comes from the traces, then the same tasks run again as v2 |
+| Can a quiet mistake turn red? | The slip check compares what the tools used with what the user asked, and marks the span as an error |
 
 ## Results
 
@@ -100,6 +101,31 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 |---|---|
 | <img src="results/screens/06-overview-final.png" alt="Sentry agents dashboard after all runs: estimated cost $0.333, 543 agent runs, 575 tool calls, and the list of conversations" width="100%"> | <img src="results/screens/04-failed-tool.png" alt="Sentry transcript where calc_fee failed and is marked red" width="100%"> |
 | All runs, including the ones that were replaced. One agent run is one user message. | This tool call failed, so Sentry marks it red. Quiet mistakes need the arguments. |
+
+## Turning quiet mistakes red
+
+A tool that never hears about the 3 copies returns `ok`. Nothing inside the tool can know better, so the check looks at the user's words instead.
+
+1. **Read.** A separate model call sees only what the user wrote and fills in an order slip: service, copies, express, date, amounts. It never sees the agent, its tool calls or its answer.
+2. **Compare.** Plain code holds the slip against the arguments the tools really used, and the tool results against the final answer. When a value is unclear, it stays silent.
+3. **Mark.** On a mismatch the tool span gets the status `error` with `error.type: SilentMismatch`, and an issue opens with what was asked and what was used. The agent is not told, so its behaviour stays the same.
+
+```text
+calc_fee did not get what the user asked for: copies
+copies: asked 3, got 1
+```
+
+<img src="docs/readme/try.jpg" alt="The demo: the user asks for the day after tomorrow, the appointment finder gets today, and the step is red" width="100%">
+
+<!-- check:start -->
+| Conversations | Runs | Silent mistakes caught | False alarms on right answers | Replies in the wrong language caught |
+|---|---|---|---|---|
+| **New tasks**, written after the check | 44 | **5 of 6** | 0 of 38 | 4 of 4 |
+
+One new task is left out of the first row, because "next Thursday" can mean two dates. With it, the row would read 9 of 10.
+<!-- check:end -->
+
+The code is in [`agent/slip.py`](agent/slip.py). The check costs one more model call per message and can misread the user too.
 
 ## Can you trust the numbers?
 
@@ -195,6 +221,10 @@ flowchart LR
   S -- spans read back --> V
   R -- build time --> W[Site on Vercel]
   B[Blender scene in Python] -- 121 frames + depth maps --> W
+  U((Visitor)) -- question --> D["api/ask.py on Vercel"]
+  D --> L[Loket agent + slip check]
+  L --> G
+  L -- spans and issues --> S
 ```
 
 - **Results are files in this repo.** Each benchmark run commits them, and Vercel rebuilds the site from them.
@@ -229,8 +259,8 @@ cd site && npm install && npm run dev
 
 | Suite | Command | Result |
 |---|---|---|
-| Parsers, answer keys, fair pairs, tracing, quota, summary | `make test` | 93 passed |
-| The site shows exactly what the result files say, and only English | `cd site && npm test` | 5 passed |
+| Parsers, answer keys, fair pairs, tracing, quota, summary, slip check, live demo | `make test` | 114 passed |
+| The site shows exactly what the result files say, and only English | `cd site && npm test` | 6 passed |
 
 ## Environment
 
@@ -244,14 +274,15 @@ cd site && npm install && npm run dev
 
 | Path | What it is |
 |---|---|
-| [`agent/`](agent/) | Loket: the tool loop, the three tools, the fictional data, the prompts |
-| [`tasks/`](tasks/) | 30 task pairs in English and Indonesian, with answer keys computed by code |
+| [`agent/`](agent/) | Loket: the tool loop, the three tools, the fictional data, the prompts, the slip check |
+| [`api/`](api/) | The live demo: one question to the real agent, with a shared budget for all visitors |
+| [`tasks/`](tasks/) | 30 task pairs in English and Indonesian and 12 new ones for the slip check, with answer keys computed by code |
 | [`harness/`](harness/) | Matrix runner, answer check, probe, verification, summary |
 | [`results/`](results/) | Every run, the raw usage, the spans read back, the summary, the Sentry screenshots |
 | [`site/`](site/) | The demo site: React, Vite, WebGL |
 | [`video/`](video/) | The demo video in Remotion |
 | [`assets/source/`](assets/source/) | The 3D scene, written in Python for Blender |
-| [`tests/`](tests/) | 93 tests and the fake provider |
+| [`tests/`](tests/) | 114 tests and the fake provider |
 
 ## Limitations and roadmap
 
@@ -266,6 +297,7 @@ cd site && npm install && npm run dev
 
 - Your own tasks and languages through one command.
 - Thai, Vietnamese and Tagalog as a public benchmark that is refreshed on a schedule.
+- The slip check for other agents: the slip fields come from the tool schemas.
 - The tariff in CI, with an alert when one language falls behind.
 
 ## Business model

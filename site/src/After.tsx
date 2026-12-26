@@ -3,7 +3,7 @@ import { file, LINKS } from "./links.ts";
 import { Icon } from "./icons.tsx";
 import { Scratch } from "./Scratch.tsx";
 import { useFit } from "./useFit.ts";
-import { blind, type Compare, type QuietSide, type Version, model, n0, prompt, proof, screens, sec, signed, summary, v1, v1Done, v2, verify } from "./data.ts";
+import { blind, check, redProof, type Compare, type QuietSide, type Version, model, n0, prompt, proof, screens, sec, signed, summary, v1, v1Done, v2, verify } from "./data.ts";
 
 const planned = summary.tasks * summary.plan.models.length * summary.plan.repeats;
 
@@ -216,6 +216,39 @@ function Traces() {
   );
 }
 
+// ---------------------------------------------------------------- the slip check
+function Caught() {
+  const ref = useSeen<HTMLDivElement>(), c = check?.fresh;
+  if (!check || !c) return null;
+  const old = check.waiting ? [] : Object.entries(check.recorded), aside = Object.keys(check.set_aside ?? {}).length;
+  return (
+    <Section id="check" soft title={<>Making them <em>red</em></>} line="A second model reads only the user's words. Code compares that with what the tools used.">
+      <div className="walls catch" ref={ref}>
+        <div className="row">
+          <h3>Wrong answers</h3>
+          <Dots marks={Array(c.silent_caught).fill(false)} total={c.silent_wrong} />
+          <p><strong>{c.silent_caught}</strong> of {c.silent_wrong} caught</p>
+        </div>
+        <div className="row">
+          <h3>Right answers</h3>
+          <Dots marks={Array(c.right).fill(true)} />
+          <p><strong>{c.false_alarms}</strong> false alarms in {c.right}</p>
+        </div>
+        <p className="key">New questions, written after the check was built. None of these mistakes showed an error before.</p>
+      </div>
+      {redProof.map((s) => <figure key={s.name} className="proof"><img src={s.url} alt={s.caption} width={s.size[0]} height={s.size[1]} loading="lazy" /><figcaption>{s.caption}</figcaption></figure>)}
+      <More label="The fine print">
+        <ul className="fails">
+          <li>The second model can misread the user too. It is one more call per message.</li>
+          {!!aside && <li>One new question was set aside: "next Thursday" can mean two dates.</li>}
+          {c.other_language > 0 && <li>It also marks replies in the wrong language: {c.other_language_caught} of {c.other_language}.</li>}
+          {old.map(([v, s]) => <li key={v}>Replayed over the {s.runs} recorded conversations {v === "v1" ? "before" : "after"} the fix: {s.silent_caught} of {s.silent_wrong} caught, {s.false_alarms} false alarms in {s.right} right answers. The check was built after reading these mistakes.</li>)}
+        </ul>
+      </More>
+    </Section>
+  );
+}
+
 // ---------------------------------------------------------------- verification
 const MODE: Record<string, string> = { matrix: "Benchmark runs", plain: "Plain call", stream: "Streaming", stream_include_usage: "Streaming, usage requested", with_raw_response: "with_raw_response" };
 function Verification() {
@@ -378,4 +411,4 @@ function Footer() {
   );
 }
 
-export const After = () => <><Results /><Receipts /><Traces /><Verification /><Fix /><Method /><Business /><Plan /><Footer /></>;
+export const After = () => <><Results /><Receipts /><Traces /><Caught /><Verification /><Fix /><Method /><Business /><Plan /><Footer /></>;

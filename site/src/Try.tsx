@@ -108,7 +108,7 @@ export function Try() {
               <span className="ok"><Icon name={run.answer_mismatch.length || !run.finished ? "cross" : "check"} /></span>
               <div><p className="what">Answer</p><p className="reply">{run.reply.replace(/\*\*/g, "") || "The agent gave up without an answer."}</p>{!!run.answer_mismatch.length && <Found diffs={run.answer_mismatch} />}</div></li>}
           </ol>}
-          {done && <p className={run.red ? "verdict bad" : run.slip && run.steps.some((s) => s.kind === "tool") ? "verdict" : "verdict plain"}>{run.red ? run.steps.some((s) => s.error) ? "Red in Sentry." : "Red in Sentry. Without the check, this run shows no error." : run.slip ? run.steps.some((s) => s.kind === "tool") ? "Green. The tools got what you asked for." : "No tool ran, so there was nothing to compare." : "Not checked. The slip reader gave no usable slip."}</p>}
+          {done && <p className={run.red ? "verdict bad" : run.slip && run.steps.some((s) => s.kind === "tool") ? "verdict" : "verdict plain"}>{run.red ? !run.live ? "Red with the check. When this run was recorded, Sentry showed no error." : run.steps.some((s) => s.error) ? "Red in Sentry." : "Red in Sentry. Without the check, this run shows no error." : run.slip ? run.steps.some((s) => s.kind === "tool") ? "Green. The tools got what you asked for." : "No tool ran, so there was nothing to compare." : "Not checked. The slip reader gave no usable slip."}</p>}
           {done && <p className="id">{n0(run.tokens)} tokens · Sentry trace {run.trace_id.slice(0, 8)}</p>}
         </div>
       </div>

@@ -90,6 +90,23 @@ def verify_block(v: dict | None) -> str:
     return "\n".join(out)
 
 
+def check_block(c: dict | None) -> str:
+    if not c or not c.get("fresh"):
+        return "The check has not been measured yet."
+    row = lambda n, x: (f"| {n} | {x['runs']} | **{x['silent_caught']} of {x['silent_wrong']}** | {x['false_alarms']} of {x['right']} | "  # noqa: E731
+                        f"{x['other_language_caught']} of {x['other_language']} |")
+    out = ["| Conversations | Runs | Silent mistakes caught | False alarms on right answers | Replies in the wrong language caught |", "|---|---|---|---|---|",
+           row("**New tasks**, written after the check", c["fresh"])]
+    if not c["waiting"]:
+        out += [row(f"Recorded, {v}, replayed", x) for v, x in c["recorded"].items()]
+    if c.get("set_aside"):
+        a = c["fresh_with_set_aside"]
+        out += ["", f"One new task is left out of the first row, because \"next Thursday\" can mean two dates. With it, the row would read {a['silent_caught']} of {a['silent_wrong']}."]
+    if not c["waiting"]:
+        out += ["", "The check was built after reading the recorded mistakes, so only the first row says something about new ones."]
+    return "\n".join(out)
+
+
 def fill(text: str, name: str, body: str) -> str:
     return re.sub(rf"(<!-- {name}:start -->\n).*?(<!-- {name}:end -->)", lambda m: m[1] + body + "\n" + m[2], text, flags=re.S)
 
@@ -98,8 +115,10 @@ def main() -> None:
     p, res = ROOT / "README.md", ROOT / "results"
     s = json.loads((res / "summary.json").read_text())
     v = json.loads((res / "verify.json").read_text()) if (res / "verify.json").exists() else None
+    f = res / "check" / "check.json"
+    c = json.loads(f.read_text()) if f.exists() else None
     t = p.read_text(encoding="utf-8")
-    for name, body in (("glance", glance(s, v)), ("results", block(s)), ("verify", verify_block(v)), ("fix", fix_block(s))):
+    for name, body in (("glance", glance(s, v)), ("results", block(s)), ("verify", verify_block(v)), ("fix", fix_block(s)), ("check", check_block(c))):
         t = fill(t, name, body)
     p.write_text(t, encoding="utf-8")
 

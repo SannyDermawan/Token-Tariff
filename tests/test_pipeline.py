@@ -186,6 +186,14 @@ def test_readme_blocks_come_from_the_result_files():
     assert readme.block({"versions": {}}).startswith("**No runs yet.**")
 
 
+def test_the_check_table_shows_recorded_runs_only_when_all_slips_are_read():
+    from harness import readme
+    x = {"runs": 4, "silent_wrong": 2, "silent_caught": 1, "right": 2, "false_alarms": 0, "other_language": 1, "other_language_caught": 1}
+    c = {"fresh": x, "fresh_with_set_aside": x, "recorded": {"v1": x}, "waiting": 3, "set_aside": {}}
+    assert "**1 of 2** | 0 of 2 | 1 of 1" in readme.check_block(c) and "replayed" not in readme.check_block(c)
+    assert "Recorded, v1, replayed" in readme.check_block(c | {"waiting": 0})
+
+
 def test_before_and_after_uses_the_same_conversations():
     from harness import readme
     say = lambda t: [{"role": "user", "content": "q"}, {"role": "assistant", "content": t}]  # noqa: E731
