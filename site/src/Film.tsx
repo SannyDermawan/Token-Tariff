@@ -262,10 +262,11 @@ export function Film({ started, onBack }: { started: boolean; onBack: () => void
             </button>
             <a className="mark" href="#film">TT</a>
           </div>
+          <div className="ways"><a className="pill ask" href="#try"><span>Try the agent</span></a>
           <a className="pill" href={LINKS.github} target="_blank" rel="noreferrer">
             <span>GitHub</span>
             <i><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg></i>
-          </a>
+          </a></div>
         </header>
         {CHAPTERS.map((ch, i) => <p key={ch.b} className={i === chapter ? "lede on" : "lede"} aria-hidden={i !== chapter}>{ch.text}</p>)}
         {o && !v1Done && <p className={chapter === 0 ? "early on" : "early"}>Preliminary: {o.pairs} of {summary.tasks * summary.plan.models.length * summary.plan.repeats} pairs measured</p>}

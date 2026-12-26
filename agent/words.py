@@ -25,6 +25,15 @@ _ID = set("yang untuk dan anda dengan dari ini itu di ke pada adalah tidak ada b
 _EN = set("the to and you of your for is are with from this that on at in a an will need it be if have can not available office day date starting costs cost fee change short total left i would please also".split())
 
 
+_ASK_ID = _ID | set("berapa apa apakah gimana bagaimana butuh mau bikin buat uang totalnya kembaliannya rangkap kilat cepat besok lusa senin selasa rabu kamis jumat dokumen syarat hilang paspor perpanjang dong ya".split())
+
+
+def leaning(text: str) -> str:
+    """Which of the two languages a short question looks more like. Only used to label a visitor's trace."""
+    words = re.findall(r"[a-z]+", text.lower())
+    return "id" if sum(w in _ASK_ID for w in words) > sum(w in _EN for w in words) else "en"
+
+
 def reply_language(text: str) -> str | None:
     """English or Indonesian, by counting everyday words. None when there is too little text to tell."""
     words = re.findall(r"[a-z]+", re.sub(r"RESULT.*", "", text or "", flags=re.S).lower())

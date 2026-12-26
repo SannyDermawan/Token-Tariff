@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd site && npm ci",
+  "buildCommand": "cd site && npm run build",
+  "outputDirectory": "site/dist",
+  "functions": {
+    "api/ask.py": { "maxDuration": 60, "excludeFiles": "{site,video,assets,results,tests,docs,harness}/**" }
+  }
+}

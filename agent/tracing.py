@@ -118,6 +118,7 @@ class Probe:
         self.raw_path = raw_path
         self.ctx: dict = {}
         self.last: dict = {}
+        self.rows: list[dict] = []
 
     def on_response(self, response) -> None:
         response.read()
@@ -136,6 +137,7 @@ class Probe:
             **_usage_from_body(response.text, streaming),
             "headers": {h: response.headers[h] for h in _KEEP_HEADERS if h in response.headers},
         }
+        self.rows.append(row | {"seconds": response.elapsed.total_seconds()})
         self.last = row
         if self.raw_path:
             append_jsonl(self.raw_path, row)

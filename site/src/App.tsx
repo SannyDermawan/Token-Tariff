@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Film } from "./Film.tsx";
 import { Gate } from "./Gate.tsx";
 import { After } from "./After.tsx";
+import { Try } from "./Try.tsx";
 
 export function App() {
   const [open, setOpen] = useState(() => location.hash.length > 1 || new URLSearchParams(location.search).has("skip"));
@@ -25,6 +26,7 @@ export function App() {
       {!open && <Gate onOpen={() => setOpen(true)} />}
       <main inert={!open}>
         <Film started={open} onBack={() => { scrollTo(0, 0); setOpen(false); }} />
+        <Try />
         <After />
       </main>
     </>

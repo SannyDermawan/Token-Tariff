@@ -111,7 +111,8 @@ def _execute(tc, version, stats, log, slip=None):
 
 
 def run_conversation(client, probe: Probe, *, model: str, version: str, lang: str, task_id: str, turns: list[str],
-                     repeat: int = 1, before_call=lambda: None, check=None, tags: dict | None = None) -> dict:
+                     repeat: int = 1, before_call=lambda: None, check=None, tags: dict | None = None,
+                     user: str | None = None) -> dict:
     """Run one conversation as one trace and return everything measured on our side.
 
     `check` is a slip.SlipCheck. With it, every turn is compared with the user's own words and silent
@@ -129,7 +130,8 @@ def run_conversation(client, probe: Probe, *, model: str, version: str, lang: st
 
     with sentry_sdk.isolation_scope():
         sentry_sdk.new_trace()
-        sentry_sdk.set_user({"id": USER_ID[lang], "username": USER_ID[lang]})
+        who = user or USER_ID[lang]
+        sentry_sdk.set_user({"id": who, "username": who})
         sentry_sdk.set_tags({k: str(v) for k, v in tags.items()})
         sentry_sdk.set_attributes({k: str(v) for k, v in tags.items()})
         sentry_sdk.ai.set_conversation_id(conv)
