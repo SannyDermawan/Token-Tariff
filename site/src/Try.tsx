@@ -8,12 +8,11 @@ type Step = { kind: "reader" | "model" | "tool"; ms?: number; tokens?: number | 
 export type Story = { live: boolean; question: string; model: string; version: "v1" | "v2"; steps: Step[]; reply: string; slip: Record<string, unknown> | null; answer_mismatch: Diff[]; red: boolean; finished: boolean; trace_id: string; tokens: number; ms: number };
 
 const RUNS = recorded as unknown as Story[];
-// Ready questions. The Indonesian ones carry their meaning, so a judge knows what was asked.
+// Ready questions, each one in both languages.
 const READY = [
-  { label: "3 copies", lang: "English", means: "", q: "I need 3 copies of the police clearance certificate. I'm bringing Rp150,000. What's the total and my change?" },
-  { label: "3 copies", lang: "Indonesian", means: "The same request: 3 copies, Rp150,000, total and change.", q: "Saya butuh SKCK 3 rangkap. Saya bawa Rp150.000. Totalnya berapa dan kembaliannya berapa?" },
-  { label: "Day after tomorrow", lang: "Indonesian", means: "I'm going to the Tirtamaya office the day after tomorrow. What's the first open slot?", q: "Lusa saya mau ke kantor Tirtamaya. Slot pertama yang kosong jam berapa?" },
-  { label: "Express", lang: "English", means: "", q: "Express small business permit with a capital of Rp120,000,000. If I pay with half a million, how much do I get back?" },
+  { label: "Day after tomorrow", en: "I want to visit the Tirtamaya office the day after tomorrow. What's the first open slot?", id: "Lusa saya mau ke kantor Tirtamaya. Slot pertama yang kosong jam berapa?" },
+  { label: "3 copies", en: "I need 3 copies of the police clearance certificate. I'm bringing Rp150,000. What's the total and my change?", id: "Saya butuh SKCK 3 rangkap. Saya bawa Rp150.000. Totalnya berapa dan kembaliannya berapa?" },
+  { label: "Express", en: "Express small business permit with a capital of Rp120,000,000. If I pay with half a million, how much do I get back?", id: "Izin usaha mikro pakai layanan kilat, modal saya Rp120.000.000. Kalau saya bayar pakai uang setengah juta, kembaliannya berapa?" },
 ];
 const FIELD: Record<string, string> = { service: "Service", office: "Office", copies: "Copies", express: "Express", declared_value: "Value", cash: "Cash", date: "Date", time: "Time", documents: "Documents", total: "Total", language: "Language", lookup: "Lookup" };
 const TOOL: Record<string, string> = { calc_fee: "Fee calculator", get_requirements: "Document list", find_slot: "Appointment finder" };
@@ -49,10 +48,10 @@ function Line({ s, slip }: { s: Step; slip: Story["slip"] }) {
 }
 
 export function Try() {
-  const [q, setQ] = useState(READY[0].q), [version, setVersion] = useState<"v1" | "v2">("v1");
+  const [q, setQ] = useState(READY[0].id), [version, setVersion] = useState<"v1" | "v2">("v1");
   const [run, setRun] = useState<Story | null>(null), [shown, setShown] = useState(0), [busy, setBusy] = useState(false), [note, setNote] = useState("");
   const turn = useRef(0), panel = useRef<HTMLDivElement>(null);
-  const means = READY.find((r) => r.q === q)?.means;
+  const means = READY.find((r) => r.id === q)?.en;
   useEffect(() => () => { turn.current = -1; }, []);
 
   const play = async (r: Story, me: number) => {
@@ -76,7 +75,7 @@ export function Try() {
     if (turn.current !== me) return;
     if (!r) {
       r = RUNS.find((x) => x.question === question && x.version === v) ?? null;
-      setNote(r ? NOTE[why] ?? NOTE.failed : why === "length" ? "Please ask in 3 to 300 characters." : `${(NOTE[why] ?? NOTE.failed).split(", so")[0].split(". This")[0]}. The four ready questions have recorded runs.`);
+      setNote(r ? NOTE[why] ?? NOTE.failed : why === "length" ? "Please ask in 3 to 300 characters." : `${(NOTE[why] ?? NOTE.failed).split(", so")[0].split(". This")[0]}. The ready questions have recorded runs.`);
     }
     if (r) await play(r, me);
     if (turn.current === me) setBusy(false);
@@ -93,7 +92,8 @@ export function Try() {
           <textarea value={q} maxLength={300} rows={4} aria-label="Your question" onChange={(e) => setQ(e.target.value)} />
           {means && <p className="means">{means}</p>}
           <div className="ready" role="group" aria-label="Ready questions">{READY.map((r) => (
-            <button type="button" key={r.q} aria-pressed={r.q === q} onClick={() => setQ(r.q)}><b>{r.label}</b><small>{r.lang}</small></button>))}</div>
+            <div key={r.label}><b>{r.label}</b>{(["en", "id"] as const).map((l) => (
+              <button type="button" key={l} aria-label={`${r.label}, ${l === "en" ? "English" : "Indonesian"}`} aria-pressed={r[l] === q} onClick={() => setQ(r[l])}>{l === "en" ? "English" : "Indonesian"}</button>))}</div>))}</div>
           <div className="which" role="group" aria-label="Which version of the agent">{(["v1", "v2"] as const).map((v) => (
             <button type="button" key={v} aria-pressed={v === version} onClick={() => setVersion(v)}>{v === "v1" ? "Before the fix" : "After the fix"}</button>))}</div>
           <button className="send" disabled={busy}>{busy ? "Asking…" : "Ask"}</button>

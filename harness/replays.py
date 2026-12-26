@@ -10,7 +10,7 @@ from agent.tools import run_tool
 from harness.run_matrix import ROOT, read_jsonl
 from tasks.build_tasks import load
 
-SHOWN = [("f07", "en"), ("f07", "id"), ("s03", "id"), ("f10", "en")]
+SHOWN = [(t, lang) for t in ("s03", "f07", "f10") for lang in ("en", "id")]
 MODEL = "openai/gpt-oss-20b"
 
 

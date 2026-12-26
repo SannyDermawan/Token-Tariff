@@ -117,12 +117,12 @@ i.bad { background: var(--red); } i.good { background: #57504b; } i.todo { backg
 .desk textarea { display: block; width: 100%; resize: vertical; min-height: 118px; padding: 14px 16px; border: 1.5px solid #0B0B0D; border-radius: 12px; background: #fff; color: inherit; font: 500 17px/1.45 var(--sans); }
 .desk textarea:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 .means { margin-top: 10px; font: 500 15px/1.45 var(--sans); color: #55504c; }
-.ready { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-.ready button { text-align: left; padding: 11px 14px; border: 1.5px solid #cfcac4; border-radius: 10px; min-height: 58px; }
-.ready b { display: block; font: 600 15px/1.25 var(--sans); }
-.ready small { font: 500 13px/1.3 var(--sans); color: #6a6460; }
+.ready { margin-top: 16px; border-top: 1px solid #d9d4ce; }
+.ready > div { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid #d9d4ce; }
+.ready b { font: 600 15px/1.25 var(--sans); }
+.ready button { padding: 0 12px; min-height: 44px; border: 1.5px solid #cfcac4; border-radius: 10px; font: 500 14px/1.2 var(--sans); }
 .ready button:hover { border-color: #0B0B0D; }
-.ready button[aria-pressed=true] { border-color: #0B0B0D; background: #f1efec; }
+.ready button[aria-pressed=true] { border-color: #0B0B0D; background: #0B0B0D; color: #fff; }
 .which { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; border: 1.5px solid #0B0B0D; border-radius: 10px; overflow: hidden; }
 .which button { padding: 12px 8px; font: 600 15px/1.2 var(--sans); min-height: 44px; }
 .which button[aria-pressed=true] { background: #0B0B0D; color: #fff; }
