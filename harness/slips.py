@@ -30,6 +30,9 @@ from harness.check import check, wrong_language_replies
 from harness.run_matrix import ROOT, Pacer, load_env, read_jsonl
 from tasks.build_tasks import FRESH_OUT, load
 
+# Found when reading the results: today is a Tuesday in these tasks, so "next Thursday" can also mean this week's.
+# The answer key takes the later one. Counting it would make the check look better than it is, so the score leaves it out.
+SET_ASIDE = {"x08": "next Thursday can mean two dates"}
 AGENTS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 
 
@@ -90,9 +93,11 @@ def evaluate(results: Path) -> dict:
             diffs = live
         elif {x["field"] for x in diffs} != {x["field"] for x in live}:  # the rules were edited after this run
             changed.append({"id": r["conversation_id"], "then": sorted({x["field"] for x in live}), "now": sorted({x["field"] for x in diffs})})
-        fresh.append(_row(r, diffs))
+        fresh.append(_row(r, diffs) | {"task": r["task_id"]})
+    counted = [x for x in fresh if x["task"] not in SET_ASIDE]
     return {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "reader": READER, "waiting": waiting,
-            "recorded": {v: score(x) for v, x in sorted(recorded.items())}, "fresh": score(fresh) if fresh else None, "fresh_changed": changed,
+            "recorded": {v: score(x) for v, x in sorted(recorded.items())}, "fresh": score(counted) if counted else None,
+            "fresh_with_set_aside": score(fresh) if fresh else None, "set_aside": SET_ASIDE, "fresh_changed": changed,
             "fresh_planned": len(load(FRESH_OUT)) * 2 * len(AGENTS)}
 
 
@@ -127,6 +132,7 @@ def main(argv=None) -> int:
     p.add_argument("--offline", action="store_true")
     p.add_argument("--base-url")
     p.add_argument("--rpm", type=float, default=9.5)
+    p.add_argument("--patient", type=float, default=0, help="hours to keep waiting for quota for the last slips")
     p.add_argument("--limit", type=int, help="new tasks per model and language")
     a = p.parse_args(argv)
     d = a.results / "check"
@@ -165,12 +171,17 @@ def main(argv=None) -> int:
         [t.start() for t in threads]
         [t.join() for t in threads]
         todo = [t[side][:n] for t in load() for side in ("en", "id_text") for n in range(1, len(t[side]) + 1)]
-        try:
-            for n, texts in enumerate(todo):
-                if tuple(texts) not in known:
-                    shared.read(texts, f"recorded-{n}")
-        except openai.RateLimitError:
-            say(READER, "quota reached, the rest of the slips follow next time")
+        until, n = time.time() + a.patient * 3600, 0
+        while n < len(todo):
+            try:
+                if tuple(todo[n]) not in known:
+                    shared.read(todo[n], f"recorded-{n}")
+                n += 1
+            except openai.RateLimitError:
+                if time.time() > until:
+                    say(READER, "quota reached, the rest of the slips follow next time")
+                    break
+                time.sleep(300)  # the daily quota comes back one request at a time
         sentry_sdk.flush(timeout=20)
     out = evaluate(a.results)
     d.mkdir(parents=True, exist_ok=True)

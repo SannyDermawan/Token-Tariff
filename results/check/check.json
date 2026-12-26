@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T03:18:45Z",
+ "generated_at": "2026-12-26T03:20:07Z",
  "reader": "qwen/qwen3.8-27b",
  "waiting": 30,
  "recorded": {
@@ -14,6 +14,7 @@
    "language_false_alarms": 0,
    "fields": {
     "service": 1,
+    "lookup": 1,
     "documents": 4,
     "copies": 3,
     "date": 4,
@@ -126,6 +127,25 @@
   }
  },
  "fresh": {
+  "runs": 44,
+  "silent_wrong": 6,
+  "silent_caught": 5,
+  "right": 38,
+  "false_alarms": 0,
+  "other_language": 4,
+  "other_language_caught": 4,
+  "language_false_alarms": 0,
+  "fields": {
+   "copies": 1,
+   "express": 3,
+   "date": 1
+  },
+  "missed": [
+   "v1-x07-id-gpt-oss-120b-r1-6aa937"
+  ],
+  "false_alarm_runs": []
+ },
+ "fresh_with_set_aside": {
   "runs": 48,
   "silent_wrong": 10,
   "silent_caught": 9,
@@ -144,5 +164,9 @@
   ],
   "false_alarm_runs": []
  },
+ "set_aside": {
+  "x08": "next Thursday can mean two dates"
+ },
+ "fresh_changed": [],
  "fresh_planned": 48
 }

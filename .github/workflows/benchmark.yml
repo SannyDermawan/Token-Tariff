@@ -20,7 +20,7 @@ jobs:
   run:
     if: github.event_name != 'pull_request' && github.event.repository.fork == false
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     env:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
@@ -52,7 +52,7 @@ jobs:
             matrix) python -m harness.run_matrix --max-minutes 40 ;;
             smoke)  python -m harness.run_matrix --max-minutes 10 --limit 2 ;;
             probe)  python -m harness.probe ;;
-            slips)  python -m harness.slips ;;
+            slips)  python -m harness.slips --patient 3.5 ;;
             keys)   python -m harness.keys ;;
             verify) echo "verification only" ;;
           esac

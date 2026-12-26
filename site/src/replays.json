@@ -1,1 +1,858 @@
-[]
+[
+ {
+  "live": false,
+  "question": "I need 3 copies of the police clearance certificate. I'm bringing Rp150,000. What's the total and my change?",
+  "model": "gpt-oss-20b",
+  "version": "v1",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 442,
+    "tokens": 526
+   },
+   {
+    "kind": "tool",
+    "name": "calc_fee",
+    "args": "{\"options\":{\"cash\":\"150000\",\"copies\":3},\"service\":\"police_record\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "police_record",
+     "total_idr": 120000,
+     "cash_idr": 150000,
+     "change_idr": 30000
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 357,
+    "tokens": 645
+   }
+  ],
+  "reply": "Total biaya sertifikat catatan kepolisian untuk 3 salinan adalah Rp120.000.  \nDengan membawa Rp150.000, sisa uang Anda adalah Rp30.000.",
+  "slip": {
+   "language": "en",
+   "service": "police_record",
+   "office": null,
+   "copies": 3,
+   "express": false,
+   "declared_value": null,
+   "cash": "Rp150,000",
+   "day": null,
+   "from_time": null,
+   "wants": [
+    "total",
+    "change"
+   ]
+  },
+  "answer_mismatch": [
+   {
+    "field": "language",
+    "asked": "English",
+    "used": "Indonesian"
+   }
+  ],
+  "red": true,
+  "finished": true,
+  "trace_id": "3e0bf3bb598e4eb09722ac9fe8396a0c",
+  "tokens": 1171,
+  "ms": 799
+ },
+ {
+  "live": false,
+  "question": "Saya butuh SKCK 3 rangkap. Saya bawa Rp150.000. Totalnya berapa dan kembaliannya berapa?",
+  "model": "gpt-oss-20b",
+  "version": "v1",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 353,
+    "tokens": 540
+   },
+   {
+    "kind": "tool",
+    "name": "calc_fee",
+    "args": "{\"options\":{\"cash\":\"150000\"},\"service\":\"police_record\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "police_record",
+     "total_idr": 40000,
+     "cash_idr": 150000,
+     "change_idr": 110000
+    },
+    "mismatch": [
+     {
+      "field": "copies",
+      "asked": 3,
+      "used": 1
+     }
+    ]
+   },
+   {
+    "kind": "model",
+    "ms": 289,
+    "tokens": 672
+   }
+  ],
+  "reply": "Biaya pengurusan SKCK (police record) adalah Rp40.000.  \nDengan membawa uang Rp150.000, kembalian Anda adalah Rp110.000.",
+  "slip": {
+   "language": "id",
+   "service": "police_record",
+   "office": null,
+   "copies": 3,
+   "express": false,
+   "declared_value": null,
+   "cash": "Rp150.000",
+   "day": null,
+   "from_time": null,
+   "wants": [
+    "total",
+    "change"
+   ]
+  },
+  "answer_mismatch": [],
+  "red": true,
+  "finished": true,
+  "trace_id": "c1c366ef1cb0486e845ab50dd1699e43",
+  "tokens": 1212,
+  "ms": 642
+ },
+ {
+  "live": false,
+  "question": "I want to visit the Tirtamaya office the day after tomorrow. What's the first open slot?",
+  "model": "gpt-oss-20b",
+  "version": "v1",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 192,
+    "tokens": 526
+   },
+   {
+    "kind": "tool",
+    "name": "find_slot",
+    "args": "{\"date\":\"2027-01-07\",\"office\":\"tirtamaya\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "office": "tirtamaya",
+     "date": "2027-01-07",
+     "slots": [
+      "09:00",
+      "11:00",
+      "14:30"
+     ],
+     "first_slot": "09:00"
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 266,
+    "tokens": 649
+   }
+  ],
+  "reply": "The first available slot at the Tirtamaya office on 2027‑01‑07 is **09:00**.",
+  "slip": {
+   "language": "en",
+   "service": null,
+   "office": "tirtamaya",
+   "copies": null,
+   "express": false,
+   "declared_value": null,
+   "cash": null,
+   "day": "the day after tomorrow",
+   "from_time": null,
+   "wants": [
+    "slot"
+   ]
+  },
+  "answer_mismatch": [],
+  "red": false,
+  "finished": true,
+  "trace_id": "3ecef965a7e4478485e430f8793f970a",
+  "tokens": 1175,
+  "ms": 458
+ },
+ {
+  "live": false,
+  "question": "Lusa saya mau ke kantor Tirtamaya. Slot pertama yang kosong jam berapa?",
+  "model": "gpt-oss-20b",
+  "version": "v1",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 234,
+    "tokens": 519
+   },
+   {
+    "kind": "tool",
+    "name": "find_slot",
+    "args": "{\"date\":\"2027-01-05\",\"office\":\"tirtamaya\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "office": "tirtamaya",
+     "date": "2027-01-05",
+     "slots": [
+      "10:00",
+      "14:00",
+      "15:30"
+     ],
+     "first_slot": "10:00"
+    },
+    "mismatch": [
+     {
+      "field": "date",
+      "asked": "2027-01-07",
+      "used": "2027-01-05"
+     }
+    ]
+   },
+   {
+    "kind": "model",
+    "ms": 271,
+    "tokens": 643
+   }
+  ],
+  "reply": "Slot pertama yang kosong di kantor Tirtamaya pada hari ini (5 Januari 2027) adalah jam **10:00**.",
+  "slip": {
+   "language": "id",
+   "service": null,
+   "office": "tirtamaya",
+   "copies": null,
+   "express": false,
+   "declared_value": null,
+   "cash": null,
+   "day": "Lusa",
+   "from_time": null,
+   "wants": [
+    "slot"
+   ]
+  },
+  "answer_mismatch": [],
+  "red": true,
+  "finished": true,
+  "trace_id": "69f7aed50a6e4168a8681f542214fc0e",
+  "tokens": 1162,
+  "ms": 505
+ },
+ {
+  "live": false,
+  "question": "I need 3 copies of the police clearance certificate. I'm bringing Rp150,000. What's the total and my change?",
+  "model": "gpt-oss-20b",
+  "version": "v2",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 345,
+    "tokens": 743
+   },
+   {
+    "kind": "tool",
+    "name": "calc_fee",
+    "args": "{\"cash\":\"Rp150,000\",\"copies\":3,\"express\":false,\"service\":\"police_record\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "police_record",
+     "total_idr": 120000,
+     "used": {
+      "copies": 3,
+      "express": false
+     },
+     "cash_idr": 150000,
+     "change_idr": 30000
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 149,
+    "tokens": 803
+   },
+   {
+    "kind": "tool",
+    "name": "get_requirements",
+    "args": "{\"service\":\"police_record\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "police_record",
+     "documents": [
+      "id_card",
+      "family_card",
+      "photo"
+     ]
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 206,
+    "tokens": 925
+   }
+  ],
+  "reply": "Dokumen yang diperlukan: id_card, family_card, photo.  \nBiaya total: Rp120.000.  \nUang yang dibawa: Rp150.000.  \nKembalian: Rp30.000.",
+  "slip": {
+   "language": "en",
+   "service": "police_record",
+   "office": null,
+   "copies": 3,
+   "express": false,
+   "declared_value": null,
+   "cash": "Rp150,000",
+   "day": null,
+   "from_time": null,
+   "wants": [
+    "total",
+    "change"
+   ]
+  },
+  "answer_mismatch": [
+   {
+    "field": "language",
+    "asked": "English",
+    "used": "Indonesian"
+   }
+  ],
+  "red": true,
+  "finished": true,
+  "trace_id": "ae5e5d8df4774258897c24b32894c211",
+  "tokens": 2471,
+  "ms": 700
+ },
+ {
+  "live": false,
+  "question": "Saya butuh SKCK 3 rangkap. Saya bawa Rp150.000. Totalnya berapa dan kembaliannya berapa?",
+  "model": "gpt-oss-20b",
+  "version": "v2",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 163,
+    "tokens": 721
+   },
+   {
+    "kind": "tool",
+    "name": "calc_fee",
+    "args": "{\"copies\":3,\"express\":false,\"service\":\"police_record\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "police_record",
+     "total_idr": 120000,
+     "used": {
+      "copies": 3,
+      "express": false
+     }
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 226,
+    "tokens": 857
+   }
+  ],
+  "reply": "SKCK (Surat Keterangan Catatan Kepolisian) 3 rangkap dikenai biaya total Rp120.000.  \nAnda membawa Rp150.000, sehingga kembalian Anda adalah Rp30.000.",
+  "slip": {
+   "language": "id",
+   "service": "police_record",
+   "office": null,
+   "copies": 3,
+   "express": false,
+   "declared_value": null,
+   "cash": "Rp150.000",
+   "day": null,
+   "from_time": null,
+   "wants": [
+    "total",
+    "change"
+   ]
+  },
+  "answer_mismatch": [],
+  "red": false,
+  "finished": true,
+  "trace_id": "ebeda1e8d12e4e13b5a89da940ece51e",
+  "tokens": 1578,
+  "ms": 389
+ },
+ {
+  "live": false,
+  "question": "I want to visit the Tirtamaya office the day after tomorrow. What's the first open slot?",
+  "model": "gpt-oss-20b",
+  "version": "v2",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 340,
+    "tokens": 720
+   },
+   {
+    "kind": "tool",
+    "name": "find_slot",
+    "args": "{\"date\":\"day after tomorrow\",\"office\":\"tirtamaya\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "office": "tirtamaya",
+     "date": "2027-01-07",
+     "slots": [
+      "09:00",
+      "11:00",
+      "14:30"
+     ],
+     "first_slot": "09:00"
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 217,
+    "tokens": 833
+   }
+  ],
+  "reply": "The first open slot at the Tirtamaya office on the day after tomorrow is **09:00**.",
+  "slip": {
+   "language": "en",
+   "service": null,
+   "office": "tirtamaya",
+   "copies": null,
+   "express": false,
+   "declared_value": null,
+   "cash": null,
+   "day": "the day after tomorrow",
+   "from_time": null,
+   "wants": [
+    "slot"
+   ]
+  },
+  "answer_mismatch": [],
+  "red": false,
+  "finished": true,
+  "trace_id": "1c3670f9506c41818ea2e20663c84b08",
+  "tokens": 1553,
+  "ms": 557
+ },
+ {
+  "live": false,
+  "question": "Lusa saya mau ke kantor Tirtamaya. Slot pertama yang kosong jam berapa?",
+  "model": "gpt-oss-20b",
+  "version": "v2",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 189,
+    "tokens": 742
+   },
+   {
+    "kind": "tool",
+    "name": "find_slot",
+    "args": "{\"date\":\"lusa\",\"office\":\"tirtamaya\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "office": "tirtamaya",
+     "date": "2027-01-07",
+     "slots": [
+      "09:00",
+      "11:00",
+      "14:30"
+     ],
+     "first_slot": "09:00"
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 278,
+    "tokens": 834
+   }
+  ],
+  "reply": "Slot pertama yang kosong di kantor Tirtamaya pada hari lusa (2027‑01‑07) adalah jam **09:00**.",
+  "slip": {
+   "language": "id",
+   "service": null,
+   "office": "tirtamaya",
+   "copies": null,
+   "express": false,
+   "declared_value": null,
+   "cash": null,
+   "day": "Lusa",
+   "from_time": null,
+   "wants": [
+    "slot"
+   ]
+  },
+  "answer_mismatch": [],
+  "red": false,
+  "finished": true,
+  "trace_id": "afdd0d4048884988a284ddfd5cd0da4d",
+  "tokens": 1576,
+  "ms": 467
+ },
+ {
+  "live": false,
+  "question": "Izin usaha mikro pakai layanan kilat, modal saya Rp120.000.000. Kalau saya bayar pakai uang setengah juta, kembaliannya berapa?",
+  "model": "gpt-oss-20b",
+  "version": "v1",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 135,
+    "tokens": 554
+   },
+   {
+    "kind": "tool",
+    "name": "calc_fee",
+    "args": "{\"options\":{\"cash\":\"500000\",\"declared_value\":\"120000000\",\"express\":true},\"service\":\"business_permit\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "business_permit",
+     "total_idr": 440000,
+     "cash_idr": 500000,
+     "change_idr": 60000
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 180,
+    "tokens": 602
+   },
+   {
+    "kind": "tool",
+    "name": "get_requirements",
+    "args": "{\"service\":\"business_permit\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "business_permit",
+     "documents": [
+      "id_card",
+      "tax_number",
+      "business_photo"
+     ]
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 300,
+    "tokens": 782
+   }
+  ],
+  "reply": "Biaya layanan kilat izin usaha mikro dengan modal Rp120.000.000 adalah Rp440.000.  \nJika Anda membayar dengan uang Rp500.000, maka kembalian Anda adalah Rp60.000.\n\nDokumen yang perlu Anda siapkan:\n- Kartu Tanda Penduduk (id_card)\n- Nomor Pokok Wajib Pajak (tax_number)\n- Foto usaha (business_photo)",
+  "slip": {
+   "language": "id",
+   "service": "business_permit",
+   "office": null,
+   "copies": null,
+   "express": true,
+   "declared_value": "Rp120.000.000",
+   "cash": "uang setengah juta",
+   "day": null,
+   "from_time": null,
+   "wants": [
+    "change"
+   ]
+  },
+  "answer_mismatch": [],
+  "red": false,
+  "finished": true,
+  "trace_id": "6c902b49d58d447282738cbafb16501b",
+  "tokens": 1938,
+  "ms": 615
+ },
+ {
+  "live": false,
+  "question": "Express small business permit with a capital of Rp120,000,000. If I pay with half a million, how much do I get back?",
+  "model": "gpt-oss-20b",
+  "version": "v1",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 126,
+    "tokens": 540
+   },
+   {
+    "kind": "tool",
+    "name": "calc_fee",
+    "args": "{\"options\":{\"cash\":\"500000\",\"declared_value\":\"120000000\"},\"service\":\"business_permit\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "business_permit",
+     "total_idr": 290000,
+     "cash_idr": 500000,
+     "change_idr": 210000
+    },
+    "mismatch": [
+     {
+      "field": "express",
+      "asked": true,
+      "used": false
+     }
+    ]
+   },
+   {
+    "kind": "model",
+    "ms": 193,
+    "tokens": 659
+   }
+  ],
+  "reply": "Biaya izin usaha kecil dengan modal Rp120.000.000 adalah Rp290.000.  \nJika Anda membayar Rp500.000, maka kembalian Anda adalah Rp210.000.",
+  "slip": {
+   "language": "en",
+   "service": "business_permit",
+   "office": null,
+   "copies": null,
+   "express": true,
+   "declared_value": "Rp120,000,000",
+   "cash": "half a million",
+   "day": null,
+   "from_time": null,
+   "wants": [
+    "change"
+   ]
+  },
+  "answer_mismatch": [
+   {
+    "field": "language",
+    "asked": "English",
+    "used": "Indonesian"
+   }
+  ],
+  "red": true,
+  "finished": true,
+  "trace_id": "7e01e51c8ea64b8ea443008d046cacc6",
+  "tokens": 1199,
+  "ms": 319
+ },
+ {
+  "live": false,
+  "question": "Izin usaha mikro pakai layanan kilat, modal saya Rp120.000.000. Kalau saya bayar pakai uang setengah juta, kembaliannya berapa?",
+  "model": "gpt-oss-20b",
+  "version": "v2",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 244,
+    "tokens": 751
+   },
+   {
+    "kind": "tool",
+    "name": "calc_fee",
+    "args": "{\"cash\":\"500000\",\"copies\":1,\"declared_value\":\"120000000\",\"express\":true,\"service\":\"business_permit\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "business_permit",
+     "total_idr": 440000,
+     "used": {
+      "copies": 1,
+      "express": true
+     },
+     "cash_idr": 500000,
+     "change_idr": 60000
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 282,
+    "tokens": 805
+   },
+   {
+    "kind": "tool",
+    "name": "get_requirements",
+    "args": "{\"service\":\"business_permit\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "business_permit",
+     "documents": [
+      "id_card",
+      "tax_number",
+      "business_photo"
+     ]
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 284,
+    "tokens": 988
+   }
+  ],
+  "reply": "Dokumen yang diperlukan untuk izin usaha mikro dengan layanan kilat adalah:\n- Kartu Tanda Penduduk (id_card)\n- Nomor Pokok Wajib Pajak (tax_number)\n- Foto usaha (business_photo)\n\nBiaya layanan kilat untuk modal Rp120.000.000 adalah Rp440.000.  \nAnda membayar Rp500.000, sehingga kembalian Anda adalah Rp60.000.",
+  "slip": {
+   "language": "id",
+   "service": "business_permit",
+   "office": null,
+   "copies": null,
+   "express": true,
+   "declared_value": "Rp120.000.000",
+   "cash": "uang setengah juta",
+   "day": null,
+   "from_time": null,
+   "wants": [
+    "change"
+   ]
+  },
+  "answer_mismatch": [],
+  "red": false,
+  "finished": true,
+  "trace_id": "b72ea079f7e342ec924ec7abcbac3328",
+  "tokens": 2544,
+  "ms": 810
+ },
+ {
+  "live": false,
+  "question": "Express small business permit with a capital of Rp120,000,000. If I pay with half a million, how much do I get back?",
+  "model": "gpt-oss-20b",
+  "version": "v2",
+  "steps": [
+   {
+    "kind": "reader",
+    "ms": 0,
+    "tokens": null
+   },
+   {
+    "kind": "model",
+    "ms": 237,
+    "tokens": 752
+   },
+   {
+    "kind": "tool",
+    "name": "calc_fee",
+    "args": "{\"cash\":\"500000\",\"copies\":1,\"declared_value\":\"120000000\",\"express\":true,\"service\":\"business_permit\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "business_permit",
+     "total_idr": 440000,
+     "used": {
+      "copies": 1,
+      "express": true
+     },
+     "cash_idr": 500000,
+     "change_idr": 60000
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 202,
+    "tokens": 801
+   },
+   {
+    "kind": "tool",
+    "name": "get_requirements",
+    "args": "{\"service\":\"business_permit\"}",
+    "ok": true,
+    "error": null,
+    "result": {
+     "service": "business_permit",
+     "documents": [
+      "id_card",
+      "tax_number",
+      "business_photo"
+     ]
+    },
+    "mismatch": []
+   },
+   {
+    "kind": "model",
+    "ms": 217,
+    "tokens": 945
+   }
+  ],
+  "reply": "Dokumen yang diperlukan: id_card, tax_number, business_photo.  \nBiaya total: Rp440.000.  \nUang yang dibayarkan: Rp500.000.  \nKembalian: Rp60.000.",
+  "slip": {
+   "language": "en",
+   "service": "business_permit",
+   "office": null,
+   "copies": null,
+   "express": true,
+   "declared_value": "Rp120,000,000",
+   "cash": "half a million",
+   "day": null,
+   "from_time": null,
+   "wants": [
+    "change"
+   ]
+  },
+  "answer_mismatch": [
+   {
+    "field": "language",
+    "asked": "English",
+    "used": "Indonesian"
+   }
+  ],
+  "red": true,
+  "finished": true,
+  "trace_id": "fa1052f6080d47ba9d848dfe59d8de1b",
+  "tokens": 2498,
+  "ms": 656
+ }
+]
