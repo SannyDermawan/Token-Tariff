@@ -117,6 +117,8 @@ copies: asked 3, got 1
 
 <img src="docs/readme/try.jpg" alt="The demo: the user asks for the day after tomorrow, the appointment finder gets today, and the step is red" width="100%">
 
+<img src="results/screens/08-issue.png" alt="Sentry issue page: calc_fee did not get what the user asked for: copies, level error" width="100%">
+
 <!-- check:start -->
 | Conversations | Runs | Silent mistakes caught | False alarms on right answers | Replies in the wrong language caught |
 |---|---|---|---|---|

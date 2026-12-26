@@ -236,7 +236,7 @@ function Caught() {
         </div>
         <p className="key">New questions, written after the check was built. None of these mistakes showed an error before.</p>
       </div>
-      {redProof.map((s) => <figure key={s.name} className="proof"><img src={s.url} alt={s.caption} width={s.size[0]} height={s.size[1]} loading="lazy" /><figcaption>{s.caption}</figcaption></figure>)}
+      {redProof.map((s) => <figure key={s.name} className="proof"><div className="scroller"><img src={s.url} alt={s.caption} width={s.size[0]} height={s.size[1]} loading="lazy" /></div><figcaption>{s.caption}</figcaption></figure>)}
       <More label="The fine print">
         <ul className="fails">
           <li>The second model can misread the user too. It is one more call per message.</li>

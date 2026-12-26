@@ -171,6 +171,7 @@ i.bad { background: var(--red); } i.good { background: #57504b; } i.todo { backg
 .catch .row:first-child strong { color: var(--red); } .catch .row + .row strong { color: #fff; }
 .catch .dots i.good { background: #1f7a43; }
 .row h3 { white-space: nowrap; }
+#check .proof { margin-top: 48px; }
 .fails { margin: 18px auto 0; padding-left: 20px; display: grid; gap: 10px; font-size: 17px; line-height: 1.5; max-width: 760px; }
 .pairs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 56px; }
 .pair { background: #1c1817; border-radius: 14px; padding: 24px 26px 22px; }
