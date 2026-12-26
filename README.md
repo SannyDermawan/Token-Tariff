@@ -117,7 +117,10 @@ copies: asked 3, got 1
 
 <img src="docs/readme/try.jpg" alt="The demo: the user asks for the day after tomorrow, the appointment finder gets today, and the step is red" width="100%">
 
-<img src="results/screens/08-issue.png" alt="Sentry issue page: calc_fee did not get what the user asked for: copies, level error" width="100%">
+| The step | The issue |
+|---|---|
+| <img src="results/screens/09-red-span.png" alt="Sentry timeline: calc_fee gets only the cash, is marked red and has an issue attached, Errors 1" width="100%"> | <img src="results/screens/08-issue.png" alt="Sentry issue page: calc_fee did not get what the user asked for: copies, level error" width="100%"> |
+| The user asked for 4 copies ("4 rangkap"). `calc_fee` never got them and is red. | The same mistake as an issue, grouped by tool and by what was lost. |
 
 <!-- check:start -->
 | Conversations | Runs | Silent mistakes caught | False alarms on right answers | Replies in the wrong language caught |

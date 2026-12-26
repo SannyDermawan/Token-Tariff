@@ -5,5 +5,6 @@
   "04-failed-tool.png": { "caption": "A loud mistake is easy to find. This tool call failed, so it turns red.", "size": [1651, 677], "focus": [14, 292, 840, 372], "span": 8 },
   "05-tool-error.png": { "caption": "One click shows why: the options are empty.", "size": [390, 451], "focus": [0, 106, 390, 345], "span": 4 },
   "07-no-cost.png": { "caption": "The last row used with_raw_response. No error, and no cost either.", "size": [1290, 424], "focus": [0, 0, 1290, 424], "span": 12, "of": "verify" },
-  "08-issue.png": { "caption": "The lost copies are now an issue in Sentry.", "size": [1300, 706], "focus": [0, 0, 1300, 706], "span": 12, "of": "check" }
+  "08-issue.png": { "caption": "The lost copies are now an issue in Sentry.", "size": [1300, 706], "focus": [0, 0, 1300, 706], "span": 12, "of": "issue" },
+  "09-red-span.png": { "caption": "The user asked for 4 copies. calc_fee never got them, and now it is red, with an issue attached.", "size": [1646, 654], "focus": [0, 0, 1646, 654], "span": 12, "of": "check" }
 }
