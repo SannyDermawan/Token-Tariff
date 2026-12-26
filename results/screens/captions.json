@@ -1,7 +1,8 @@
 {
   "02-conversation-english.png": { "caption": "In English the tool gets 3 copies. Correct.", "size": [1652, 436], "focus": [14, 277, 840, 159], "span": 6 },
   "03-conversation-indonesian.png": { "caption": "In Indonesian the 3 copies are lost. Wrong, and 0 errors.", "size": [1649, 542], "focus": [14, 383, 840, 159], "span": 6 },
-  "01-overview.png": { "caption": "Three models, 292 model calls, 146 tool calls on one dashboard.", "size": [1642, 688], "focus": [8, 282, 1626, 402], "span": 12 },
+  "06-overview-final.png": { "caption": "The whole experiment: 543 agent runs, 575 tool calls. Sentry puts the cost at $0.33.", "size": [1641, 858], "focus": [10, 72, 1621, 266], "span": 12 },
   "04-failed-tool.png": { "caption": "A loud mistake is easy to find. This tool call failed, so it turns red.", "size": [1651, 677], "focus": [14, 292, 840, 372], "span": 8 },
-  "05-tool-error.png": { "caption": "One click shows why: the options are empty.", "size": [390, 451], "focus": [0, 106, 390, 345], "span": 4 }
+  "05-tool-error.png": { "caption": "One click shows why: the options are empty.", "size": [390, 451], "focus": [0, 106, 390, 345], "span": 4 },
+  "07-no-cost.png": { "caption": "The last row used with_raw_response. No error, and no cost either.", "size": [1290, 424], "focus": [0, 0, 1290, 424], "span": 12, "of": "verify" }
 }

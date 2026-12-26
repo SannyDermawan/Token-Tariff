@@ -227,6 +227,9 @@ dialog::backdrop { background: rgba(0,0,0,.86); }
 .blind dt { font-size: 15px; color: var(--mute); }
 .blind dd { margin-top: 8px; font: 600 30px/1 var(--mono); letter-spacing: -.05em; }
 .blind .gone dd { color: var(--red); }
+.proof { max-width: 960px; margin: 20px auto 0; }
+.proof img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.proof figcaption { margin-top: 14px; text-align: center; color: var(--mute); }
 .slips-lang h3 { font: 400 40px/1.1 var(--serif); letter-spacing: -.02em; }
 .slips-lang p { color: var(--mute); font-size: 15px; }
 .slip-bars { display: grid; gap: 10px; }
@@ -287,6 +290,7 @@ dialog::backdrop { background: rgba(0,0,0,.86); }
   .slips .slip-shadow { width: 100%; max-width: 420px; }
   .links { grid-template-columns: 1fr 1fr; }
   .cards { max-width: 460px; }
+  .proof img { width: 720px; max-width: none; }
   .blind { grid-template-columns: 1fr; padding: 26px 22px; }
   .slips-lang { grid-template-columns: 1fr; padding: 26px 22px; }
   .wall figure { grid-column: 1 / -1; }

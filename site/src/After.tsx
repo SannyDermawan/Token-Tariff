@@ -3,7 +3,7 @@ import { file, LINKS } from "./links.ts";
 import { Icon } from "./icons.tsx";
 import { Scratch } from "./Scratch.tsx";
 import { useFit } from "./useFit.ts";
-import { blind, type Compare, type QuietSide, type Version, model, n0, prompt, screens, sec, signed, summary, v1, v1Done, v2, verify } from "./data.ts";
+import { blind, type Compare, type QuietSide, type Version, model, n0, prompt, proof, screens, sec, signed, summary, v1, v1Done, v2, verify } from "./data.ts";
 
 const planned = summary.tasks * summary.plan.models.length * summary.plan.repeats;
 
@@ -239,6 +239,7 @@ function Verification() {
               <div><h3>The <em>blind spot</em></h3><p>Call the model through <code>{b.mode}</code> and the tokens never arrive.</p></div>
               <dl><div><dt>Groq sent</dt><dd>{n0(b.sent)}</dd></div><div className="gone"><dt>Sentry stored</dt><dd>nothing</dd></div></dl>
             </div>))}
+          {blind.length > 0 && proof.map((s) => <figure key={s.name} className="proof"><div className="scroller"><img src={s.url} alt={s.caption} width={s.size[0]} height={s.size[1]} loading="lazy" /></div><figcaption>{s.caption}</figcaption></figure>)}
           <More label="Field by field">
             <div className="scroller"><table>
               <thead><tr><th>How the model was called</th><th>Calls</th><th>Found in Sentry</th>{F.map(([, n]) => <th key={n}>{n}</th>)}<th>All fields match</th></tr></thead>

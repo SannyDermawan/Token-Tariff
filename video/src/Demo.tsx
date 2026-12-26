@@ -17,9 +17,10 @@ const blind = Object.entries<S>(verify?.groups ?? {}).filter(([, g]) => g.found 
 const shotCtx = (require as any).context("../../results", true, /screens\/.*\.(png|jpg|webp)$/);
 
 const capCtx = (require as any).context("../../results", true, /screens\/captions\.json$/);
-const caps: Record<string, { caption: string; size: number[]; focus: number[] }> = capCtx.keys().length ? capCtx(capCtx.keys()[0]) : {};
-const names = Object.keys(caps);
-const shots: string[] = names.map((n) => shotCtx(shotCtx.keys().find((k: string) => k.endsWith(`/${n}`))));
+const caps: Record<string, { caption: string; size: number[]; focus: number[]; of?: string }> = capCtx.keys().length ? capCtx(capCtx.keys()[0]) : {};
+const names = Object.keys(caps).filter((n) => !caps[n].of), proof = Object.keys(caps).find((n) => caps[n].of === "verify");
+const shotOf = (n: string): string => shotCtx(shotCtx.keys().find((k: string) => k.endsWith(`/${n}`)));
+const shots: string[] = names.map(shotOf);
 
 const ease = (f: number, a: number, b: number, from = 0, to = 1) =>
   interpolate(f, [a, b], [from, to], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
@@ -74,17 +75,26 @@ function FilmPart() {
   </AbsoluteFill>;
 }
 
+function Shot({ name, src, t, each }: { name: string; src: string; t: number; each: number }) {
+  const { caption, size: [W, H], focus: [x, y, w, h] } = caps[name], z = Math.min(1740 / w, 800 / h, 2);
+  return <AbsoluteFill style={{ background: INK, color: BONE, alignItems: "center", justifyContent: "center", gap: 48 }}>
+    <div style={{ position: "relative", width: w * z, height: h * z, overflow: "hidden", borderRadius: 18, border: "2px solid #4a433f", opacity: ease(t, 0, 12), transform: `scale(${interpolate(t, [0, each], [0.97, 1])})` }}>
+      <Img src={src} style={{ position: "absolute", width: W * z, height: H * z, left: -x * z, top: -y * z }} />
+    </div>
+    <div style={{ font: `500 48px/1.3 ${sans}`, textAlign: "center" }}>{caption}</div>
+  </AbsoluteFill>;
+}
+
+/** Second half of the meter part: the blind spot as Sentry itself shows it. */
+function Proof({ each }: { each: number }) {
+  return proof ? <Shot name={proof} src={shotOf(proof)} t={useCurrentFrame()} each={each} /> : null;
+}
+
 function Traces() {
   const f = useCurrentFrame();
   if (!shots.length) return <Card tone={INK} head="Traces" body="Sentry screenshots are placed here after the first real runs." />;
   const each = (PARTS.traces * 30) / shots.length, i = Math.min(shots.length - 1, Math.floor(f / each)), t = f - i * each;
-  const { caption, size: [W, H], focus: [x, y, w, h] } = caps[names[i]], z = Math.min(1740 / w, 800 / h, 2);
-  return <AbsoluteFill style={{ background: INK, color: BONE, alignItems: "center", justifyContent: "center", gap: 48 }}>
-    <div style={{ position: "relative", width: w * z, height: h * z, overflow: "hidden", borderRadius: 18, border: "2px solid #4a433f", opacity: ease(t, 0, 12), transform: `scale(${interpolate(t, [0, each], [0.97, 1])})` }}>
-      <Img src={shots[i]} style={{ position: "absolute", width: W * z, height: H * z, left: -x * z, top: -y * z }} />
-    </div>
-    <div style={{ font: `500 48px/1.3 ${sans}`, textAlign: "center" }}>{caption}</div>
-  </AbsoluteFill>;
+  return <Shot name={names[i]} src={shots[i]} t={t} each={each} />;
 }
 
 const Card = ({ tone, head, big, body }: { tone: string; head: ReactNode; big?: string; body: ReactNode }) => {
@@ -117,8 +127,8 @@ export function Demo() {
     {part("ask", <Ask />)}
     {part("film", <FilmPart />)}
     {part("traces", <Traces />)}
-    {part("meter", <Card tone={INK} head={<>Can you trust <em>the meter?</em></>} big={verify?.calls ? `${n0(verify.exact)}/${n0(verify.calls)}` : undefined}
-      body={verify?.calls ? <>model calls where every number in Sentry equals the number the provider sent.{blind.length > 0 && <><br /><span style={{ color: RED }}>The blind spot: {blind.join(", ")}, where no tokens arrive.</span></>}</> : "Filled in after verification has run."} />)}
+    {part("meter", <><Card tone={INK} head={<>Can you trust <em>the meter?</em></>} big={verify?.calls ? `${n0(verify.exact)}/${n0(verify.calls)}` : undefined}
+      body={verify?.calls ? <>model calls where every number in Sentry equals the number the provider sent.{blind.length > 0 && <><br /><span style={{ color: RED }}>The blind spot: {blind.join(", ")}, where no tokens arrive.</span></>}</> : "Filled in after verification has run."} />{blind.length > 0 && proof && <Sequence from={330}><Proof each={PARTS.meter * 30 - 330} /></Sequence>}</>)}
     {part("fix", <Fix />)}
     {part("end", <AbsoluteFill style={{ background: RED }}><div style={{ position: "absolute", left: 100, top: 110, color: "#fff", font: `500 48px/1.45 ${sans}` }}>
       {v1 ? `${v1.overall.en.silent_wrong + v1.overall.id.silent_wrong} of ${v1.overall.en.wrong + v1.overall.id.wrong} wrong answers showed no error. The traces did.` : "The same question, in two languages."}<br />token-tariff.vercel.app</div><Giant size={420}>Token <em>Tariff</em></Giant></AbsoluteFill>)}

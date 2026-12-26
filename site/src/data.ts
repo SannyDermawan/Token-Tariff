@@ -49,13 +49,16 @@ export const blind = Object.entries(verify?.groups ?? {}).flatMap(([mode, g]) =>
   return g.found && g.fields["gen_ai.usage.total_tokens"]?.missing === g.found && gone ? [{ mode, calls: g.calls, sent: Number(gone.raw) }] : [];
 });
 const shots = import.meta.glob("../../results/screens/*.{png,jpg,webp}", { eager: true, import: "default", query: "?url" }) as Record<string, string>;
-type Shot = { caption: string; size: [number, number]; focus: [number, number, number, number]; span: number };
+type Shot = { caption: string; size: [number, number]; focus: [number, number, number, number]; span: number; of?: string };
 const notes = import.meta.glob("../../results/screens/captions.json", { eager: true, import: "default" }) as Record<string, Record<string, Shot>>;
 /** In the order of captions.json. "focus" is the part the thumbnail shows (x, y, width, height); a click opens the whole screenshot. */
-export const screens = Object.entries(Object.values(notes)[0] ?? {}).flatMap(([name, n]) => {
+const every = Object.entries(Object.values(notes)[0] ?? {}).flatMap(([name, n]) => {
   const url = Object.entries(shots).find(([p]) => p.endsWith(`/${name}`))?.[1];
   return url ? [{ name, url, ...n }] : [];
 });
+/** "of" names the section a screenshot belongs to. Without it, it hangs on the wall of traces. */
+export const screens = every.filter((s) => !s.of);
+export const proof = every.filter((s) => s.of === "verify");
 const prompts = import.meta.glob("../../agent/prompts/*.md", { eager: true, import: "default", query: "?raw" }) as Record<string, string>;
 export const prompt = (v: string) => Object.entries(prompts).find(([p]) => p.endsWith(`/${v}.md`))?.[1] ?? null;
 

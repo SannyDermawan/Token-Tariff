@@ -98,8 +98,8 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 
 | The dashboard | A mistake that is loud |
 |---|---|
-| <img src="results/screens/01-overview.png" alt="Sentry agents dashboard with runs, cost, duration, model calls by model, tokens and tool calls" width="100%"> | <img src="results/screens/04-failed-tool.png" alt="Sentry transcript where calc_fee failed and is marked red" width="100%"> |
-| Three models and three tools on one page. | This tool call failed, so Sentry marks it red. Quiet mistakes need the arguments. |
+| <img src="results/screens/06-overview-final.png" alt="Sentry agents dashboard after all runs: estimated cost $0.333, 543 agent runs, 575 tool calls, and the list of conversations" width="100%"> | <img src="results/screens/04-failed-tool.png" alt="Sentry transcript where calc_fee failed and is marked red" width="100%"> |
+| All runs, including the ones that were replaced. One agent run is one user message. | This tool call failed, so Sentry marks it red. Quiet mistakes need the arguments. |
 
 ## Can you trust the numbers?
 
@@ -118,6 +118,10 @@ Tokens per run come from the provider's own usage. A misread is a tool call that
 
 Tool calls: Sentry and our own log agree in 360 of 360 conversations.
 <!-- verify:end -->
+
+<img src="results/screens/07-no-cost.png" alt="Sentry conversation list: the plain and streaming calls show a cost, the call through with_raw_response shows a dash" width="100%">
+
+The same gap in Sentry's own list. The last row went through `with_raw_response`: 0 errors, and a dash where the cost should be.
 
 ## How it works
 
