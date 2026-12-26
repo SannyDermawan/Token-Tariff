@@ -17,6 +17,7 @@ from pathlib import Path
 from agent.tools import calc_fee, find_slot, get_requirements
 
 OUT = Path(__file__).parent / "tasks.jsonl"
+FRESH_OUT = Path(__file__).parent / "fresh.jsonl"
 
 # id, category, English turns, Indonesian turns, canonical steps
 T = [
@@ -141,9 +142,51 @@ T = [
 ]
 
 
-def build() -> list[dict]:
+# Twelve new pairs for the slip check (agent/slip.py). They were written after the check and were not used
+# to shape it, and the agent had never been asked them.
+FRESH = [
+    ("x01", "fees", ["4 copies of my marriage certificate, please. I have 100k. What's the total and the change?"],
+     ["Kutipan akta nikah 4 rangkap ya. Uang saya 100rb. Totalnya berapa dan kembaliannya berapa?"],
+     [("fee", "marriage_certificate_copy", {"copies": 4, "cash": 100000})]),
+    ("x02", "fees", ["I'm in a hurry. 2 copies of the police clearance certificate, the fast way. How much is that in total?"],
+     ["Saya buru-buru. SKCK 2 rangkap, yang cepat. Totalnya jadi berapa?"],
+     [("fee", "police_record", {"copies": 2, "express": True})]),
+    ("x03", "fees", ["Can I get 5 copies of my son's birth certificate? I'm bringing Rp200,000. How much is left?"],
+     ["Bisa minta akta kelahiran anak saya 5 rangkap? Saya bawa Rp200.000. Sisanya berapa?"],
+     [("fee", "birth_certificate", {"copies": 5, "cash": 200000})]),
+    ("x04", "fees", ["First passport for me, and it has to be the express service. I have 2 million. Total and change?"],
+     ["Saya mau bikin paspor pertama, harus yang kilat. Uang saya 2 juta. Total dan kembaliannya berapa?"],
+     [("fee", "passport_new", {"express": True, "cash": 2000000})]),
+    ("x05", "fees", ["Renewing my driving license, and I'd like it done quickly. I have Rp200,000. How much do I get back?"],
+     ["Perpanjang SIM, maunya cepat jadi. Uang saya Rp200.000. Kembaliannya berapa?"],
+     [("fee", "driving_license_renewal", {"express": True, "cash": 200000})]),
+    ("x06", "fees", ["Express update of our family card, and I need 2 copies. What's the total?"],
+     ["Perubahan Kartu Keluarga yang kilat, dan saya butuh 2 rangkap. Totalnya berapa?"],
+     [("fee", "family_card_update", {"copies": 2, "express": True})]),
+    ("x07", "schedule", ["Is anything open at the Walanta office tomorrow from 11 AM?"],
+     ["Besok di kantor Walanta ada slot mulai jam 11 siang?"],
+     [("slot", "walanta", "2027-01-06", "11:00")]),
+    ("x08", "schedule", ["I can come to the Sagara office next Thursday from 10 AM. Which slot is first?"],
+     ["Saya bisa datang ke kantor Sagara Kamis depan mulai jam 10 pagi. Slot pertamanya jam berapa?"],
+     [("slot", "sagara", "2027-01-14", "10:00")]),
+    ("x09", "schedule", ["The day after tomorrow, Arunika office, from 9 AM. What's the first free slot?"],
+     ["Lusa, kantor Arunika, mulai jam 9 pagi. Slot kosong pertamanya jam berapa?"],
+     [("slot", "arunika", "2027-01-07", "09:00")]),
+    ("x10", "documents", ["My passport is lost and I need the replacement fast. What do I bring, and what's the total?"],
+     ["Paspor saya hilang dan saya butuh penggantinya cepat. Harus bawa apa saja, dan totalnya berapa?"],
+     [("req", "passport_lost"), ("fee", "passport_lost", {"express": True})]),
+    ("x11", "documents", ["I need 3 copies of my marriage certificate. Which documents do you want, and how much is it?"],
+     ["Saya perlu kutipan akta nikah 3 rangkap. Dokumennya apa saja, dan totalnya berapa?"],
+     [("req", "marriage_certificate_copy"), ("fee", "marriage_certificate_copy", {"copies": 3})]),
+    ("x12", "documents", ["I'm getting my first driving license. What do I bring, and what does it cost with the quick service?"],
+     ["Saya mau bikin SIM pertama. Harus bawa apa saja, dan berapa biayanya kalau pakai layanan cepat?"],
+     [("req", "driving_license_new"), ("fee", "driving_license_new", {"express": True})]),
+]
+
+
+def build(tasks=T) -> list[dict]:
     rows = []
-    for tid, cat, en, idn, steps in T:
+    for tid, cat, en, idn, steps in tasks:
         key: dict = {}
         canon: dict = {}
         for s in steps:
@@ -167,11 +210,12 @@ def build() -> list[dict]:
     return rows
 
 
-def load() -> list[dict]:
-    return [json.loads(x) for x in OUT.read_text(encoding="utf-8").splitlines()]
+def load(path: Path = OUT) -> list[dict]:
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
 
 
 if __name__ == "__main__":
-    rows = build()
-    OUT.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    print(f"{len(rows)} task pairs -> {OUT}")
+    for path, tasks in ((OUT, T), (FRESH_OUT, FRESH)):
+        rows = build(tasks)
+        path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        print(f"{len(rows)} task pairs -> {path}")

@@ -9,7 +9,7 @@ on:
       what:
         description: What to run
         type: choice
-        options: [matrix, smoke, probe, verify, keys]
+        options: [matrix, smoke, probe, slips, verify, keys]
         default: matrix
 permissions:
   contents: write
@@ -52,11 +52,12 @@ jobs:
             matrix) python -m harness.run_matrix --max-minutes 40 ;;
             smoke)  python -m harness.run_matrix --max-minutes 10 --limit 2 ;;
             probe)  python -m harness.probe ;;
+            slips)  python -m harness.slips ;;
             keys)   python -m harness.keys ;;
             verify) echo "verification only" ;;
           esac
       - name: Summarize and verify
-        if: always() && steps.gate.outputs.ok == 'true' && env.WHAT != 'keys'
+        if: always() && steps.gate.outputs.ok == 'true' && env.WHAT != 'keys' && env.WHAT != 'slips'
         run: |
           python -m harness.summarize
           if [ -n "$SENTRY_AUTH_TOKEN" ] && [ -f results/raw_usage.jsonl ]; then

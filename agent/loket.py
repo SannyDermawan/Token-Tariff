@@ -14,6 +14,7 @@ import openai
 import sentry_sdk
 import sentry_sdk.ai
 
+from .slip import compare_answer, compare_call, mark
 from .tools import SCHEMAS, ToolError, run_tool
 from .tracing import AGENT_NAME, Probe
 
@@ -80,7 +81,7 @@ def _call(client, model, messages, tools, stats, before_call):
     return r
 
 
-def _execute(tc, version, stats, log):
+def _execute(tc, version, stats, log, slip=None):
     name, raw = tc.function.name, tc.function.arguments
     t0 = time.perf_counter()
     entry = {"tool": name, "args": raw, "ok": True}
@@ -90,6 +91,9 @@ def _execute(tc, version, stats, log):
     }) as span:
         try:
             out, entry["parsed"] = run_tool(name, raw, version)
+            if diffs := compare_call(name, raw, out, entry["parsed"], slip):
+                entry["mismatch"] = diffs
+                mark(span, name, diffs)
         except ToolError as e:
             out = {"error": str(e)}
             entry |= {"ok": False, "error": str(e)}
@@ -99,6 +103,7 @@ def _execute(tc, version, stats, log):
             span.set_attribute("error.message", str(e))
         body = json.dumps(out, ensure_ascii=False)
         span.set_attribute("gen_ai.tool.call.result", body)
+    entry["result"] = out
     stats["tool_calls"] += 1
     stats["tool_latency_s"] += time.perf_counter() - t0
     log.append(entry)
@@ -106,15 +111,19 @@ def _execute(tc, version, stats, log):
 
 
 def run_conversation(client, probe: Probe, *, model: str, version: str, lang: str, task_id: str, turns: list[str],
-                     repeat: int = 1, before_call=lambda: None) -> dict:
-    """Run one conversation as one trace and return everything measured on our side."""
+                     repeat: int = 1, before_call=lambda: None, check=None, tags: dict | None = None) -> dict:
+    """Run one conversation as one trace and return everything measured on our side.
+
+    `check` is a slip.SlipCheck. With it, every turn is compared with the user's own words and silent
+    mistakes are marked as errors in Sentry. The agent itself is never told, so its behaviour stays the same."""
     conv = f"{version}-{task_id}-{lang}-{model.split('/')[-1].replace('.', '-')}-r{repeat}-{uuid.uuid4().hex[:6]}"
-    tags = {"lang": lang, "model": model, "prompt_version": version, "task_id": task_id, "repeat": repeat}
+    tags = {"lang": lang, "model": model, "prompt_version": version, "task_id": task_id, "repeat": repeat, **(tags or {})}
     probe.ctx = {"conversation_id": conv, **tags}
     stats = dict.fromkeys(("model_calls", "input_tokens", "output_tokens", "reasoning_tokens", "cached_tokens",
                            "tool_calls", "tool_failures", "bad_generations", "rate_limited"), 0) | {
         "model_latency_s": 0.0, "tool_latency_s": 0.0}
     log: list[dict] = []
+    slip, answer_mismatch = None, []
     messages = [{"role": "system", "content": PROMPTS[version]}]
     tools, reply, trace_id, status = SCHEMAS[version], "", None, "ok"
 
@@ -128,6 +137,8 @@ def run_conversation(client, probe: Probe, *, model: str, version: str, lang: st
             trace_id = root.trace_id
             for turn, text in enumerate(turns, 1):
                 messages.append({"role": "user", "content": text})
+                if check:
+                    slip = check.read(turns[:turn], conv)
                 with sentry_sdk.start_span(name=f"invoke_agent {AGENT_NAME}", attributes={
                     "sentry.op": "gen_ai.invoke_agent", "gen_ai.operation.name": "invoke_agent",
                     "gen_ai.agent.name": AGENT_NAME, "gen_ai.request.model": model, "turn": turn,
@@ -154,13 +165,17 @@ def run_conversation(client, probe: Probe, *, model: str, version: str, lang: st
                                 "name": t.function.name, "arguments": t.function.arguments}} for t in msg.tool_calls]
                         messages.append(entry)
                         if not msg.tool_calls:
+                            if diffs := compare_answer(reply, [x["result"] for x in log if x["ok"]], slip):
+                                answer_mismatch.append({"turn": turn, "diffs": diffs})
+                                mark(agent_span, "the answer", diffs)
                             break
                         n = len(log)
-                        messages += [_execute(t, version, stats, log) for t in msg.tool_calls]
+                        messages += [_execute(t, version, stats, log, slip) for t in msg.tool_calls]
                         for x in log[n:]:
                             x["turn"] = turn
                     else:
                         status = "max_calls"
                         agent_span.status = "error"
     return {"conversation_id": conv, "trace_id": trace_id, **tags, "turns": len(turns), "status": status,
-            **stats, "tool_log": log, "reply": reply, "messages": messages[1:]}
+            **stats, "tool_log": log, "reply": reply, "messages": messages[1:],
+            **({"slip": slip, "answer_mismatch": answer_mismatch} if check else {})}

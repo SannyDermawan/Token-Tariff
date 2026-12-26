@@ -114,7 +114,7 @@ def _usage_from_body(text: str, streaming: bool) -> dict:
 class Probe:
     """One per model worker. Keeps the last rate-limit headers and logs every raw response."""
 
-    def __init__(self, raw_path: Path):
+    def __init__(self, raw_path: Path | None = None):
         self.raw_path = raw_path
         self.ctx: dict = {}
         self.last: dict = {}
@@ -137,7 +137,8 @@ class Probe:
             "headers": {h: response.headers[h] for h in _KEEP_HEADERS if h in response.headers},
         }
         self.last = row
-        append_jsonl(self.raw_path, row)
+        if self.raw_path:
+            append_jsonl(self.raw_path, row)
 
 
 def make_client(probe: Probe, base_url: str | None = None, api_key: str | None = None) -> openai.OpenAI:
