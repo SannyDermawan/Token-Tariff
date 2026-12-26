@@ -20,7 +20,7 @@
     <img alt="Sentry Agent Tracing" src="https://img.shields.io/badge/Sentry-Agent_Tracing-362D59?style=for-the-badge&logo=sentry&logoColor=white">
     <img alt="Python 3.11+" src="https://img.shields.io/badge/Python_3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white">
     <img alt="Groq, 3 open models" src="https://img.shields.io/badge/Groq-3_open_models-1E1E1E?style=for-the-badge">
-    <img alt="114 Python tests" src="https://img.shields.io/badge/pytest_114_tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white">
+    <img alt="115 Python tests" src="https://img.shields.io/badge/pytest_114_tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white">
     <img alt="React 19" src="https://img.shields.io/badge/React_19-1E1E1E?style=for-the-badge&logo=react&logoColor=61DAFB">
     <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white">
     <img alt="Blender" src="https://img.shields.io/badge/Blender-E87D0D?style=for-the-badge&logo=blender&logoColor=white">
@@ -259,7 +259,7 @@ cd site && npm install && npm run dev
 
 | Suite | Command | Result |
 |---|---|---|
-| Parsers, answer keys, fair pairs, tracing, quota, summary, slip check, live demo | `make test` | 114 passed |
+| Parsers, answer keys, fair pairs, tracing, quota, summary, slip check, live demo | `make test` | 115 passed |
 | The site shows exactly what the result files say, and only English | `cd site && npm test` | 6 passed |
 
 ## Environment
@@ -282,7 +282,7 @@ cd site && npm install && npm run dev
 | [`site/`](site/) | The demo site: React, Vite, WebGL |
 | [`video/`](video/) | The demo video in Remotion |
 | [`assets/source/`](assets/source/) | The 3D scene, written in Python for Blender |
-| [`tests/`](tests/) | 114 tests and the fake provider |
+| [`tests/`](tests/) | 115 tests and the fake provider |
 
 ## Limitations and roadmap
 

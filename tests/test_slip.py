@@ -131,3 +131,11 @@ def test_score_counts_catches_and_false_alarms():
     s = slips.score([row("a", False, [c]), row("b", False, []), row("c", True, []), row("d", True, [c]), row("e", True, [lang], True)])
     assert (s["silent_wrong"], s["silent_caught"], s["missed"]) == (2, 1, ["b"])
     assert (s["right"], s["false_alarms"], s["other_language"], s["other_language_caught"]) == (3, 1, 1, 1)
+
+
+def test_marked_spans_are_counted_per_trace():
+    from harness.red import compare
+    fresh = [{"trace_id": "a", "tool_log": [{"mismatch": [1]}, {}], "answer_mismatch": [{}]}, {"trace_id": "b", "tool_log": [{}], "answer_mismatch": []}]
+    spans = [{"trace": "a", "span.status": "internal_error"}, {"trace": "a", "span.status": "ok"}, {"trace": "z", "span.status": "internal_error"}]
+    r = compare(fresh, spans)
+    assert (r["conversations"], r["spans"], r["found_red"], r["other_traces"]) == (1, 2, 1, 1)
