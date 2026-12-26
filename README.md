@@ -126,8 +126,12 @@ copies: asked 3, got 1
 | Conversations | Runs | Silent mistakes caught | False alarms on right answers | Replies in the wrong language caught |
 |---|---|---|---|---|
 | **New tasks**, written after the check | 44 | **5 of 6** | 0 of 38 | 4 of 4 |
+| Recorded, v1, replayed | 180 | **19 of 21** | 3 of 156 | 14 of 14 |
+| Recorded, v2, replayed | 180 | **4 of 4** | 6 of 175 | 33 of 33 |
 
 One new task is left out of the first row, because "next Thursday" can mean two dates. With it, the row would read 9 of 10.
+
+The check was built after reading the recorded mistakes, so only the first row says something about new ones. For 2 recorded messages the reader gave no usable slip, and the check stayed silent.
 <!-- check:end -->
 
 The code is in [`agent/slip.py`](agent/slip.py). The check costs one more model call per message and can misread the user too.

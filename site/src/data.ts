@@ -44,7 +44,7 @@ export const summary = summaryJson as unknown as Summary;
 const extra = import.meta.glob("../../results/verify.json", { eager: true, import: "default" }) as Record<string, Verify>;
 export const verify: Verify | null = Object.values(extra)[0] ?? null;
 export type Score = { runs: number; silent_wrong: number; silent_caught: number; right: number; false_alarms: number; other_language: number; other_language_caught: number };
-export type Check = { reader: string; waiting: number; recorded: Record<string, Score>; fresh: Score | null; fresh_planned: number; set_aside?: Record<string, string> };
+export type Check = { reader: string; waiting: number; unreadable?: number; recorded: Record<string, Score>; fresh: Score | null; fresh_planned: number; set_aside?: Record<string, string> };
 const slipFile = import.meta.glob("../../results/check/check.json", { eager: true, import: "default" }) as Record<string, Check>;
 /** How the slip check did: on new tasks, and on the recorded conversations once every slip has been read. */
 export const check: Check | null = Object.values(slipFile)[0] ?? null;

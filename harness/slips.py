@@ -37,7 +37,8 @@ AGENTS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 
 
 def replay(run: dict, texts: list[str], slips: dict) -> list[dict] | None:
-    """Every difference the check would have marked in a recorded run. None when a slip is missing."""
+    """Every difference the check would have marked in a recorded run. None when a slip has not been read yet.
+    A slip that is null was tried and came back unusable. The live check is silent then, so this one is too."""
     found, outputs, answers = [], [], [m for m in run["messages"] if m["role"] == "assistant" and not m.get("tool_calls")]
     for turn in range(1, len(texts) + 1):
         key = tuple(texts[:turn])
@@ -96,6 +97,7 @@ def evaluate(results: Path) -> dict:
         fresh.append(_row(r, diffs) | {"task": r["task_id"]})
     counted = [x for x in fresh if x["task"] not in SET_ASIDE]
     return {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "reader": READER, "waiting": waiting,
+            "unreadable": sum(s is None for s in slips.values()),
             "recorded": {v: score(x) for v, x in sorted(recorded.items())}, "fresh": score(counted) if counted else None,
             "fresh_with_set_aside": score(fresh) if fresh else None, "set_aside": SET_ASIDE, "fresh_changed": changed,
             "fresh_planned": len(load(FRESH_OUT)) * 2 * len(AGENTS)}

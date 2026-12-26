@@ -103,7 +103,8 @@ def check_block(c: dict | None) -> str:
         a = c["fresh_with_set_aside"]
         out += ["", f"One new task is left out of the first row, because \"next Thursday\" can mean two dates. With it, the row would read {a['silent_caught']} of {a['silent_wrong']}."]
     if not c["waiting"]:
-        out += ["", "The check was built after reading the recorded mistakes, so only the first row says something about new ones."]
+        out += ["", "The check was built after reading the recorded mistakes, so only the first row says something about new ones."
+                    + (f" For {c['unreadable']} recorded messages the reader gave no usable slip, and the check stayed silent." if c.get("unreadable") else "")]
     return "\n".join(out)
 
 

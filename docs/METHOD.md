@@ -22,6 +22,7 @@ What to know about these numbers:
 - One rule was added after the new tasks had started to run, and before anyone read their results: an answer given without a single tool result is an error. It came from a question on the live demo. It changes nothing in the 48 new conversations.
 - The new pair x08 was set aside after reading the results. Today is a Tuesday in these tasks, so "next Thursday" can mean two dates, and the check and the answer key both take the later one. All four of its runs count as wrong and caught, so leaving it in would flatter the check.
 - The one miss on the new tasks (x07) told the user the right time in the text and left the RESULT line empty. The answer check counts that as wrong.
+- In the replay, two of the 84 slips never came back usable: the reader's JSON was rejected on both tries. The live check is silent in that case, so the replay is silent too. That is why two of the 21 silent v1 mistakes (both m02) are missed. The two are stored as null in `results/check/slips.jsonl`.
 - A false alarm in the replay is usually an agent that did not repeat a document list in the middle of a longer conversation.
 
 **Live demo.** `api/ask.py` runs the same agent and the same check on Vercel, for one question at a time. Visitors share the free quota, so there is a limit per visitor and per hour. After that the page plays recorded runs from `results/`, labelled as recorded.

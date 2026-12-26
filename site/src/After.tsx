@@ -239,7 +239,7 @@ function Caught() {
       {redProof.map((s) => <figure key={s.name} className="proof"><div className="scroller"><img src={s.url} alt={s.caption} width={s.size[0]} height={s.size[1]} loading="lazy" /></div><figcaption>{s.caption}</figcaption></figure>)}
       <More label="The fine print">
         <ul className="fails">
-          <li>The second model can misread the user too. It is one more call per message.</li>
+          <li>The second model can misread the user too. It is one more call per message.{!!check.unreadable && ` For ${check.unreadable} recorded messages it gave nothing usable, and the check stayed silent.`}</li>
           {!!aside && <li>One new question was set aside: "next Thursday" can mean two dates.</li>}
           {c.other_language > 0 && <li>It also marks replies in the wrong language: {c.other_language_caught} of {c.other_language}.</li>}
           {old.map(([v, s]) => <li key={v}>Replayed over the {s.runs} recorded conversations {v === "v1" ? "before" : "after"} the fix: {s.silent_caught} of {s.silent_wrong} caught, {s.false_alarms} false alarms in {s.right} right answers. The check was built after reading these mistakes.</li>)}

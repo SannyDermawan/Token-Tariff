@@ -1,13 +1,14 @@
 {
- "generated_at": "2026-12-26T05:51:39Z",
+ "generated_at": "2026-12-26T19:14:21Z",
  "reader": "qwen/qwen3.8-27b",
- "waiting": 12,
+ "waiting": 0,
+ "unreadable": 2,
  "recorded": {
   "v1": {
-   "runs": 174,
-   "silent_wrong": 18,
-   "silent_caught": 18,
-   "right": 153,
+   "runs": 180,
+   "silent_wrong": 21,
+   "silent_caught": 19,
+   "right": 156,
    "false_alarms": 3,
    "other_language": 14,
    "other_language_caught": 14,
@@ -15,12 +16,15 @@
    "fields": {
     "service": 1,
     "lookup": 1,
-    "documents": 5,
+    "documents": 6,
     "copies": 3,
     "date": 7,
     "express": 3
    },
-   "missed": [],
+   "missed": [
+    "v1-m02-id-gpt-oss-20b-r1-62825d",
+    "v1-m02-id-gpt-oss-120b-r1-22435a"
+   ],
    "false_alarm_runs": [
     {
      "id": "v1-m03-en-gpt-oss-120b-r1-1a6427",
@@ -67,17 +71,17 @@
    ]
   },
   "v2": {
-   "runs": 174,
-   "silent_wrong": 3,
-   "silent_caught": 3,
-   "right": 170,
+   "runs": 180,
+   "silent_wrong": 4,
+   "silent_caught": 4,
+   "right": 175,
    "false_alarms": 6,
    "other_language": 33,
    "other_language_caught": 33,
    "language_false_alarms": 0,
    "fields": {
     "date": 2,
-    "documents": 1
+    "documents": 2
    },
    "missed": [],
    "false_alarm_runs": [
