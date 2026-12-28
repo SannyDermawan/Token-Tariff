@@ -6,6 +6,8 @@
   <p>
     <a href="https://token-tariff.vercel.app/?skip#try"><strong>Ask the agent live</strong></a>
     &nbsp;|&nbsp;
+    <a href="https://dev.to/sannydermawan/green-dashboard-wrong-answers-21-of-my-agents-24-mistakes-showed-no-error-so-i-made-them-red-2ni2"><strong>Article</strong></a>
+    &nbsp;|&nbsp;
     <a href="#results"><strong>Results</strong></a>
     &nbsp;|&nbsp;
     <a href="#can-you-trust-the-numbers"><strong>Verification</strong></a>
@@ -41,6 +43,7 @@
 | At a glance | |
 |---|---|
 | Live demo | [Ask the real agent](https://token-tariff.vercel.app/?skip#try) and see every step. Each question is traced in Sentry. When the free quota is used up, it plays a recorded run and says so |
+| Article | [Green dashboard, wrong answers](https://dev.to/sannydermawan/green-dashboard-wrong-answers-21-of-my-agents-24-mistakes-showed-no-error-so-i-made-them-red-2ni2) on DEV |
 | Agent | "Loket", a paperwork assistant with three tools over **fictional** office data |
 | Models | `gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b` on Groq's free plan, temperature 0 |
 | Tracing | `sentry-sdk` 3.1, one Sentry conversation per run, tagged with language, model, prompt version and task |
